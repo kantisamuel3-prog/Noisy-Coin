@@ -22,44 +22,11 @@
             width: 100%;
             max-width: 430px;
             min-height: 100vh;
-            background: linear-gradient(180deg, #0d1137 0%, #12164a 25%, #0f0f3d 50%, #0a0e27 100%);
+            background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%);
             position: relative;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-        }
-
-        .mesh-bg {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .mesh-blob {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            animation: blobMove 12s infinite ease-in-out;
-        }
-
-        .mesh-blob:nth-child(1) {
-            width: 300px; height: 300px;
-            background: rgba(99, 102, 241, 0.1);
-            top: -80px; right: -80px;
-        }
-        .mesh-blob:nth-child(2) {
-            width: 250px; height: 250px;
-            background: rgba(139, 92, 246, 0.08);
-            bottom: 100px; left: -60px;
-            animation-delay: 4s;
-        }
-
-        @keyframes blobMove {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(30px, -30px) scale(1.1); }
-            66% { transform: translate(-20px, 20px) scale(0.9); }
         }
 
         .content {
@@ -72,7 +39,6 @@
             overflow-y: auto;
         }
 
-        /* Header */
         .header {
             display: flex;
             justify-content: space-between;
@@ -124,20 +90,6 @@
             50% { box-shadow: 0 4px 25px rgba(99, 102, 241, 0.6), 0 0 40px rgba(139, 92, 246, 0.3); }
         }
 
-        .profile-pic::before {
-            content: '';
-            position: absolute;
-            inset: -3px;
-            border-radius: 50%;
-            background: conic-gradient(#6366f1, #8b5cf6, #a78bfa, #6366f1);
-            z-index: -1;
-            animation: rotateBorder 3s linear infinite;
-        }
-
-        @keyframes rotateBorder {
-            to { transform: rotate(360deg); }
-        }
-
         .profile-info h3 {
             color: #ffffff;
             font-size: 15px;
@@ -175,7 +127,6 @@
             transform: translateY(-2px);
         }
 
-        /* Balance Card */
         .balance-card {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15));
             border: 1px solid rgba(99, 102, 241, 0.25);
@@ -248,11 +199,9 @@
         }
 
         .balance-change.positive { color: #10b981; }
-        .balance-change.negative { color: #ef4444; }
 
         .balance-change i { font-size: 12px; }
 
-        /* Action Buttons */
         .action-buttons {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -297,7 +246,6 @@
             font-weight: 500;
         }
 
-        /* Assets Section */
         .assets-header {
             display: flex;
             justify-content: space-between;
@@ -320,10 +268,7 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            transition: color 0.3s;
         }
-
-        .assets-header .filter-btn:hover { color: #a5b4fc; }
 
         .assets-list {
             display: flex;
@@ -416,7 +361,6 @@
         .asset-change.positive { color: #10b981; }
         .asset-change.negative { color: #ef4444; }
 
-        /* Number animation */
         .number-flash-green {
             animation: flashGreen 0.6s ease;
         }
@@ -435,7 +379,6 @@
             100% { color: #ffffff; text-shadow: none; transform: scale(1); }
         }
 
-        /* Bottom Navigation */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -493,13 +436,7 @@
 </head>
 <body>
     <div class="app-container">
-        <div class="mesh-bg">
-            <div class="mesh-blob"></div>
-            <div class="mesh-blob"></div>
-        </div>
-
         <div class="content">
-            <!-- Header -->
             <div class="header">
                 <div class="profile-section">
                     <div class="profile-pic">
@@ -527,7 +464,6 @@
                 </div>
             </div>
 
-            <!-- Balance Card -->
             <div class="balance-card">
                 <div class="balance-label">
                     Current balance <span class="usd-tag">USD</span>
@@ -539,7 +475,6 @@
                 </div>
             </div>
 
-            <!-- Action Buttons -->
             <div class="action-buttons">
                 <div class="action-btn">
                     <div class="action-icon"><i class="fas fa-arrow-up"></i></div>
@@ -559,18 +494,14 @@
                 </div>
             </div>
 
-            <!-- Assets -->
             <div class="assets-header">
                 <h2>Assets</h2>
                 <div class="filter-btn">All Chains <i class="fas fa-chevron-down"></i></div>
             </div>
 
-            <div class="assets-list" id="assetsList">
-                <!-- Populated by JS -->
-            </div>
+            <div class="assets-list" id="assetsList"></div>
         </div>
 
-        <!-- Bottom Navigation -->
         <div class="bottom-nav">
             <a href="home.html" class="nav-item active">
                 <i class="fas fa-home"></i>
@@ -699,7 +630,6 @@
                 }
             });
 
-            // Update total balance
             let total = 0;
             assets.forEach(a => total += a.amount * a.price);
             const balanceEl = document.getElementById('balanceAmount');
