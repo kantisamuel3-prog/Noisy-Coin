@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noisy Coin - Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 20px 100px;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            width: 40px; height: 40px;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .back-btn:hover { color: #818cf8; transform: translateX(-3px); }
+
+        .header h1 {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .period-btn {
+            padding: 8px 16px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            color: #818cf8;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .period-btn:hover {
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 18px;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: rgba(165, 180, 252, 0.5);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .stat-icon.profit { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .stat-icon.loss { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .stat-icon.win { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+        .stat-icon.trades { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+        .stat-value {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-change.positive { color: #10b981; }
+        .stat-change.negative { color: #ef4444; }
+
+        /* Chart Card */
+        .chart-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: rgba(199, 210, 254, 0.6);
+        }
+
+        .legend-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.green { background: #10b981; }
+        .legend-dot.red { background: #ef4444; }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            margin-bottom: 16px;
+        }
+
+        #analyticsChart {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-timeframes {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .timeframe-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: rgba(199, 210, 254, 0.5);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .timeframe-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .timeframe-btn.active {
+            background: #6366f1;
+            border-color: #6366f1;
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Distribution Card */
+        .distribution-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+        }
+
+        .distribution-title {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .pie-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .pie-chart {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #6366f1 0deg 108deg,
+                #8b5cf6 108deg 198deg,
+                #10b981 198deg 288deg,
+                #f59e0b 288deg 360deg
+            );
+            position: relative;
+            flex-shrink: 0;
+            animation: rotatePie 20s linear infinite;
+        }
+
+        @keyframes rotatePie {
+            to { transform: rotate(360deg); }
+        }
+
+        .pie-chart::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: #0d1137;
+            border-radius: 50%;
+        }
+
+        .distribution-list { flex: 1; }
+
+        .dist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .dist-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .dist-name {
+            color: rgba(199, 210, 254, 0.7);
+            font-size: 13px;
+            flex: 1;
+        }
+
+        .dist-percent {
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Progress bars */
+        .dist-bar-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .dist-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Top Movers */
+        .movers-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 20px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+        }
+
+        .movers-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .movers-title {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .movers-subtitle {
+            color: rgba(165, 180, 252, 0.4);
+            font-size: 12px;
+        }
+
+        .mover-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s;
+        }
+
+        .mover-item:hover {
+            padding-left: 8px;
+        }
+
+        .mover-item:last-child { border-bottom: none; }
+
+        .mover-rank {
+            width: 24px;
+            color: rgba(165, 180, 252, 0.4);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .mover-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mover-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mover-info { flex: 1; }
+
+        .mover-name {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .mover-symbol {
+            color: rgba(165, 180, 252, 0.4);
+            font-size: 12px;
+        }
+
+        .mover-change {
+            font-size: 13px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 10px;
+        }
+
+        .mover-change.positive {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .mover-change.negative {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(99, 102, 241, 0.15);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 20px 20px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 12px;
+        }
+
+        .nav-item:hover { background: rgba(99, 102, 241, 0.1); }
+        .nav-item.active { background: rgba(99, 102, 241, 0.15); }
+
+        .nav-item i {
+            font-size: 20px;
+            color: rgba(165, 180, 252, 0.4);
+            transition: all 0.3s;
+        }
+
+        .nav-item.active i { color: #818cf8; }
+
+        .nav-item span {
+            font-size: 11px;
+            color: rgba(165, 180, 252, 0.4);
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active span { color: #818cf8; }
+
+        @media (max-width: 430px) {
+            body { background: #0a0e27; }
+            .app-container { max-width: 100%; }
+            .bottom-nav { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="content">
+            <!-- Header -->
+            <div class="header">
+                <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+                <h1>Analytics</h1>
+                <button class="period-btn">7 Days</button>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">Total Profit</div>
+                        <div class="stat-icon profit"><i class="fas fa-arrow-up"></i></div>
+                    </div>
+                    <div class="stat-value" id="profitValue">$12,847</div>
+                    <div class="stat-change positive"><i class="fas fa-caret-up"></i> +24.2%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">Total Loss</div>
+                        <div class="stat-icon loss"><i class="fas fa-arrow-down"></i></div>
+                    </div>
+                    <div class="stat-value" id="lossValue">$3,214</div>
+                    <div class="stat-change negative"><i class="fas fa-caret-down"></i> -5.8%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">Win Rate</div>
+                        <div class="stat-icon win"><i class="fas fa-trophy"></i></div>
+                    </div>
+                    <div class="stat-value">72.5%</div>
+                    <div class="stat-change positive"><i class="fas fa-caret-up"></i> 18 trades</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-label">Total Trades</div>
+                        <div class="stat-icon trades"><i class="fas fa-exchange-alt"></i></div>
+                    </div>
+                    <div class="stat-value">25</div>
+                    <div class="stat-change positive"><i class="fas fa-chart-bar"></i> This week</div>
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Portfolio Performance</div>
+                    <div class="chart-legend">
+                        <div class="legend-item"><div class="legend-dot green"></div> Profit</div>
+                        <div class="legend-item"><div class="legend-dot red"></div> Loss</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+                <div class="chart-timeframes">
+                    <button class="timeframe-btn">D</button>
+                    <button class="timeframe-btn">W</button>
+                    <button class="timeframe-btn active">M</button>
+                    <button class="timeframe-btn">6M</button>
+                    <button class="timeframe-btn">Y</button>
+                    <button class="timeframe-btn">All</button>
+                </div>
+            </div>
+
+            <!-- Distribution -->
+            <div class="distribution-card">
+                <div class="distribution-title">Portfolio Distribution</div>
+                <div class="pie-section">
+                    <div class="pie-chart"></div>
+                    <div class="distribution-list">
+                        <div class="dist-item">
+                            <div class="dist-color" style="background: #6366f1;"></div>
+                            <div class="dist-name">Bitcoin</div>
+                            <div class="dist-percent">30%</div>
+                        </div>
+                        <div class="dist-bar-container">
+                            <div class="dist-bar" style="width: 30%; background: #6366f1;"></div>
+                        </div>
+
+                        <div class="dist-item">
+                            <div class="dist-color" style="background: #8b5cf6;"></div>
+                            <div class="dist-name">BNB</div>
+                            <div class="dist-percent">25%</div>
+                        </div>
+                        <div class="dist-bar-container">
+                            <div class="dist-bar" style="width: 25%; background: #8b5cf6;"></div>
+                        </div>
+
+                        <div class="dist-item">
+                            <div class="dist-color" style="background: #10b981;"></div>
+                            <div class="dist-name">Ethereum</div>
+                            <div class="dist-percent">25%</div>
+                        </div>
+                        <div class="dist-bar-container">
+                            <div class="dist-bar" style="width: 25%; background: #10b981;"></div>
+                        </div>
+
+                        <div class="dist-item">
+                            <div class="dist-color" style="background: #f59e0b;"></div>
+                            <div class="dist-name">Others</div>
+                            <div class="dist-percent">20%</div>
+                        </div>
+                        <div class="dist-bar-container">
+                            <div class="dist-bar" style="width: 20%; background: #f59e0b;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Movers -->
+            <div class="movers-card">
+                <div class="movers-header">
+                    <div class="movers-title">Top Movers</div>
+                    <div class="movers-subtitle">24h Change</div>
+                </div>
+
+                <div class="mover-item">
+                    <div class="mover-rank">1</div>
+                    <div class="mover-logo">
+                        <img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" alt="BNB">
+                    </div>
+                    <div class="mover-info">
+                        <div class="mover-name">BNB</div>
+                        <div class="mover-symbol">Binance Coin</div>
+                    </div>
+                    <div class="mover-change positive">+12.05%</div>
+                </div>
+
+                <div class="mover-item">
+                    <div class="mover-rank">2</div>
+                    <div class="mover-logo">
+                        <img src="https://assets.coingecko.com/coins/images/4713/large/polygon.png" alt="MATIC">
+                    </div>
+                    <div class="mover-info">
+                        <div class="mover-name">Polygon</div>
+                        <div class="mover-symbol">MATIC</div>
+                    </div>
+                    <div class="mover-change positive">+5.56%</div>
+                </div>
+
+                <div class="mover-item">
+                    <div class="mover-rank">3</div>
+                    <div class="mover-logo">
+                        <img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" alt="ETH">
+                    </div>
+                    <div class="mover-info">
+                        <div class="mover-name">Ethereum</div>
+                        <div class="mover-symbol">ETH</div>
+                    </div>
+                    <div class="mover-change positive">+5.32%</div>
+                </div>
+
+                <div class="mover-item">
+                    <div class="mover-rank">4</div>
+                    <div class="mover-logo">
+                        <img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT">
+                    </div>
+                    <div class="mover-info">
+                        <div class="mover-name">Tether</div>
+                        <div class="mover-symbol">USDT</div>
+                    </div>
+                    <div class="mover-change positive">+0.15%</div>
+                </div>
+
+                <div class="mover-item">
+                    <div class="mover-rank">5</div>
+                    <div class="mover-logo">
+                        <img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" alt="SOL">
+                    </div>
+                    <div class="mover-info">
+                        <div class="mover-name">Solana</div>
+                        <div class="mover-symbol">SOL</div>
+                    </div>
+                    <div class="mover-change negative">-3.47%</div>
+                </div>
+
+                <div class="mover-item">
+                    <div class="mover-rank">6</div>
+                    <div class="mover-logo">
+                        <img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" alt="BTC">
+                    </div>
+                    <div class="mover-info">
+                        <div class="mover-name">Bitcoin</div>
+                        <div class="mover-symbol">BTC</div>
+                    </div>
+                    <div class="mover-change negative">-2.15%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a href="home.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="nft.html" class="nav-item">
+                <i class="fas fa-image"></i>
+                <span>NFT</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <i class="fas fa-clock"></i>
+                <span>History</span>
+            </a>
+            <a href="analytics.html" class="nav-item active">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let chartData = { profit: [], loss: [] };
+        let animationProgress = 0;
+        let animationId = null;
+
+        function generateChartData() {
+            chartData.profit = [];
+            chartData.loss = [];
+            let profit = 0;
+            let loss = 0;
+            const numPoints = 60;
+
+            for (let i = 0; i < numPoints; i++) {
+                profit += Math.random() * 200 - 30;
+                loss += Math.random() * 100 - 20;
+                profit = Math.max(0, profit);
+                loss = Math.max(0, loss);
+                chartData.profit.push(profit);
+                chartData.loss.push(loss);
+            }
+        }
+
+        function drawAnalyticsChart(progress) {
+            const canvas = document.getElementById('analyticsChart');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            ctx.scale(2, 2);
+
+            const width = rect.width;
+            const height = rect.height;
+            const padding = 10;
+
+            const allValues = [...chartData.profit, ...chartData.loss];
+            const maxVal = Math.max(...allValues) * 1.1;
+            const minVal = 0;
+            const range = maxVal - minVal;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Grid lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (height - padding * 2) * (i / 4);
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            const pointsToDraw = Math.floor(chartData.profit.length * progress);
+
+            function drawLine(data, color, fillColor) {
+                if (pointsToDraw < 2) return;
+
+                // Fill
+                const gradient = ctx.createLinearGradient(0, 0, 0, height);
+                gradient.addColorStop(0, fillColor);
+                gradient.addColorStop(1, 'rgba(0,0,0,0)');
+
+                ctx.beginPath();
+                for (let i = 0; i < pointsToDraw; i++) {
+                    const x = padding + (i / (data.length - 1)) * (width - padding * 2);
+                    const y = padding + (1 - (data[i] - minVal) / range) * (height - padding * 2);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                const lastX = padding + ((pointsToDraw - 1) / (data.length - 1)) * (width - padding * 2);
+                ctx.lineTo(lastX, height - padding);
+                ctx.lineTo(padding, height - padding);
+                ctx.closePath();
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                // Line
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+
+                for (let i = 0; i < pointsToDraw; i++) {
+                    const x = padding + (i / (data.length - 1)) * (width - padding * 2);
+                    const y = padding + (1 - (data[i] - minVal) / range) * (height - padding * 2);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Glow
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 10;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            drawLine(chartData.profit, '#10b981', 'rgba(16, 185, 129, 0.15)');
+            drawLine(chartData.loss, '#ef4444', 'rgba(239, 68, 68, 0.1)');
+        }
+
+        function animateChart() {
+            animationProgress = 0;
+            if (animationId) cancelAnimationFrame(animationId);
+
+            function step() {
+                animationProgress += 0.025;
+                if (animationProgress > 1) animationProgress = 1;
+
+                drawAnalyticsChart(animationProgress);
+
+                if (animationProgress < 1) {
+                    animationId = requestAnimationFrame(step);
+                }
+            }
+            step();
+        }
+
+        // Timeframe buttons
+        document.querySelectorAll('.timeframe-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                generateChartData();
+                animateChart();
+            });
+        });
+
+        // Animate stat values
+        function animateValue(element, start, end, duration, prefix = '', suffix = '') {
+            const startTime = performance.now();
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.floor(start + (end - start) * eased);
+                element.textContent = prefix + current.toLocaleString() + suffix;
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Init
+        generateChartData();
+        animateChart();
+
+        // Animate stats on load
+        setTimeout(() => {
+            animateValue(document.getElementById('profitValue'), 0, 12847, 1500, '$');
+            animateValue(document.getElementById('lossValue'), 0, 3214, 1500, '$');
+        }, 300);
+
+        window.addEventListener('resize', () => drawAnalyticsChart(1));
+    </script>
+</body>
+</html>
