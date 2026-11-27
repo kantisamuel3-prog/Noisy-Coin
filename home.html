@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noisy Coin - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0d1137 0%, #12164a 25%, #0f0f3d 50%, #0a0e27 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mesh-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .mesh-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: blobMove 12s infinite ease-in-out;
+        }
+
+        .mesh-blob:nth-child(1) {
+            width: 300px; height: 300px;
+            background: rgba(99, 102, 241, 0.1);
+            top: -80px; right: -80px;
+        }
+        .mesh-blob:nth-child(2) {
+            width: 250px; height: 250px;
+            background: rgba(139, 92, 246, 0.08);
+            bottom: 100px; left: -60px;
+            animation-delay: 4s;
+        }
+
+        @keyframes blobMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 20px 100px;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-pic {
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(99, 102, 241, 0.4);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            animation: profileGlow 3s infinite ease-in-out;
+            position: relative;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-pic svg {
+            width: 30px;
+            height: 30px;
+            animation: coinSpin 4s infinite ease-in-out;
+        }
+
+        @keyframes coinSpin {
+            0%, 100% { transform: rotateY(0deg) scale(1); }
+            25% { transform: rotateY(90deg) scale(0.9); }
+            50% { transform: rotateY(180deg) scale(1); }
+            75% { transform: rotateY(270deg) scale(0.9); }
+        }
+
+        @keyframes profileGlow {
+            0%, 100% { box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+            50% { box-shadow: 0 4px 25px rgba(99, 102, 241, 0.6), 0 0 40px rgba(139, 92, 246, 0.3); }
+        }
+
+        .profile-pic::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: conic-gradient(#6366f1, #8b5cf6, #a78bfa, #6366f1);
+            z-index: -1;
+            animation: rotateBorder 3s linear infinite;
+        }
+
+        @keyframes rotateBorder {
+            to { transform: rotate(360deg); }
+        }
+
+        .profile-info h3 {
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .profile-info p {
+            color: rgba(165, 180, 252, 0.5);
+            font-size: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-btn {
+            width: 42px; height: 42px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #818cf8;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .header-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; right: -50%;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent);
+            border-radius: 50%;
+            animation: balanceGlow 4s infinite ease-in-out;
+        }
+
+        @keyframes balanceGlow {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .balance-label {
+            color: rgba(199, 210, 254, 0.8);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-label .usd-tag {
+            background: rgba(99, 102, 241, 0.3);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .balance-amount {
+            font-size: 38px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-change {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-change.positive { color: #10b981; }
+        .balance-change.negative { color: #ef4444; }
+
+        .balance-change i { font-size: 12px; }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 28px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover { transform: translateY(-3px); }
+
+        .action-icon {
+            width: 52px; height: 52px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1.5px solid rgba(99, 102, 241, 0.25);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #818cf8;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover .action-icon {
+            background: rgba(99, 102, 241, 0.25);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .action-btn span {
+            color: rgba(199, 210, 254, 0.7);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Assets Section */
+        .assets-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+        }
+
+        .assets-header h2 {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .assets-header .filter-btn {
+            color: #818cf8;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.3s;
+        }
+
+        .assets-header .filter-btn:hover { color: #a5b4fc; }
+
+        .assets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .asset-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s;
+            cursor: pointer;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .asset-item:nth-child(1) { animation-delay: 0.35s; }
+        .asset-item:nth-child(2) { animation-delay: 0.4s; }
+        .asset-item:nth-child(3) { animation-delay: 0.45s; }
+        .asset-item:nth-child(4) { animation-delay: 0.5s; }
+        .asset-item:nth-child(5) { animation-delay: 0.55s; }
+        .asset-item:nth-child(6) { animation-delay: 0.6s; }
+
+        .asset-item:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.25);
+            transform: translateX(4px);
+        }
+
+        .asset-logo {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 14px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .asset-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .asset-info { flex: 1; }
+
+        .asset-name {
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .asset-chain {
+            color: rgba(165, 180, 252, 0.4);
+            font-size: 11px;
+        }
+
+        .asset-price-info { text-align: right; }
+
+        .asset-amount {
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .asset-value {
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(199, 210, 254, 0.6);
+        }
+
+        .asset-change {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .asset-change.positive { color: #10b981; }
+        .asset-change.negative { color: #ef4444; }
+
+        /* Number animation */
+        .number-flash-green {
+            animation: flashGreen 0.6s ease;
+        }
+
+        .number-flash-red {
+            animation: flashRed 0.6s ease;
+        }
+
+        @keyframes flashGreen {
+            0% { color: #10b981; text-shadow: 0 0 12px rgba(16, 185, 129, 0.6); transform: scale(1.05); }
+            100% { color: #ffffff; text-shadow: none; transform: scale(1); }
+        }
+
+        @keyframes flashRed {
+            0% { color: #ef4444; text-shadow: 0 0 12px rgba(239, 68, 68, 0.6); transform: scale(1.05); }
+            100% { color: #ffffff; text-shadow: none; transform: scale(1); }
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(99, 102, 241, 0.15);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 20px 20px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 12px;
+        }
+
+        .nav-item:hover { background: rgba(99, 102, 241, 0.1); }
+        .nav-item.active { background: rgba(99, 102, 241, 0.15); }
+
+        .nav-item i {
+            font-size: 20px;
+            color: rgba(165, 180, 252, 0.4);
+            transition: all 0.3s;
+        }
+
+        .nav-item.active i { color: #818cf8; }
+
+        .nav-item span {
+            font-size: 11px;
+            color: rgba(165, 180, 252, 0.4);
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active span { color: #818cf8; }
+
+        @media (max-width: 430px) {
+            body { background: #0a0e27; }
+            .app-container { max-width: 100%; }
+            .bottom-nav { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="mesh-bg">
+            <div class="mesh-blob"></div>
+            <div class="mesh-blob"></div>
+        </div>
+
+        <div class="content">
+            <!-- Header -->
+            <div class="header">
+                <div class="profile-section">
+                    <div class="profile-pic">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="coinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
+                                    <stop offset="50%" style="stop-color:#f59e0b;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#d97706;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="50" cy="50" r="42" fill="url(#coinGrad)" stroke="#fcd34d" stroke-width="3"/>
+                            <circle cx="50" cy="50" r="34" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.5"/>
+                            <text x="50" y="58" font-size="28" text-anchor="middle" fill="#78350f" font-family="Arial" font-weight="bold">N</text>
+                        </svg>
+                    </div>
+                    <div class="profile-info">
+                        <h3>Noisy Coin</h3>
+                        <p>Premium Account</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a href="#" class="header-btn"><i class="fas fa-qrcode"></i></a>
+                    <a href="#" class="header-btn"><i class="fas fa-bell"></i></a>
+                </div>
+            </div>
+
+            <!-- Balance Card -->
+            <div class="balance-card">
+                <div class="balance-label">
+                    Current balance <span class="usd-tag">USD</span>
+                </div>
+                <div class="balance-amount" id="balanceAmount">$354,935.18</div>
+                <div class="balance-change positive" id="balanceChange">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>$85,894.32 (+24.2%)</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <div class="action-btn">
+                    <div class="action-icon"><i class="fas fa-arrow-up"></i></div>
+                    <span>Send</span>
+                </div>
+                <div class="action-btn">
+                    <div class="action-icon"><i class="fas fa-arrow-down"></i></div>
+                    <span>Receive</span>
+                </div>
+                <div class="action-btn">
+                    <div class="action-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <span>Swap</span>
+                </div>
+                <div class="action-btn">
+                    <div class="action-icon"><i class="fas fa-ellipsis-h"></i></div>
+                    <span>More</span>
+                </div>
+            </div>
+
+            <!-- Assets -->
+            <div class="assets-header">
+                <h2>Assets</h2>
+                <div class="filter-btn">All Chains <i class="fas fa-chevron-down"></i></div>
+            </div>
+
+            <div class="assets-list" id="assetsList">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a href="home.html" class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="nft.html" class="nav-item">
+                <i class="fas fa-image"></i>
+                <span>NFT</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <i class="fas fa-clock"></i>
+                <span>History</span>
+            </a>
+            <a href="analytics.html" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const assets = [
+            {
+                name: 'Bitcoin',
+                symbol: 'BTC',
+                chain: 'Bitcoin',
+                logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png',
+                amount: 4.0258,
+                price: 79813.30,
+                change: -2.15
+            },
+            {
+                name: 'BNB',
+                symbol: 'BNB',
+                chain: 'BNB Smart Chain',
+                logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png',
+                amount: 44.0258,
+                price: 562.87,
+                change: 12.05
+            },
+            {
+                name: 'USDT',
+                symbol: 'USDT',
+                chain: 'BNB Smart Chain',
+                logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png',
+                amount: 10576.13,
+                price: 1.0155,
+                change: 0.15
+            },
+            {
+                name: 'MATIC',
+                symbol: 'MATIC',
+                chain: 'Polygon',
+                logo: 'https://assets.coingecko.com/coins/images/4713/large/polygon.png',
+                amount: 256,
+                price: 11.60,
+                change: 5.56
+            },
+            {
+                name: 'Ethereum',
+                symbol: 'ETH',
+                chain: 'Ethereum',
+                logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png',
+                amount: 12.5,
+                price: 3245.62,
+                change: 5.32
+            },
+            {
+                name: 'Solana',
+                symbol: 'SOL',
+                chain: 'Solana',
+                logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png',
+                amount: 85.3,
+                price: 142.58,
+                change: -3.47
+            }
+        ];
+
+        function renderAssets() {
+            const list = document.getElementById('assetsList');
+            list.innerHTML = '';
+
+            assets.forEach((asset, index) => {
+                const value = (asset.amount * asset.price).toFixed(2);
+                const changeClass = asset.change >= 0 ? 'positive' : 'negative';
+                const changeIcon = asset.change >= 0 ? 'fa-caret-up' : 'fa-caret-down';
+                const changeSign = asset.change >= 0 ? '+' : '';
+
+                const item = document.createElement('div');
+                item.className = 'asset-item';
+                item.innerHTML = `
+                    <div class="asset-logo">
+                        <img src="${asset.logo}" alt="${asset.name}" 
+                             onerror="this.parentElement.innerHTML='<span style=\\'font-size:18px;font-weight:bold;color:#818cf8\\'>${asset.symbol.substring(0,2)}</span>'">
+                    </div>
+                    <div class="asset-info">
+                        <div class="asset-name">${asset.name}</div>
+                        <div class="asset-chain">${asset.chain}</div>
+                        <div class="asset-change ${changeClass}">
+                            <i class="fas ${changeIcon}"></i> ${changeSign}${asset.change.toFixed(2)}%
+                        </div>
+                    </div>
+                    <div class="asset-price-info">
+                        <div class="asset-amount" id="amount-${index}">${asset.amount.toLocaleString()}</div>
+                        <div class="asset-value" id="value-${index}">$${Number(value).toLocaleString()}</div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function simulatePriceUpdates() {
+            assets.forEach((asset, index) => {
+                const changePercent = (Math.random() - 0.5) * 0.3;
+                asset.price *= (1 + changePercent / 100);
+                asset.change += (Math.random() - 0.5) * 0.2;
+
+                const valueEl = document.getElementById(`value-${index}`);
+                if (valueEl) {
+                    const newValue = (asset.amount * asset.price).toFixed(2);
+                    valueEl.textContent = '$' + Number(newValue).toLocaleString();
+
+                    valueEl.classList.remove('number-flash-green', 'number-flash-red');
+                    void valueEl.offsetWidth;
+                    valueEl.classList.add(changePercent >= 0 ? 'number-flash-green' : 'number-flash-red');
+                }
+            });
+
+            // Update total balance
+            let total = 0;
+            assets.forEach(a => total += a.amount * a.price);
+            const balanceEl = document.getElementById('balanceAmount');
+            balanceEl.textContent = '$' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        renderAssets();
+        setInterval(simulatePriceUpdates, 3000);
+    </script>
+</body>
+</html>
