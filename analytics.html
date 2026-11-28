@@ -8,877 +8,743 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #0a0e27;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 430px;
-            min-height: 100vh;
-            background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .content {
-            position: relative;
-            z-index: 1;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 20px 20px 100px;
-            overflow-y: auto;
-        }
-
-        /* Header */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .back-btn {
-            width: 40px; height: 40px;
-            background: transparent;
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 20px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-        }
-
+        body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .back-btn { width: 40px; height: 40px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 20px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
         .back-btn:hover { color: #818cf8; transform: translateX(-3px); }
-
-        .header h1 {
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-        }
-
-        .period-btn {
-            padding: 8px 16px;
-            background: rgba(99, 102, 241, 0.15);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 10px;
-            color: #818cf8;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .period-btn:hover {
-            background: rgba(99, 102, 241, 0.25);
-        }
-
-        /* Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 20px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .stat-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 16px;
-            padding: 18px;
-            transition: all 0.3s;
-        }
-
-        .stat-card:hover {
-            background: rgba(99, 102, 241, 0.08);
-            border-color: rgba(99, 102, 241, 0.2);
-            transform: translateY(-2px);
-        }
-
-        .stat-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-
-        .stat-label {
-            color: rgba(165, 180, 252, 0.5);
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .stat-icon {
-            width: 28px; height: 28px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-        }
-
+        .header h1 { color: #ffffff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .period-btn { padding: 8px 16px; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 10px; color: #818cf8; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; }
+        .period-btn:hover { background: rgba(99, 102, 241, 0.25); }
+        .signal-section { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .signal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .signal-title { color: #ffffff; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .signal-title i { color: #818cf8; font-size: 14px; }
+        .mode-badge { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; transition: all 0.3s; }
+        .mode-badge.active { background: rgba(16, 185, 129, 0.15); color: #10b981; animation: pulseBadge 2s infinite; }
+        .mode-badge.weak { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .mode-badge.ended { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
+        @keyframes pulseBadge { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } }
+        .signal-input-row { display: flex; gap: 8px; }
+        .signal-input { flex: 1; padding: 12px 14px; background: rgba(0, 0, 0, 0.3); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 10px; color: #ffffff; font-size: 13px; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 1px; transition: all 0.3s; outline: none; }
+        .signal-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+        .signal-input::placeholder { color: rgba(165, 180, 252, 0.3); font-weight: 400; letter-spacing: 0; }
+        .signal-input:disabled { opacity: 0.4; }
+        .signal-btn { padding: 12px 20px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 10px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; white-space: nowrap; letter-spacing: 0.5px; }
+        .signal-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4); }
+        .signal-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; background: rgba(99, 102, 241, 0.3); }
+        .session-bar { display: none; margin-top: 12px; }
+        .session-bar.active { display: block; }
+        .session-bar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .session-bar-label { color: #818cf8; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px; }
+        .session-bar-label i { animation: spin 1.5s linear infinite; font-size: 12px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .session-bar-percent { color: #ffffff; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .loading-track { width: 100%; height: 6px; background: rgba(99, 102, 241, 0.15); border-radius: 6px; overflow: hidden; }
+        .loading-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa); border-radius: 6px; transition: width 1s linear; position: relative; box-shadow: 0 0 10px rgba(99, 102, 241, 0.5); }
+        .loading-fill::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); animation: shimmer 1.5s infinite; }
+        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+        .stat-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 14px; transition: all 0.3s; }
+        .stat-card:hover { background: rgba(99, 102, 241, 0.08); border-color: rgba(99, 102, 241, 0.2); }
+        .stat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .stat-label { color: rgba(165, 180, 252, 0.5); font-size: 11px; font-weight: 500; }
+        .stat-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
         .stat-icon.profit { background: rgba(16, 185, 129, 0.15); color: #10b981; }
         .stat-icon.loss { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-        .stat-icon.win { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
-        .stat-icon.trades { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
-
-        .stat-value {
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 4px;
-            letter-spacing: -0.5px;
-        }
-
-        .stat-change {
-            font-size: 12px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
+        .stat-value { color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+        .stat-value.flash-green { animation: flashGreen 0.5s ease; }
+        .stat-value.flash-red { animation: flashRed 0.5s ease; }
+        @keyframes flashGreen { 0% { color: #10b981; text-shadow: 0 0 15px rgba(16, 185, 129, 0.6); } 100% { color: #ffffff; text-shadow: none; } }
+        @keyframes flashRed { 0% { color: #ef4444; text-shadow: 0 0 15px rgba(239, 68, 68, 0.6); } 100% { color: #ffffff; text-shadow: none; } }
+        .stat-change { font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 4px; margin-top: 4px; }
         .stat-change.positive { color: #10b981; }
         .stat-change.negative { color: #ef4444; }
-
-        /* Chart Card */
-        .chart-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 20px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-        }
-
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .chart-title {
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .chart-legend {
-            display: flex;
-            gap: 12px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            color: rgba(199, 210, 254, 0.6);
-        }
-
-        .legend-dot {
-            width: 8px; height: 8px;
-            border-radius: 50%;
-        }
-
-        .legend-dot.green { background: #10b981; }
-        .legend-dot.red { background: #ef4444; }
-
-        .chart-container {
-            position: relative;
-            width: 100%;
-            height: 200px;
-            margin-bottom: 16px;
-        }
-
-        #analyticsChart {
-            width: 100%;
-            height: 100%;
-        }
-
-        .chart-timeframes {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-        }
-
-        .timeframe-btn {
-            padding: 8px 16px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
-            color: rgba(199, 210, 254, 0.5);
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .timeframe-btn:hover {
-            background: rgba(99, 102, 241, 0.1);
-            border-color: rgba(99, 102, 241, 0.3);
-        }
-
-        .timeframe-btn.active {
-            background: #6366f1;
-            border-color: #6366f1;
-            color: white;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
-        }
-
-        /* Distribution Card */
-        .distribution-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 20px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-        }
-
-        .distribution-title {
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 20px;
-        }
-
-        .pie-section {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .pie-chart {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: conic-gradient(
-                #6366f1 0deg 108deg,
-                #8b5cf6 108deg 198deg,
-                #10b981 198deg 288deg,
-                #f59e0b 288deg 360deg
-            );
-            position: relative;
-            flex-shrink: 0;
-            animation: rotatePie 20s linear infinite;
-        }
-
-        @keyframes rotatePie {
-            to { transform: rotate(360deg); }
-        }
-
-        .pie-chart::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 70px;
-            height: 70px;
-            background: #0d1137;
-            border-radius: 50%;
-        }
-
+        .chart-card { background: linear-gradient(145deg, rgba(26, 31, 74, 0.6), rgba(13, 17, 55, 0.8)); border: 1px solid rgba(99, 102, 241, 0.15); border-radius: 20px; padding: 16px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .chart-title { color: #ffffff; font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+        .chart-pair-tag { display: flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 8px; }
+        .chart-pair-tag img { width: 16px; height: 16px; border-radius: 50%; }
+        .chart-pair-tag span { color: #a5b4fc; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
+        .chart-container { position: relative; width: 100%; height: 300px; touch-action: none; cursor: grab; border-radius: 14px; overflow: hidden; border: 1px solid rgba(99, 102, 241, 0.12); }
+        .chart-container:active { cursor: grabbing; }
+        #candlestickChart { width: 100%; height: 100%; display: block; }
+        .chart-hint { display: flex; justify-content: center; gap: 16px; margin-top: 10px; }
+        .chart-hint span { color: rgba(165, 180, 252, 0.35); font-size: 10px; display: flex; align-items: center; gap: 5px; }
+        .chart-hint i { font-size: 9px; }
+        .market-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 16px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+        .market-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .market-logo { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 1.5px solid rgba(247, 147, 26, 0.3); flex-shrink: 0; }
+        .market-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .market-pair { flex: 1; }
+        .market-pair h4 { color: #ffffff; font-size: 14px; font-weight: 700; }
+        .market-pair span { color: rgba(165, 180, 252, 0.4); font-size: 10px; }
+        .live-dot { display: flex; align-items: center; gap: 5px; color: #10b981; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+        .live-dot::before { content: ''; width: 7px; height: 7px; background: #10b981; border-radius: 50%; animation: blink 3s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .market-price-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+        .market-price { font-size: 26px; font-weight: 800; color: #ffffff; letter-spacing: -1px; }
+        .market-change { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+        .market-change.positive { color: #10b981; background: rgba(16, 185, 129, 0.12); }
+        .market-change.negative { color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+        .market-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .market-row { background: rgba(0, 0, 0, 0.2); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+        .market-row .label { color: rgba(165, 180, 252, 0.4); font-size: 10px; font-weight: 500; }
+        .market-row .val { font-size: 12px; font-weight: 700; }
+        .market-row .val.bid { color: #10b981; }
+        .market-row .val.ask { color: #ef4444; }
+        .market-row .val.vol { color: #818cf8; }
+        .market-row .val.high { color: #ffffff; }
+        .distribution-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+        .distribution-title { color: #ffffff; font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+        .pie-section { display: flex; align-items: center; gap: 16px; }
+        .pie-chart { width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(#6366f1 0deg 108deg, #8b5cf6 108deg 198deg, #10b981 198deg 288deg, #f59e0b 288deg 360deg); position: relative; flex-shrink: 0; animation: rotatePie 20s linear infinite; }
+        @keyframes rotatePie { to { transform: rotate(360deg); } }
+        .pie-chart::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 55px; height: 55px; background: #0d1137; border-radius: 50%; }
         .distribution-list { flex: 1; }
-
-        .dist-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .dist-color {
-            width: 10px;
-            height: 10px;
-            border-radius: 3px;
-            flex-shrink: 0;
-        }
-
-        .dist-name {
-            color: rgba(199, 210, 254, 0.7);
-            font-size: 13px;
-            flex: 1;
-        }
-
-        .dist-percent {
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        /* Progress bars */
-        .dist-bar-container {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 4px;
-            margin-top: 4px;
-            overflow: hidden;
-        }
-
-        .dist-bar {
-            height: 100%;
-            border-radius: 4px;
-            transition: width 1s ease;
-        }
-
-        /* Top Movers */
-        .movers-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 20px;
-            padding: 20px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
-        }
-
-        .movers-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .movers-title {
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .movers-subtitle {
-            color: rgba(165, 180, 252, 0.4);
-            font-size: 12px;
-        }
-
-        .mover-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            transition: all 0.3s;
-        }
-
-        .mover-item:hover {
-            padding-left: 8px;
-        }
-
-        .mover-item:last-child { border-bottom: none; }
-
-        .mover-rank {
-            width: 24px;
-            color: rgba(165, 180, 252, 0.4);
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .mover-logo {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            overflow: hidden;
-            margin-right: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            border: 1.5px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .mover-logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .mover-info { flex: 1; }
-
-        .mover-name {
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 2px;
-        }
-
-        .mover-symbol {
-            color: rgba(165, 180, 252, 0.4);
-            font-size: 12px;
-        }
-
-        .mover-change {
-            font-size: 13px;
-            font-weight: 700;
-            padding: 5px 12px;
-            border-radius: 10px;
-        }
-
-        .mover-change.positive {
-            color: #10b981;
-            background: rgba(16, 185, 129, 0.12);
-        }
-
-        .mover-change.negative {
-            color: #ef4444;
-            background: rgba(239, 68, 68, 0.12);
-        }
-
-        /* Bottom Navigation */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 430px;
-            background: rgba(10, 14, 39, 0.95);
-            backdrop-filter: blur(20px);
-            border-top: 1px solid rgba(99, 102, 241, 0.15);
-            display: flex;
-            justify-content: space-around;
-            padding: 12px 20px 20px;
-            z-index: 100;
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 12px;
-        }
-
+        .dist-item { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+        .dist-color { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+        .dist-name { color: rgba(199, 210, 254, 0.7); font-size: 12px; flex: 1; }
+        .dist-percent { color: #ffffff; font-size: 12px; font-weight: 600; }
+        .dist-bar-container { width: 100%; height: 3px; background: rgba(255, 255, 255, 0.06); border-radius: 3px; margin-bottom: 8px; overflow: hidden; }
+        .dist-bar { height: 100%; border-radius: 3px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10, 14, 39, 0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99, 102, 241, 0.15); display: flex; justify-content: space-around; padding: 10px 20px 18px; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 6px 14px; border-radius: 10px; }
         .nav-item:hover { background: rgba(99, 102, 241, 0.1); }
         .nav-item.active { background: rgba(99, 102, 241, 0.15); }
-
-        .nav-item i {
-            font-size: 20px;
-            color: rgba(165, 180, 252, 0.4);
-            transition: all 0.3s;
-        }
-
+        .nav-item i { font-size: 18px; color: rgba(165, 180, 252, 0.4); transition: all 0.3s; }
         .nav-item.active i { color: #818cf8; }
-
-        .nav-item span {
-            font-size: 11px;
-            color: rgba(165, 180, 252, 0.4);
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-
+        .nav-item span { font-size: 10px; color: rgba(165, 180, 252, 0.4); font-weight: 500; }
         .nav-item.active span { color: #818cf8; }
-
-        @media (max-width: 430px) {
-            body { background: #0a0e27; }
-            .app-container { max-width: 100%; }
-            .bottom-nav { max-width: 100%; }
-        }
+        @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
     </style>
 </head>
 <body>
     <div class="app-container">
         <div class="content">
-            <!-- Header -->
             <div class="header">
                 <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
                 <h1>Analytics</h1>
                 <button class="period-btn">7 Days</button>
             </div>
 
-            <!-- Stats Grid -->
+            <div class="signal-section">
+                <div class="signal-header">
+                    <div class="signal-title"><i class="fas fa-bolt"></i> Signal Code</div>
+                    <div class="mode-badge weak" id="modeBadge">READY</div>
+                </div>
+                <div class="signal-input-row">
+                    <input type="text" class="signal-input" id="signalInput" placeholder="Enter signal code..." autocomplete="off">
+                    <button class="signal-btn" id="signalBtn" onclick="executeSignal()"><i class="fas fa-bolt"></i> Execute</button>
+                </div>
+                <div class="session-bar" id="sessionBar">
+                    <div class="session-bar-header">
+                        <div class="session-bar-label"><i class="fas fa-circle-notch"></i> SESSION ACTIVE</div>
+                        <div class="session-bar-percent" id="sessionPercent">0%</div>
+                    </div>
+                    <div class="loading-track">
+                        <div class="loading-fill" id="loadingFill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-header">
-                        <div class="stat-label">Total Profit</div>
+                        <div class="stat-label">Profit</div>
                         <div class="stat-icon profit"><i class="fas fa-arrow-up"></i></div>
                     </div>
-                    <div class="stat-value" id="profitValue">$12,847</div>
-                    <div class="stat-change positive"><i class="fas fa-caret-up"></i> +24.2%</div>
+                    <div class="stat-value" id="profitValue">$0.00</div>
+                    <div class="stat-change positive" id="profitChange"><i class="fas fa-caret-up"></i> 0.00%</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-header">
-                        <div class="stat-label">Total Loss</div>
+                        <div class="stat-label">Loss</div>
                         <div class="stat-icon loss"><i class="fas fa-arrow-down"></i></div>
                     </div>
-                    <div class="stat-value" id="lossValue">$3,214</div>
-                    <div class="stat-change negative"><i class="fas fa-caret-down"></i> -5.8%</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-label">Win Rate</div>
-                        <div class="stat-icon win"><i class="fas fa-trophy"></i></div>
-                    </div>
-                    <div class="stat-value">72.5%</div>
-                    <div class="stat-change positive"><i class="fas fa-caret-up"></i> 18 trades</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-label">Total Trades</div>
-                        <div class="stat-icon trades"><i class="fas fa-exchange-alt"></i></div>
-                    </div>
-                    <div class="stat-value">25</div>
-                    <div class="stat-change positive"><i class="fas fa-chart-bar"></i> This week</div>
+                    <div class="stat-value" id="lossValue">$0.00</div>
+                    <div class="stat-change negative" id="lossChange"><i class="fas fa-caret-down"></i> 0.00%</div>
                 </div>
             </div>
 
-            <!-- Chart -->
             <div class="chart-card">
                 <div class="chart-header">
-                    <div class="chart-title">Portfolio Performance</div>
-                    <div class="chart-legend">
-                        <div class="legend-item"><div class="legend-dot green"></div> Profit</div>
-                        <div class="legend-item"><div class="legend-dot red"></div> Loss</div>
+                    <div class="chart-title">Live Trading Chart</div>
+                    <div class="chart-pair-tag">
+                        <img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" alt="BTC">
+                        <span>BTC/USD</span>
                     </div>
                 </div>
-                <div class="chart-container">
-                    <canvas id="analyticsChart"></canvas>
+                <div class="chart-container" id="chartContainer">
+                    <canvas id="candlestickChart"></canvas>
                 </div>
-                <div class="chart-timeframes">
-                    <button class="timeframe-btn">D</button>
-                    <button class="timeframe-btn">W</button>
-                    <button class="timeframe-btn active">M</button>
-                    <button class="timeframe-btn">6M</button>
-                    <button class="timeframe-btn">Y</button>
-                    <button class="timeframe-btn">All</button>
+                <div class="chart-hint">
+                    <span><i class="fas fa-hand-pointer"></i> Drag to pan</span>
+                    <span><i class="fas fa-search-plus"></i> Pinch to zoom</span>
                 </div>
             </div>
 
-            <!-- Distribution -->
+            <div class="market-card">
+                <div class="market-top">
+                    <div class="market-logo">
+                        <img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" alt="Bitcoin">
+                    </div>
+                    <div class="market-pair">
+                        <h4>Bitcoin / USD</h4>
+                        <span>BTC • Spot Market</span>
+                    </div>
+                    <div class="live-dot">LIVE</div>
+                </div>
+                <div class="market-price-row">
+                    <div class="market-price" id="btcPrice">$59,995.00</div>
+                    <div class="market-change positive" id="btcChange">+0.02%</div>
+                </div>
+                <div class="market-rows">
+                    <div class="market-row"><span class="label">Bid</span><span class="val bid" id="bidVal">59,993.80</span></div>
+                    <div class="market-row"><span class="label">Ask</span><span class="val ask" id="askVal">59,996.20</span></div>
+                    <div class="market-row"><span class="label">Volume 24h</span><span class="val vol" id="volVal">$42.8B</span></div>
+                    <div class="market-row"><span class="label">24h High</span><span class="val high" id="highVal">60,050.00</span></div>
+                </div>
+            </div>
+
             <div class="distribution-card">
                 <div class="distribution-title">Portfolio Distribution</div>
                 <div class="pie-section">
                     <div class="pie-chart"></div>
                     <div class="distribution-list">
-                        <div class="dist-item">
-                            <div class="dist-color" style="background: #6366f1;"></div>
-                            <div class="dist-name">Bitcoin</div>
-                            <div class="dist-percent">30%</div>
-                        </div>
-                        <div class="dist-bar-container">
-                            <div class="dist-bar" style="width: 30%; background: #6366f1;"></div>
-                        </div>
-
-                        <div class="dist-item">
-                            <div class="dist-color" style="background: #8b5cf6;"></div>
-                            <div class="dist-name">BNB</div>
-                            <div class="dist-percent">25%</div>
-                        </div>
-                        <div class="dist-bar-container">
-                            <div class="dist-bar" style="width: 25%; background: #8b5cf6;"></div>
-                        </div>
-
-                        <div class="dist-item">
-                            <div class="dist-color" style="background: #10b981;"></div>
-                            <div class="dist-name">Ethereum</div>
-                            <div class="dist-percent">25%</div>
-                        </div>
-                        <div class="dist-bar-container">
-                            <div class="dist-bar" style="width: 25%; background: #10b981;"></div>
-                        </div>
-
-                        <div class="dist-item">
-                            <div class="dist-color" style="background: #f59e0b;"></div>
-                            <div class="dist-name">Others</div>
-                            <div class="dist-percent">20%</div>
-                        </div>
-                        <div class="dist-bar-container">
-                            <div class="dist-bar" style="width: 20%; background: #f59e0b;"></div>
-                        </div>
+                        <div class="dist-item"><div class="dist-color" style="background: #6366f1;"></div><div class="dist-name">Bitcoin</div><div class="dist-percent">30%</div></div>
+                        <div class="dist-bar-container"><div class="dist-bar" style="width: 30%; background: #6366f1;"></div></div>
+                        <div class="dist-item"><div class="dist-color" style="background: #8b5cf6;"></div><div class="dist-name">BNB</div><div class="dist-percent">25%</div></div>
+                        <div class="dist-bar-container"><div class="dist-bar" style="width: 25%; background: #8b5cf6;"></div></div>
+                        <div class="dist-item"><div class="dist-color" style="background: #10b981;"></div><div class="dist-name">Ethereum</div><div class="dist-percent">25%</div></div>
+                        <div class="dist-bar-container"><div class="dist-bar" style="width: 25%; background: #10b981;"></div></div>
+                        <div class="dist-item"><div class="dist-color" style="background: #f59e0b;"></div><div class="dist-name">Others</div><div class="dist-percent">20%</div></div>
+                        <div class="dist-bar-container"><div class="dist-bar" style="width: 20%; background: #f59e0b;"></div></div>
                     </div>
-                </div>
-            </div>
-
-            <!-- Top Movers -->
-            <div class="movers-card">
-                <div class="movers-header">
-                    <div class="movers-title">Top Movers</div>
-                    <div class="movers-subtitle">24h Change</div>
-                </div>
-
-                <div class="mover-item">
-                    <div class="mover-rank">1</div>
-                    <div class="mover-logo">
-                        <img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" alt="BNB">
-                    </div>
-                    <div class="mover-info">
-                        <div class="mover-name">BNB</div>
-                        <div class="mover-symbol">Binance Coin</div>
-                    </div>
-                    <div class="mover-change positive">+12.05%</div>
-                </div>
-
-                <div class="mover-item">
-                    <div class="mover-rank">2</div>
-                    <div class="mover-logo">
-                        <img src="https://assets.coingecko.com/coins/images/4713/large/polygon.png" alt="MATIC">
-                    </div>
-                    <div class="mover-info">
-                        <div class="mover-name">Polygon</div>
-                        <div class="mover-symbol">MATIC</div>
-                    </div>
-                    <div class="mover-change positive">+5.56%</div>
-                </div>
-
-                <div class="mover-item">
-                    <div class="mover-rank">3</div>
-                    <div class="mover-logo">
-                        <img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" alt="ETH">
-                    </div>
-                    <div class="mover-info">
-                        <div class="mover-name">Ethereum</div>
-                        <div class="mover-symbol">ETH</div>
-                    </div>
-                    <div class="mover-change positive">+5.32%</div>
-                </div>
-
-                <div class="mover-item">
-                    <div class="mover-rank">4</div>
-                    <div class="mover-logo">
-                        <img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT">
-                    </div>
-                    <div class="mover-info">
-                        <div class="mover-name">Tether</div>
-                        <div class="mover-symbol">USDT</div>
-                    </div>
-                    <div class="mover-change positive">+0.15%</div>
-                </div>
-
-                <div class="mover-item">
-                    <div class="mover-rank">5</div>
-                    <div class="mover-logo">
-                        <img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" alt="SOL">
-                    </div>
-                    <div class="mover-info">
-                        <div class="mover-name">Solana</div>
-                        <div class="mover-symbol">SOL</div>
-                    </div>
-                    <div class="mover-change negative">-3.47%</div>
-                </div>
-
-                <div class="mover-item">
-                    <div class="mover-rank">6</div>
-                    <div class="mover-logo">
-                        <img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" alt="BTC">
-                    </div>
-                    <div class="mover-info">
-                        <div class="mover-name">Bitcoin</div>
-                        <div class="mover-symbol">BTC</div>
-                    </div>
-                    <div class="mover-change negative">-2.15%</div>
                 </div>
             </div>
         </div>
 
-        <!-- Bottom Navigation -->
         <div class="bottom-nav">
-            <a href="home.html" class="nav-item">
-                <i class="fas fa-home"></i>
-                <span>Home</span>
-            </a>
-            <a href="nft.html" class="nav-item">
-                <i class="fas fa-image"></i>
-                <span>NFT</span>
-            </a>
-            <a href="history.html" class="nav-item">
-                <i class="fas fa-clock"></i>
-                <span>History</span>
-            </a>
-            <a href="analytics.html" class="nav-item active">
-                <i class="fas fa-chart-line"></i>
-                <span>Analytics</span>
-            </a>
+            <a href="home.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="nft.html" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
+            <a href="history.html" class="nav-item"><i class="fas fa-clock"></i><span>History</span></a>
+            <a href="analytics.html" class="nav-item active"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
         </div>
     </div>
 
     <script>
-        let chartData = { profit: [], loss: [] };
-        let animationProgress = 0;
-        let animationId = null;
+        // ==================== STATE ====================
+        const VALID_SIGNAL_CODE = 'NOISY2024';
+        const SESSION_DURATION = 120;
 
-        function generateChartData() {
-            chartData.profit = [];
-            chartData.loss = [];
-            let profit = 0;
-            let loss = 0;
-            const numPoints = 60;
+        let isTradingMode = false, proMode = false;
+        let tickTimer = null, closeTimer = null, sessionTimer = null;
+        let sessionTimeLeft = SESSION_DURATION, sessionActive = false;
 
-            for (let i = 0; i < numPoints; i++) {
-                profit += Math.random() * 200 - 30;
-                loss += Math.random() * 100 - 20;
-                profit = Math.max(0, profit);
-                loss = Math.max(0, loss);
-                chartData.profit.push(profit);
-                chartData.loss.push(loss);
-            }
+        let candles = [];
+        const MAX_CANDLES = 200;
+        let currentPrice = 600;
+        let sessionProfit = 0, loss = 0;
+        let sessionEnded = false;
+
+        // ⭐ Get home balance for profit calculation
+        function getHomeBalance() {
+            return parseFloat(localStorage.getItem('noisyCoinBalance')) || 354935.18;
         }
 
-        function drawAnalyticsChart(progress) {
-            const canvas = document.getElementById('analyticsChart');
-            const ctx = canvas.getContext('2d');
-            const rect = canvas.parentElement.getBoundingClientRect();
-            canvas.width = rect.width * 2;
-            canvas.height = rect.height * 2;
-            canvas.style.width = rect.width + 'px';
-            canvas.style.height = rect.height + 'px';
-            ctx.scale(2, 2);
+        // BTC/USD nasa $59,990 - $60,000 range
+        let btcTarget = 59995.00, btcDisplay = 59995.00, btcChangeVal = 0.02;
+        let bidTarget = 59993.80, bidDisplay = 59993.80;
+        let askTarget = 59996.20, askDisplay = 59996.20;
+        let volTarget = 42.8, volDisplay = 42.8;
+        let highTarget = 60050.00, highDisplay = 60050.00;
 
-            const width = rect.width;
-            const height = rect.height;
-            const padding = 10;
+        // ==================== CHART ====================
+        const canvas = document.getElementById('candlestickChart');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('chartContainer');
 
-            const allValues = [...chartData.profit, ...chartData.loss];
-            const maxVal = Math.max(...allValues) * 1.1;
-            const minVal = 0;
-            const range = maxVal - minVal;
+        let panX = 0, zoom = 1.8, velocity = 0;
+        const BASE_CANDLE_W = 14;
+        let mode = null, lastTouchX = 0, lastTouchTime = 0;
+        let startDist = 0, startZoom = 1.8;
+        let wasAtRightEdge = false;
 
-            ctx.clearRect(0, 0, width, height);
+        function candleW() { return BASE_CANDLE_W * zoom; }
+        function maxPan() { const totalW = candles.length * candleW(); const availW = canvas.clientWidth - 60; return Math.max(0, totalW - availW); }
+        function clampPan() { const m = maxPan(); if (panX < 0) panX = 0; if (panX > m) panX = m; }
 
-            // Grid lines
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-            ctx.lineWidth = 1;
-            for (let i = 0; i <= 4; i++) {
-                const y = padding + (height - padding * 2) * (i / 4);
-                ctx.beginPath();
-                ctx.moveTo(padding, y);
-                ctx.lineTo(width - padding, y);
-                ctx.stroke();
+        // ==================== CANDLE DATA ====================
+        function makeCandle(open, close) {
+            const high = Math.max(open, close) + Math.random() * 6;
+            const low = Math.min(open, close) - Math.random() * 6;
+            return { open, close, high, low, dOpen: open, dClose: close, dHigh: high, dLow: low };
+        }
+
+        function initCandles() {
+            candles = [];
+            let price = 560;
+            // 60% GREEN / 40% RED
+            for (let i = 0; i < 70; i++) {
+                const open = price;
+                const isGreen = Math.random() < 0.6;
+                const moveAmount = Math.random() * 12 + 2;
+                const close = isGreen ? price + moveAmount : price - moveAmount;
+                candles.push(makeCandle(open, close));
+                price = close;
+            }
+            currentPrice = price;
+            panX = 0;
+            wasAtRightEdge = false;
+        }
+
+        // ==================== TRADING ====================
+        function tickPrice() {
+            const last = candles[candles.length - 1];
+            let drift;
+            // 60% GREEN / 40% RED
+            if (proMode) {
+                drift = Math.random() < 0.6 ? Math.random() * 8 : -(Math.random() * 8);
+            } else {
+                drift = Math.random() < 0.6 ? Math.random() * 5 : -(Math.random() * 5);
+            }
+            currentPrice = Math.max(450, Math.min(750, currentPrice + drift));
+            last.close = currentPrice;
+            last.high = Math.max(last.high, currentPrice);
+            last.low = Math.min(last.low, currentPrice);
+        }
+
+        function closeCandle() {
+            const last = candles[candles.length - 1];
+            const diff = last.close - last.open;
+
+            // ⭐ Profit based on HOME BALANCE (0.20% to 2%)
+            if (diff >= 0) {
+                const homeBalance = getHomeBalance();
+                const profitPercent = 0.002 + Math.random() * 0.018; // 0.20% to 2%
+                const earnedProfit = homeBalance * profitPercent;
+                sessionProfit += earnedProfit;
+                flashElement('profitValue', 'green');
+            } else {
+                const homeBalance = getHomeBalance();
+                const lossPercent = 0.001 + Math.random() * 0.009; // 0.10% to 1%
+                const earnedLoss = homeBalance * lossPercent;
+                loss += earnedLoss;
+                flashElement('lossValue', 'red');
+            }
+            updateStats();
+
+            const oldMaxPan = maxPan();
+            const atRightEdge = (panX >= oldMaxPan - 2);
+
+            const nc = makeCandle(last.close, last.close);
+            candles.push(nc);
+            if (candles.length > MAX_CANDLES) candles.shift();
+
+            if (atRightEdge) panX = maxPan();
+        }
+
+        function startTrading() {
+            const tickInterval = proMode ? 120 : 600;
+            const closeInterval = proMode ? 1500 : 4000;
+            tickTimer = setInterval(tickPrice, tickInterval);
+            closeTimer = setInterval(closeCandle, closeInterval);
+        }
+
+        function stopTrading() {
+            clearInterval(tickTimer);
+            clearInterval(closeTimer);
+            clearInterval(sessionTimer);
+        }
+
+        // ==================== SESSION ====================
+        function startSessionTimer() {
+            sessionTimeLeft = SESSION_DURATION;
+            sessionActive = true;
+            updateLoadingBar();
+            sessionTimer = setInterval(() => {
+                sessionTimeLeft--;
+                updateLoadingBar();
+                if (sessionTimeLeft <= 0) endSession();
+            }, 1000);
+        }
+
+        function updateLoadingBar() {
+            const elapsed = SESSION_DURATION - sessionTimeLeft;
+            const percent = (elapsed / SESSION_DURATION) * 100;
+            document.getElementById('loadingFill').style.width = percent + '%';
+            document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
+        }
+
+        function endSession() {
+            sessionActive = false;
+            isTradingMode = false;
+            proMode = false;
+            stopTrading();
+            sessionEnded = true;
+
+            const btn = document.getElementById('signalBtn');
+            const badge = document.getElementById('modeBadge');
+            const bar = document.getElementById('sessionBar');
+            const input = document.getElementById('signalInput');
+
+            // ⭐ Change button to CLAIM
+            btn.innerHTML = '<i class="fas fa-gift"></i> Claim $' + sessionProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            btn.disabled = false;
+            btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            btn.onclick = claimProfit;
+
+            badge.textContent = 'SESSION ENDED';
+            badge.className = 'mode-badge ended';
+            bar.classList.remove('active');
+            input.disabled = false;
+            input.value = '';
+        }
+
+        // ==================== CLAIM PROFIT ====================
+        function claimProfit() {
+            if (sessionProfit <= 0) { alert('No profit to claim!'); return; }
+
+            const homeBalance = getHomeBalance();
+            const newBalance = homeBalance + sessionProfit;
+
+            // Save to localStorage for home.html
+            localStorage.setItem('noisyCoinPendingClaim', sessionProfit.toString());
+
+            // Update total profit tracker
+            const totalProfit = parseFloat(localStorage.getItem('noisyCoinTotalProfit')) || 0;
+            localStorage.setItem('noisyCoinTotalProfit', (totalProfit + sessionProfit).toString());
+
+            // Show success
+            const btn = document.getElementById('signalBtn');
+            btn.innerHTML = '<i class="fas fa-check"></i> Claimed!';
+            btn.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+            btn.disabled = true;
+
+            alert('🎉 Profit Claimed Successfully!\n\n+$' + sessionProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\n\nAdded to your Home balance!\nNew Balance: $' + newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+
+            // Reset for next session
+            setTimeout(() => {
+                sessionProfit = 0;
+                loss = 0;
+                updateStats();
+
+                const badge = document.getElementById('modeBadge');
+                badge.textContent = 'READY';
+                badge.className = 'mode-badge weak';
+
+                btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
+                btn.style.background = '';
+                btn.disabled = false;
+                btn.onclick = executeSignal;
+
+                document.getElementById('signalInput').disabled = false;
+                document.getElementById('signalInput').value = '';
+                sessionEnded = false;
+            }, 2000);
+        }
+
+        // ==================== EXECUTE ====================
+        function executeSignal() {
+            if (sessionActive) return;
+
+            const input = document.getElementById('signalInput');
+            const btn = document.getElementById('signalBtn');
+            const badge = document.getElementById('modeBadge');
+            const bar = document.getElementById('sessionBar');
+            const code = input.value.trim().toUpperCase();
+
+            if (code === VALID_SIGNAL_CODE) {
+                proMode = true;
+                badge.textContent = 'PRO MODE';
+                badge.className = 'mode-badge active';
+            } else {
+                proMode = false;
+                badge.textContent = 'WEAK MODE';
+                badge.className = 'mode-badge weak';
             }
 
-            const pointsToDraw = Math.floor(chartData.profit.length * progress);
+            isTradingMode = true;
+            sessionEnded = false;
+            btn.disabled = true;
+            input.disabled = true;
+            bar.classList.add('active');
 
-            function drawLine(data, color, fillColor) {
-                if (pointsToDraw < 2) return;
+            btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
+            btn.style.background = '';
+            btn.onclick = executeSignal;
 
-                // Fill
-                const gradient = ctx.createLinearGradient(0, 0, 0, height);
-                gradient.addColorStop(0, fillColor);
-                gradient.addColorStop(1, 'rgba(0,0,0,0)');
+            sessionProfit = 0; loss = 0;
+            updateStats();
 
-                ctx.beginPath();
-                for (let i = 0; i < pointsToDraw; i++) {
-                    const x = padding + (i / (data.length - 1)) * (width - padding * 2);
-                    const y = padding + (1 - (data[i] - minVal) / range) * (height - padding * 2);
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                const lastX = padding + ((pointsToDraw - 1) / (data.length - 1)) * (width - padding * 2);
-                ctx.lineTo(lastX, height - padding);
-                ctx.lineTo(padding, height - padding);
-                ctx.closePath();
-                ctx.fillStyle = gradient;
+            startTrading();
+            startSessionTimer();
+        }
+
+        document.getElementById('signalInput').addEventListener('keypress', e => { if (e.key === 'Enter') executeSignal(); });
+
+        function updateRightEdgeStatus() { const m = maxPan(); wasAtRightEdge = (panX >= m - 2); }
+
+        function updateStats() {
+            document.getElementById('profitValue').textContent = '$' + sessionProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('lossValue').textContent = '$' + loss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const total = sessionProfit + loss || 1;
+            document.getElementById('profitChange').innerHTML = '<i class="fas fa-caret-up"></i> +' + ((sessionProfit / total) * 100).toFixed(1) + '%';
+            document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-down"></i> -' + ((loss / total) * 100).toFixed(1) + '%';
+        }
+
+        function flashElement(id, color) {
+            const el = document.getElementById(id);
+            el.classList.remove('flash-green', 'flash-red');
+            void el.offsetWidth;
+            el.classList.add(color === 'green' ? 'flash-green' : 'flash-red');
+        }
+
+        // ==================== BTC MARKET ====================
+        function tickBTC() {
+            btcTarget += (Math.random() - 0.5) * 0.3;
+            btcTarget = Math.max(59990, Math.min(60000, btcTarget));
+            btcChangeVal += (Math.random() - 0.5) * 0.001;
+            btcChangeVal = Math.max(-0.05, Math.min(0.05, btcChangeVal));
+            bidTarget = btcTarget - 1.2 + (Math.random() - 0.5) * 0.05;
+            askTarget = btcTarget + 1.2 + (Math.random() - 0.5) * 0.05;
+            volTarget += (Math.random() - 0.5) * 0.003;
+            volTarget = Math.max(42.7, Math.min(42.9, volTarget));
+            highTarget += (Math.random() - 0.5) * 0.2;
+            highTarget = Math.max(60049, Math.min(60051, highTarget));
+        }
+        setInterval(tickBTC, 15000);
+
+        function renderBTC() {
+            btcDisplay += (btcTarget - btcDisplay) * 0.003;
+            bidDisplay += (bidTarget - bidDisplay) * 0.003;
+            askDisplay += (askTarget - askDisplay) * 0.003;
+            volDisplay += (volTarget - volDisplay) * 0.003;
+            highDisplay += (highTarget - highDisplay) * 0.003;
+
+            document.getElementById('btcPrice').textContent = '$' + btcDisplay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const chg = document.getElementById('btcChange');
+            chg.textContent = (btcChangeVal >= 0 ? '+' : '') + btcChangeVal.toFixed(2) + '%';
+            chg.className = 'market-change ' + (btcChangeVal >= 0 ? 'positive' : 'negative');
+            document.getElementById('bidVal').textContent = bidDisplay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('askVal').textContent = askDisplay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('volVal').textContent = '$' + volDisplay.toFixed(1) + 'B';
+            document.getElementById('highVal').textContent = highDisplay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ==================== DRAW ====================
+        function roundRect(x, y, w, h, r) {
+            r = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function setupCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = container.clientWidth * dpr;
+            canvas.height = container.clientHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function draw() {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            const priceAxisW = 55;
+            const chartW = w - priceAxisW;
+            const pad = 12;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+            bgGrad.addColorStop(0, '#171d45'); bgGrad.addColorStop(0.55, '#12173c'); bgGrad.addColorStop(1, '#0b0f2a');
+            ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, w, h);
+
+            const glow = ctx.createRadialGradient(chartW * 0.55, h * 0.42, 10, chartW * 0.55, h * 0.42, chartW * 0.75);
+            glow.addColorStop(0, 'rgba(99, 102, 241, 0.12)'); glow.addColorStop(0.6, 'rgba(99, 102, 241, 0.04)'); glow.addColorStop(1, 'rgba(99, 102, 241, 0)');
+            ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+
+            const fade = ctx.createLinearGradient(0, h * 0.7, 0, h);
+            fade.addColorStop(0, 'rgba(10, 14, 39, 0)'); fade.addColorStop(1, 'rgba(8, 11, 30, 0.55)');
+            ctx.fillStyle = fade; ctx.fillRect(0, h * 0.7, w, h * 0.3);
+
+            if (candles.length === 0) return;
+
+            for (const c of candles) {
+                c.dOpen += (c.open - c.dOpen) * 0.15;
+                c.dClose += (c.close - c.dClose) * 0.15;
+                c.dHigh += (c.high - c.dHigh) * 0.15;
+                c.dLow += (c.low - c.dLow) * 0.15;
+            }
+
+            const cw = candleW();
+            const firstVisible = Math.max(0, Math.floor((cw * candles.length - panX - chartW) / cw));
+            const lastVisible = Math.min(candles.length - 1, Math.ceil((cw * candles.length - panX) / cw));
+
+            let minP = Infinity, maxP = -Infinity;
+            for (let i = firstVisible; i <= lastVisible; i++) {
+                minP = Math.min(minP, candles[i].dLow);
+                maxP = Math.max(maxP, candles[i].dHigh);
+            }
+            const range = (maxP - minP) || 1;
+            minP -= range * 0.1; maxP += range * 0.1;
+            const pRange = maxP - minP;
+
+            const yFor = p => pad + (1 - (p - minP) / pRange) * (h - pad * 2);
+
+            ctx.setLineDash([2, 4]);
+            for (let i = 0; i <= 5; i++) {
+                const y = pad + (h - pad * 2) * (i / 5);
+                ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(chartW, y); ctx.stroke();
+                const price = maxP - pRange * (i / 5);
+                ctx.setLineDash([]);
+                ctx.fillStyle = 'rgba(165,180,252,0.35)'; ctx.font = '10px Inter'; ctx.textAlign = 'left';
+                ctx.fillText(price.toFixed(1), chartW + 8, y + 3);
+                ctx.setLineDash([2, 4]);
+            }
+            ctx.setLineDash([]);
+
+            const bodyW = Math.max(cw * 0.62, 3);
+            const bodyR = Math.min(bodyW / 2.4, 3);
+
+            for (let i = firstVisible; i <= lastVisible; i++) {
+                const c = candles[i];
+                const x = chartW - cw / 2 - (candles.length - 1 - i) * cw + panX;
+                if (x < -cw || x > chartW + cw) continue;
+
+                const green = c.dClose >= c.dOpen;
+                const wickColor = green ? '#3ee6b8' : '#ff6b7a';
+                const glowColor = green ? 'rgba(62, 230, 184, 0.5)' : 'rgba(255, 107, 122, 0.5)';
+
+                ctx.strokeStyle = wickColor; ctx.lineWidth = 1.3;
+                ctx.beginPath(); ctx.moveTo(x, yFor(c.dHigh)); ctx.lineTo(x, yFor(c.dLow)); ctx.stroke();
+
+                const top = yFor(Math.max(c.dOpen, c.dClose));
+                const bh = Math.max(Math.abs(yFor(c.dClose) - yFor(c.dOpen)), 2);
+
+                const grad = ctx.createLinearGradient(0, top, 0, top + bh);
+                if (green) { grad.addColorStop(0, '#5cf0cc'); grad.addColorStop(0.5, '#2dd4a8'); grad.addColorStop(1, '#14b88a'); }
+                else { grad.addColorStop(0, '#ff97a3'); grad.addColorStop(0.5, '#ff5b6b'); grad.addColorStop(1, '#e83e52'); }
+
+                ctx.shadowColor = glowColor; ctx.shadowBlur = 12;
+                ctx.fillStyle = grad;
+                roundRect(x - bodyW / 2, top, bodyW, bh, bodyR);
+                ctx.fill();
+                ctx.shadowBlur = 6; ctx.fill(); ctx.shadowBlur = 0;
+
+                ctx.fillStyle = green ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.15)';
+                roundRect(x - bodyW / 2 + 0.5, top + 0.5, bodyW - 1, Math.min(bh * 0.3, 4), bodyR);
                 ctx.fill();
 
-                // Line
-                ctx.beginPath();
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 2.5;
-                ctx.lineJoin = 'round';
-                ctx.lineCap = 'round';
-
-                for (let i = 0; i < pointsToDraw; i++) {
-                    const x = padding + (i / (data.length - 1)) * (width - padding * 2);
-                    const y = padding + (1 - (data[i] - minVal) / range) * (height - padding * 2);
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-
-                // Glow
-                ctx.shadowColor = color;
-                ctx.shadowBlur = 10;
-                ctx.stroke();
-                ctx.shadowBlur = 0;
-            }
-
-            drawLine(chartData.profit, '#10b981', 'rgba(16, 185, 129, 0.15)');
-            drawLine(chartData.loss, '#ef4444', 'rgba(239, 68, 68, 0.1)');
-        }
-
-        function animateChart() {
-            animationProgress = 0;
-            if (animationId) cancelAnimationFrame(animationId);
-
-            function step() {
-                animationProgress += 0.025;
-                if (animationProgress > 1) animationProgress = 1;
-
-                drawAnalyticsChart(animationProgress);
-
-                if (animationProgress < 1) {
-                    animationId = requestAnimationFrame(step);
+                if (sessionActive && i === candles.length - 1) {
+                    const diff = c.dClose - c.dOpen;
+                    const label = (diff >= 0 ? '+' : '') + diff.toFixed(1);
+                    const labelColor = diff >= 0 ? 'rgba(92, 240, 204, 0.95)' : 'rgba(255, 151, 163, 0.95)';
+                    ctx.font = 'bold 9px Inter'; ctx.textAlign = 'center';
+                    if (diff >= 0) { ctx.fillStyle = labelColor; ctx.fillText(label, x, yFor(c.dHigh) - 6); }
+                    else { ctx.fillStyle = labelColor; ctx.fillText(label, x, yFor(c.dLow) + 12); }
+                    ctx.textAlign = 'left';
                 }
             }
-            step();
+
+            const last = candles[candles.length - 1];
+            const ly = yFor(last.dClose);
+            const lx = chartW - cw / 2 + panX;
+
+            ctx.strokeStyle = 'rgba(199, 210, 254, 0.4)';
+            ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(chartW, ly); ctx.stroke();
+            ctx.setLineDash([]);
+
+            const tagW = 52, tagH = 22;
+            const tagX = Math.min(lx + 6, chartW - tagW - 2);
+            const tagY = ly - tagH / 2;
+
+            ctx.shadowColor = 'rgba(99, 102, 241, 0.6)'; ctx.shadowBlur = 10;
+            ctx.fillStyle = '#6366f1';
+            ctx.beginPath();
+            ctx.moveTo(tagX - 6, ly); ctx.lineTo(tagX, tagY);
+            ctx.lineTo(tagX + tagW - 6, tagY);
+            ctx.quadraticCurveTo(tagX + tagW, tagY, tagX + tagW, tagY + 6);
+            ctx.lineTo(tagX + tagW, tagY + tagH - 6);
+            ctx.quadraticCurveTo(tagX + tagW, tagY + tagH, tagX + tagW - 6, tagY + tagH);
+            ctx.lineTo(tagX, tagY + tagH);
+            ctx.closePath(); ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fillStyle = '#6366f1'; ctx.fill();
+            ctx.beginPath(); ctx.arc(lx, ly, 2, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText(last.dClose.toFixed(1), tagX + tagW / 2 + 2, ly + 4);
+            ctx.textAlign = 'left';
         }
 
-        // Timeframe buttons
-        document.querySelectorAll('.timeframe-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                generateChartData();
-                animateChart();
-            });
+        function loop() {
+            if (!mode && Math.abs(velocity) > 0.2) { panX += velocity; velocity *= 0.94; clampPan(); }
+            draw(); renderBTC();
+            requestAnimationFrame(loop);
+        }
+
+        // ==================== TOUCH / MOUSE ====================
+        container.addEventListener('touchstart', e => {
+            e.preventDefault();
+            if (e.touches.length === 1) { mode = 'pan'; lastTouchX = e.touches[0].clientX; lastTouchTime = Date.now(); velocity = 0; }
+            else if (e.touches.length === 2) { mode = 'pinch'; startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); startZoom = zoom; }
+        }, { passive: false });
+
+        container.addEventListener('touchmove', e => {
+            e.preventDefault();
+            if (mode === 'pan' && e.touches.length === 1) {
+                const dx = e.touches[0].clientX - lastTouchX; panX += dx;
+                const now = Date.now(); velocity = dx / (now - lastTouchTime || 16) * 16;
+                lastTouchX = e.touches[0].clientX; lastTouchTime = now; clampPan();
+            } else if (mode === 'pinch' && e.touches.length === 2) {
+                const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                zoom = Math.min(4, Math.max(0.3, startZoom * (dist / startDist))); clampPan();
+            }
+        }, { passive: false });
+
+        container.addEventListener('touchend', e => {
+            if (e.touches.length === 0) mode = null;
+            else if (e.touches.length === 1) { mode = 'pan'; lastTouchX = e.touches[0].clientX; lastTouchTime = Date.now(); }
+            updateRightEdgeStatus();
         });
 
-        // Animate stat values
-        function animateValue(element, start, end, duration, prefix = '', suffix = '') {
-            const startTime = performance.now();
-            function update(currentTime) {
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const current = Math.floor(start + (end - start) * eased);
-                element.textContent = prefix + current.toLocaleString() + suffix;
-                if (progress < 1) requestAnimationFrame(update);
-            }
-            requestAnimationFrame(update);
-        }
+        let mouseDown = false;
+        container.addEventListener('mousedown', e => { mouseDown = true; mode = 'pan'; lastTouchX = e.clientX; lastTouchTime = Date.now(); velocity = 0; });
+        window.addEventListener('mousemove', e => {
+            if (!mouseDown) return;
+            const dx = e.clientX - lastTouchX; panX += dx;
+            const now = Date.now(); velocity = dx / (now - lastTouchTime || 16) * 16;
+            lastTouchX = e.clientX; lastTouchTime = now; clampPan();
+        });
+        window.addEventListener('mouseup', () => { mouseDown = false; mode = null; updateRightEdgeStatus(); });
 
-        // Init
-        generateChartData();
-        animateChart();
+        container.addEventListener('wheel', e => {
+            e.preventDefault();
+            zoom = Math.min(4, Math.max(0.3, zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+            clampPan(); updateRightEdgeStatus();
+        }, { passive: false });
 
-        // Animate stats on load
-        setTimeout(() => {
-            animateValue(document.getElementById('profitValue'), 0, 12847, 1500, '$');
-            animateValue(document.getElementById('lossValue'), 0, 3214, 1500, '$');
-        }, 300);
-
-        window.addEventListener('resize', () => drawAnalyticsChart(1));
+        // ==================== INIT ====================
+        window.addEventListener('resize', setupCanvas);
+        setupCanvas();
+        initCandles();
+        document.getElementById('signalBtn').onclick = executeSignal;
+        loop();
     </script>
 </body>
 </html>
