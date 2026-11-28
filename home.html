@@ -127,6 +127,12 @@
             transform: translateY(-2px);
         }
 
+        .header-btn.logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #ef4444;
+        }
+
         .balance-card {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15));
             border: 1px solid rgba(99, 102, 241, 0.25);
@@ -186,6 +192,16 @@
             letter-spacing: -1px;
             position: relative;
             z-index: 1;
+            transition: all 0.5s;
+        }
+
+        .balance-amount.flash {
+            animation: balanceFlash 0.8s ease;
+        }
+
+        @keyframes balanceFlash {
+            0% { color: #10b981; text-shadow: 0 0 20px rgba(16, 185, 129, 0.6); transform: scale(1.05); }
+            100% { color: #ffffff; text-shadow: none; transform: scale(1); }
         }
 
         .balance-change {
@@ -361,13 +377,8 @@
         .asset-change.positive { color: #10b981; }
         .asset-change.negative { color: #ef4444; }
 
-        .number-flash-green {
-            animation: flashGreen 0.6s ease;
-        }
-
-        .number-flash-red {
-            animation: flashRed 0.6s ease;
-        }
+        .number-flash-green { animation: flashGreen 0.6s ease; }
+        .number-flash-red { animation: flashRed 0.6s ease; }
 
         @keyframes flashGreen {
             0% { color: #10b981; text-shadow: 0 0 12px rgba(16, 185, 129, 0.6); transform: scale(1.05); }
@@ -454,13 +465,16 @@
                         </svg>
                     </div>
                     <div class="profile-info">
-                        <h3>Noisy Coin</h3>
-                        <p>Premium Account</p>
+                        <h3 id="userName">Noisy Coin</h3>
+                        <p id="userEmail">Premium Account</p>
                     </div>
                 </div>
                 <div class="header-actions">
                     <a href="#" class="header-btn"><i class="fas fa-qrcode"></i></a>
                     <a href="#" class="header-btn"><i class="fas fa-bell"></i></a>
+                    <button class="header-btn logout" onclick="logout()" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
                 </div>
             </div>
 
@@ -471,7 +485,7 @@
                 <div class="balance-amount" id="balanceAmount">$354,935.18</div>
                 <div class="balance-change positive" id="balanceChange">
                     <i class="fas fa-arrow-up"></i>
-                    <span>$85,894.32 (+24.2%)</span>
+                    <span id="balanceChangeText">$0.00 (+0.0%)</span>
                 </div>
             </div>
 
@@ -522,74 +536,112 @@
         </div>
     </div>
 
-    <script>
-        const assets = [
-            {
-                name: 'Bitcoin',
-                symbol: 'BTC',
-                chain: 'Bitcoin',
-                logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png',
-                amount: 4.0258,
-                price: 79813.30,
-                change: -2.15
-            },
-            {
-                name: 'BNB',
-                symbol: 'BNB',
-                chain: 'BNB Smart Chain',
-                logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png',
-                amount: 44.0258,
-                price: 562.87,
-                change: 12.05
-            },
-            {
-                name: 'USDT',
-                symbol: 'USDT',
-                chain: 'BNB Smart Chain',
-                logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png',
-                amount: 10576.13,
-                price: 1.0155,
-                change: 0.15
-            },
-            {
-                name: 'MATIC',
-                symbol: 'MATIC',
-                chain: 'Polygon',
-                logo: 'https://assets.coingecko.com/coins/images/4713/large/polygon.png',
-                amount: 256,
-                price: 11.60,
-                change: 5.56
-            },
-            {
-                name: 'Ethereum',
-                symbol: 'ETH',
-                chain: 'Ethereum',
-                logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png',
-                amount: 12.5,
-                price: 3245.62,
-                change: 5.32
-            },
-            {
-                name: 'Solana',
-                symbol: 'SOL',
-                chain: 'Solana',
-                logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png',
-                amount: 85.3,
-                price: 142.58,
-                change: -3.47
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
+            authDomain: "noisy-coin.firebaseapp.com",
+            projectId: "noisy-coin",
+            storageBucket: "noisy-coin.firebasestorage.app",
+            messagingSenderId: "299286233481",
+            appId: "1:299286233481:web:5054d09ff128fe29d06158"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Auth guard - redirect to login if not authenticated
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                // Check localStorage fallback
+                const stored = localStorage.getItem('noisyCoinUser');
+                if (!stored) {
+                    window.location.href = 'login.html';
+                }
+            } else {
+                // Update localStorage with fresh Firebase data
+                localStorage.setItem('noisyCoinUser', JSON.stringify({
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: user.displayName || user.email.split('@')[0]
+                }));
+                updateUserInfo();
             }
+        });
+
+        // Expose logout to global scope
+        window.logout = async function() {
+            try {
+                await signOut(auth);
+            } catch (e) { console.warn('Sign out error:', e); }
+            localStorage.removeItem('noisyCoinUser');
+            window.location.href = 'login.html';
+        };
+    </script>
+
+    <script>
+        // ==================== USER INFO ====================
+        function updateUserInfo() {
+            const raw = localStorage.getItem('noisyCoinUser');
+            if (!raw) return;
+            try {
+                const u = JSON.parse(raw);
+                const nameEl = document.getElementById('userName');
+                const emailEl = document.getElementById('userEmail');
+                if (nameEl && u.displayName) nameEl.textContent = u.displayName;
+                if (emailEl && u.email) emailEl.textContent = u.email;
+            } catch (e) {}
+        }
+        updateUserInfo();
+
+        // ==================== BALANCE SYSTEM ====================
+        const DEFAULT_BALANCE = 354935.18;
+        let currentBalance = parseFloat(localStorage.getItem('noisyCoinBalance'));
+        if (isNaN(currentBalance)) { currentBalance = DEFAULT_BALANCE; saveBalance(); }
+
+        function saveBalance() { localStorage.setItem('noisyCoinBalance', currentBalance.toString()); }
+
+        function updateBalanceDisplay(animate = false) {
+            const el = document.getElementById('balanceAmount');
+            el.textContent = '$' + currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (animate) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+            const totalProfit = parseFloat(localStorage.getItem('noisyCoinTotalProfit')) || 0;
+            const changePercent = ((totalProfit / DEFAULT_BALANCE) * 100).toFixed(1);
+            document.getElementById('balanceChangeText').textContent = '$' + totalProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' (+' + changePercent + '%)';
+        }
+
+        function checkPendingProfit() {
+            const pending = parseFloat(localStorage.getItem('noisyCoinPendingClaim'));
+            if (pending && pending > 0) {
+                currentBalance += pending;
+                saveBalance();
+                localStorage.removeItem('noisyCoinPendingClaim');
+                updateBalanceDisplay(true);
+                setTimeout(() => { alert('🎉 Profit Claimed!\n+$' + pending.toFixed(2) + ' added to your balance!'); }, 500);
+            }
+        }
+
+        // ==================== ASSETS ====================
+        const assets = [
+            { name: 'Bitcoin', symbol: 'BTC', chain: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png', amount: 4.0258, price: 79813.30, change: -2.15 },
+            { name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', amount: 44.0258, price: 562.87, change: 12.05 },
+            { name: 'USDT', symbol: 'USDT', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', amount: 10576.13, price: 1.0155, change: 0.15 },
+            { name: 'MATIC', symbol: 'MATIC', chain: 'Polygon', logo: 'https://assets.coingecko.com/coins/images/4713/large/polygon.png', amount: 256, price: 11.60, change: 5.56 },
+            { name: 'Ethereum', symbol: 'ETH', chain: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png', amount: 12.5, price: 3245.62, change: 5.32 },
+            { name: 'Solana', symbol: 'SOL', chain: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png', amount: 85.3, price: 142.58, change: -3.47 }
         ];
 
         function renderAssets() {
             const list = document.getElementById('assetsList');
             list.innerHTML = '';
-
             assets.forEach((asset, index) => {
                 const value = (asset.amount * asset.price).toFixed(2);
                 const changeClass = asset.change >= 0 ? 'positive' : 'negative';
                 const changeIcon = asset.change >= 0 ? 'fa-caret-up' : 'fa-caret-down';
                 const changeSign = asset.change >= 0 ? '+' : '';
-
                 const item = document.createElement('div');
                 item.className = 'asset-item';
                 item.innerHTML = `
@@ -623,7 +675,6 @@
                 if (valueEl) {
                     const newValue = (asset.amount * asset.price).toFixed(2);
                     valueEl.textContent = '$' + Number(newValue).toLocaleString();
-
                     valueEl.classList.remove('number-flash-green', 'number-flash-red');
                     void valueEl.offsetWidth;
                     valueEl.classList.add(changePercent >= 0 ? 'number-flash-green' : 'number-flash-red');
@@ -636,8 +687,14 @@
             balanceEl.textContent = '$' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
+        // ==================== INIT ====================
+        checkPendingProfit();
+        updateBalanceDisplay();
         renderAssets();
         setInterval(simulatePriceUpdates, 3000);
+
+        window.addEventListener('storage', (e) => { if (e.key === 'noisyCoinPendingClaim') checkPendingProfit(); });
+        window.addEventListener('focus', checkPendingProfit);
     </script>
 </body>
 </html>
