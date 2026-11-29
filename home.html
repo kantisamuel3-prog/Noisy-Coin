@@ -65,7 +65,6 @@
         .asset-price-info { text-align: right; }
         .asset-amount { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
         .asset-value { font-size: 12px; font-weight: 500; color: rgba(199,210,254,0.6); }
-        .asset-price-live { font-size: 11px; font-weight: 600; color: rgba(199,210,254,0.5); margin-top: 2px; }
         .asset-change { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 12px; font-weight: 600; }
         .asset-change.positive { color: #10b981; } .asset-change.negative { color: #ef4444; }
         .number-flash-green { animation: flashGreen 0.6s ease; } .number-flash-red { animation: flashRed 0.6s ease; }
@@ -169,9 +168,7 @@
         function watchBalance(uid) {
             const userRef = doc(db, 'users', uid);
             getDoc(userRef).then((snap) => {
-                if (!snap.exists()) {
-                    setDoc(userRef, { uid, balance: 0, createdAt: new Date().toISOString() });
-                }
+                if (!snap.exists()) { setDoc(userRef, { uid, balance: 0, createdAt: new Date().toISOString() }); }
             });
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
@@ -215,12 +212,12 @@
     </script>
 
     <script>
-        // ⭐ FORCE RESET old cached balance
+        // ===== FORCE RESET OLD CACHE =====
         localStorage.removeItem('noisyCoinBalance');
         localStorage.removeItem('noisyCoinTotalProfit');
         localStorage.removeItem('noisyCoinPendingClaim');
 
-        // ===== REALISTIC ASSET PRICES =====
+        // ===== ASSETS WITH REALISTIC PRICE RANGES =====
         const assets = [
             { name: 'Bitcoin', symbol: 'BTC', chain: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png', amount: 0, price: 59847.23, minPrice: 59500, maxPrice: 60200, change: -0.42 },
             { name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', amount: 0, price: 562.87, minPrice: 555, maxPrice: 575, change: 2.15 },
@@ -234,7 +231,6 @@
             const list = document.getElementById('assetsList');
             list.innerHTML = '';
             assets.forEach((asset, index) => {
-                const value = (asset.amount * asset.price).toFixed(2);
                 const changeClass = asset.change >= 0 ? 'positive' : 'negative';
                 const changeIcon = asset.change >= 0 ? 'fa-caret-up' : 'fa-caret-down';
                 const changeSign = asset.change >= 0 ? '+' : '';
@@ -248,49 +244,63 @@
                     <div class="asset-info">
                         <div class="asset-name">${asset.name}</div>
                         <div class="asset-chain">${asset.chain}</div>
-                        <div class="asset-change ${changeClass}">
+                        <div class="asset-change ${changeClass}" id="change-${index}">
                             <i class="fas ${changeIcon}"></i> ${changeSign}${asset.change.toFixed(2)}%
                         </div>
                     </div>
                     <div class="asset-price-info">
                         <div class="asset-amount">${asset.amount.toLocaleString()}</div>
-                        <div class="asset-value" id="value-${index}">$${Number(value).toLocaleString()}</div>
-                        <div class="asset-price-live" id="price-${index}">$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div class="asset-value" id="price-${index}">$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     </div>
                 `;
                 list.appendChild(item);
             });
         }
 
-        // Realistic price simulation within ranges
+        // Gentle random walk within min/max range - SLOW movement
         function simulatePriceUpdates() {
             assets.forEach((asset, index) => {
-                // Gentle random walk within min/max range
-                const drift = (Math.random() - 0.5) * (asset.maxPrice - asset.minPrice) * 0.02;
+                // Very small drift (0.5% of range max)
+                const range = asset.maxPrice - asset.minPrice;
+                const maxDrift = range * 0.005; // 0.5% of range
+                const drift = (Math.random() - 0.5) * maxDrift;
+                
                 asset.price += drift;
+                
                 // Clamp to range
                 asset.price = Math.max(asset.minPrice, Math.min(asset.maxPrice, asset.price));
-                // Update change %
-                asset.change += (Math.random() - 0.5) * 0.15;
+                
+                // Gentle change % update
+                asset.change += (Math.random() - 0.5) * 0.05;
                 asset.change = Math.max(-5, Math.min(5, asset.change));
 
-                const valueEl = document.getElementById(`value-${index}`);
+                // Update price display
                 const priceEl = document.getElementById(`price-${index}`);
-                if (valueEl) {
-                    const newValue = (asset.amount * asset.price).toFixed(2);
-                    valueEl.textContent = '$' + Number(newValue).toLocaleString();
-                    valueEl.classList.remove('number-flash-green', 'number-flash-red');
-                    void valueEl.offsetWidth;
-                    valueEl.classList.add(changePercent >= 0 ? 'number-flash-green' : 'number-flash-red');
-                }
                 if (priceEl) {
-                    priceEl.textContent = '$' + asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const formatted = asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    priceEl.textContent = '$' + formatted;
+                    
+                    // Subtle flash
+                    priceEl.classList.remove('number-flash-green', 'number-flash-red');
+                    void priceEl.offsetWidth;
+                    priceEl.classList.add(drift >= 0 ? 'number-flash-green' : 'number-flash-red');
+                }
+
+                // Update change % display
+                const changeEl = document.getElementById(`change-${index}`);
+                if (changeEl) {
+                    const changeClass = asset.change >= 0 ? 'positive' : 'negative';
+                    const changeIcon = asset.change >= 0 ? 'fa-caret-up' : 'fa-caret-down';
+                    const changeSign = asset.change >= 0 ? '+' : '';
+                    changeEl.className = `asset-change ${changeClass}`;
+                    changeEl.innerHTML = `<i class="fas ${changeIcon}"></i> ${changeSign}${asset.change.toFixed(2)}%`;
                 }
             });
         }
 
         renderAssets();
-        setInterval(simulatePriceUpdates, 3000);
+        // Update every 4 seconds (slower = more realistic)
+        setInterval(simulatePriceUpdates, 4000);
     </script>
 </body>
 </html>
