@@ -8,549 +8,280 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: slideDown 0.6s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .back-btn { width: 40px; height: 40px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
+        .back-btn:hover { color: #818cf8; transform: translateX(-3px); }
+        .header h1 { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .header-spacer { width: 40px; }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #0a0e27;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+        /* ===== SEGMENTED TOGGLE BUTTONS ===== */
+        .toggle-wrap { display: flex; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 6px; gap: 6px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; }
+        .toggle-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; border: none; border-radius: 12px; background: transparent; color: rgba(199,210,254,0.55); font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); position: relative; overflow: hidden; }
+        .toggle-btn img { width: 20px; height: 20px; border-radius: 50%; }
+        .toggle-btn.active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; box-shadow: 0 6px 18px rgba(99,102,241,0.4); transform: translateY(-1px); }
+        .toggle-btn:not(.active):hover { background: rgba(255,255,255,0.06); color: rgba(199,210,254,0.8); }
 
-        .app-container {
-            width: 100%;
-            max-width: 430px;
-            min-height: 100vh;
-            background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
+        /* ===== WALLET PANELS ===== */
+        .wallet-panel { display: none; background: linear-gradient(145deg, rgba(26,31,74,0.6), rgba(13,17,55,0.8)); border: 1px solid rgba(99,102,241,0.15); border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05); }
+        .wallet-panel.active { display: block; animation: panelIn 0.45s cubic-bezier(0.16,1,0.3,1) both; }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .wallet-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .wallet-logo { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.12); flex-shrink: 0; }
+        .wallet-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .wallet-titles { flex: 1; }
+        .wallet-titles h3 { color: #fff; font-size: 15px; font-weight: 700; }
+        .wallet-titles span { color: rgba(165,180,252,0.5); font-size: 11px; }
+        .network-badge { padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+        .network-badge.trc { background: rgba(16,185,129,0.15); color: #10b981; }
+        .network-badge.eth { background: rgba(99,102,241,0.18); color: #818cf8; }
+        .qr-wrap { display: flex; justify-content: center; margin-bottom: 16px; }
+        .qr-box { background: #fff; padding: 14px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; }
+        .qr-box img, .qr-box canvas { display: block; }
+        .addr-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+        .addr-row { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.3); border: 1px solid rgba(99,102,241,0.18); border-radius: 12px; padding: 10px 12px; }
+        .addr-text { flex: 1; color: #a5b4fc; font-size: 12px; font-family: 'JetBrains Mono', monospace; word-break: break-all; line-height: 1.4; }
+        .copy-btn { width: 38px; height: 38px; min-width: 38px; background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.3); border-radius: 10px; color: #818cf8; font-size: 14px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .copy-btn:hover { background: rgba(99,102,241,0.3); }
+        .copy-btn.copied { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); color: #10b981; }
 
-        .content {
-            position: relative;
-            z-index: 1;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 20px 20px 100px;
-            overflow-y: auto;
-        }
+        /* ===== DEPOSIT FORM ===== */
+        .form-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 20px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
+        .form-title { color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .form-title i { color: #818cf8; }
+        .form-sub { color: rgba(165,180,252,0.5); font-size: 12px; margin-bottom: 18px; }
+        .form-sub b { color: #f59e0b; }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+        .input-wrap { position: relative; }
+        .input-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: rgba(129,140,248,0.4); font-size: 14px; }
+        .input-wrap input { width: 100%; padding: 14px 14px 14px 42px; background: rgba(0,0,0,0.3); border: 1.5px solid rgba(99,102,241,0.2); border-radius: 12px; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; transition: all 0.3s; outline: none; }
+        .input-wrap input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+        .input-wrap input::placeholder { color: rgba(165,180,252,0.3); }
+        .submit-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 14px; color: #fff; font-size: 15px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 25px rgba(99,102,241,0.35); }
+        .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(99,102,241,0.5); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 10px; }
+        .message.show { display: flex; }
+        .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
+        .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+        /* ===== SUCCESS STATE ===== */
+        .success-state { display: none; text-align: center; padding: 30px 10px; }
+        .success-state.active { display: block; animation: panelIn 0.5s cubic-bezier(0.16,1,0.3,1); }
+        .success-icon { width: 80px; height: 80px; border-radius: 50%; background: rgba(245,158,11,0.12); border: 2px solid rgba(245,158,11,0.4); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 34px; color: #f59e0b; }
+        .success-state h3 { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .success-state p { color: rgba(165,180,252,0.6); font-size: 13px; line-height: 1.5; margin-bottom: 20px; }
+        .success-state .back-home { display: inline-block; padding: 12px 28px; background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.4); border-radius: 12px; color: #818cf8; text-decoration: none; font-weight: 700; font-size: 14px; transition: all 0.3s; }
+        .success-state .back-home:hover { background: rgba(99,102,241,0.3); }
 
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .back-btn {
-            width: 40px;
-            height: 40px;
-            background: transparent;
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 20px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-        }
-
-        .back-btn:hover {
-            color: #818cf8;
-            transform: translateX(-3px);
-        }
-
-        .header h1 {
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-        }
-
-        .header-spacer {
-            width: 40px;
-        }
-
-        .intro-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 18px;
-            padding: 18px;
-            margin-bottom: 18px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-        }
-
-        .intro-card h2 {
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .intro-card h2 i {
-            color: #818cf8;
-        }
-
-        .intro-card p {
-            color: rgba(165, 180, 252, 0.6);
-            font-size: 12px;
-            line-height: 1.5;
-        }
-
-        .warning-card {
-            display: flex;
-            gap: 12px;
-            background: rgba(245, 158, 11, 0.08);
-            border: 1px solid rgba(245, 158, 11, 0.25);
-            border-radius: 16px;
-            padding: 14px 16px;
-            margin-bottom: 18px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-        }
-
-        .warning-card i {
-            color: #f59e0b;
-            font-size: 18px;
-            margin-top: 2px;
-        }
-
-        .warning-card div h4 {
-            color: #f59e0b;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .warning-card div p {
-            color: rgba(199, 210, 254, 0.7);
-            font-size: 11px;
-            line-height: 1.5;
-        }
-
-        .wallet-card {
-            background: linear-gradient(145deg, rgba(26, 31, 74, 0.6), rgba(13, 17, 55, 0.8));
-            border: 1px solid rgba(99, 102, 241, 0.15);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 16px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        }
-
-        .wallet-card.eth {
-            animation-delay: 0.3s;
-        }
-
-        .wallet-top {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .wallet-logo {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1.5px solid rgba(255, 255, 255, 0.12);
-            flex-shrink: 0;
-        }
-
-        .wallet-logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .wallet-titles {
-            flex: 1;
-        }
-
-        .wallet-titles h3 {
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .wallet-titles span {
-            color: rgba(165, 180, 252, 0.5);
-            font-size: 11px;
-        }
-
-        .network-badge {
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .network-badge.trc {
-            background: rgba(16, 185, 129, 0.15);
-            color: #10b981;
-        }
-
-        .network-badge.eth {
-            background: rgba(99, 102, 241, 0.18);
-            color: #818cf8;
-        }
-
-        .qr-wrap {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 16px;
-        }
-
-        .qr-box {
-            background: #ffffff;
-            padding: 14px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .qr-box img, .qr-box canvas {
-            display: block;
-        }
-
-        .addr-label {
-            color: rgba(165, 180, 252, 0.5);
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-
-        .addr-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(99, 102, 241, 0.18);
-            border-radius: 12px;
-            padding: 10px 12px;
-        }
-
-        .addr-text {
-            flex: 1;
-            color: #a5b4fc;
-            font-size: 12px;
-            font-family: 'JetBrains Mono', monospace;
-            word-break: break-all;
-            line-height: 1.4;
-        }
-
-        .copy-btn {
-            width: 38px;
-            height: 38px;
-            min-width: 38px;
-            background: rgba(99, 102, 241, 0.18);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 10px;
-            color: #818cf8;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .copy-btn:hover {
-            background: rgba(99, 102, 241, 0.3);
-        }
-
-        .copy-btn.copied {
-            background: rgba(16, 185, 129, 0.2);
-            border-color: rgba(16, 185, 129, 0.4);
-            color: #10b981;
-        }
-
-        .min-deposit {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px dashed rgba(255, 255, 255, 0.08);
-        }
-
-        .min-deposit span {
-            color: rgba(165, 180, 252, 0.5);
-            font-size: 11px;
-        }
-
-        .min-deposit b {
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 430px;
-            background: rgba(10, 14, 39, 0.95);
-            backdrop-filter: blur(20px);
-            border-top: 1px solid rgba(99, 102, 241, 0.15);
-            display: flex;
-            justify-content: space-around;
-            padding: 12px 20px 20px;
-            z-index: 100;
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 12px;
-        }
-
-        .nav-item:hover {
-            background: rgba(99, 102, 241, 0.1);
-        }
-
-        .nav-item.active {
-            background: rgba(99, 102, 241, 0.15);
-        }
-
-        .nav-item i {
-            font-size: 20px;
-            color: rgba(165, 180, 252, 0.4);
-            transition: all 0.3s;
-        }
-
-        .nav-item.active i {
-            color: #818cf8;
-        }
-
-        .nav-item span {
-            font-size: 11px;
-            color: rgba(165, 180, 252, 0.4);
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-
-        .nav-item.active span {
-            color: #818cf8;
-        }
-
-        @media (max-width: 430px) {
-            body { background: #0a0e27; }
-            .app-container { max-width: 100%; }
-            .bottom-nav { max-width: 100%; }
-        }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; padding: 8px 16px; border-radius: 12px; transition: all 0.3s; }
+        .nav-item:hover { background: rgba(99,102,241,0.1); }
+        .nav-item i { font-size: 20px; color: rgba(165,180,252,0.4); }
+        .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; }
+        @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
     </style>
 </head>
 <body>
     <div class="app-container">
         <div class="content">
             <div class="header">
-                <a href="home.html" class="back-btn">
-                    <i class="fas fa-arrow-left"></i>
-                </a>
+                <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
                 <h1>Deposit</h1>
                 <div class="header-spacer"></div>
             </div>
 
-            <div class="intro-card">
-                <h2><i class="fas fa-arrow-down"></i> Receive Crypto</h2>
-                <p>Send crypto to the address below to fund your Noisy Coin wallet. Choose the network that matches your sender.</p>
+            <!-- TOGGLE BUTTONS -->
+            <div class="toggle-wrap">
+                <button class="toggle-btn active" id="btnTrc" onclick="switchNetwork('trc')">
+                    <img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT">
+                    USD Tether
+                </button>
+                <button class="toggle-btn" id="btnEth" onclick="switchNetwork('eth')">
+                    <img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" alt="ETH">
+                    USD Ethereum
+                </button>
             </div>
 
-            <div class="warning-card">
-                <i class="fas fa-triangle-exclamation"></i>
-                <div>
-                    <h4>Important</h4>
-                    <p>Only send assets on the correct network. Sending via a wrong network may result in permanent loss of funds.</p>
-                </div>
-            </div>
-
-            <!-- TRC20 / USDT Wallet -->
-            <div class="wallet-card">
+            <!-- TRC20 PANEL -->
+            <div class="wallet-panel active" id="panelTrc">
                 <div class="wallet-top">
-                    <div class="wallet-logo">
-                        <img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT">
-                    </div>
-                    <div class="wallet-titles">
-                        <h3>USD Tether</h3>
-                        <span>Tron Network</span>
-                    </div>
+                    <div class="wallet-logo"><img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT"></div>
+                    <div class="wallet-titles"><h3>USD Tether</h3><span>Tron Network</span></div>
                     <div class="network-badge trc">TRC20</div>
                 </div>
-                <div class="qr-wrap">
-                    <div class="qr-box" id="qrTrc"></div>
-                </div>
+                <div class="qr-wrap"><div class="qr-box" id="qrTrc"></div></div>
                 <div class="addr-label">Your TRC20 Wallet Address</div>
                 <div class="addr-row">
                     <div class="addr-text" id="addrTrc">TSJpPkUj3GX12fZ4hru4TSaZrDyMZzz3PV</div>
-                    <button class="copy-btn" onclick="copyAddr('addrTrc', this)">
-                        <i class="fas fa-copy"></i>
-                    </button>
-                </div>
-                <div class="min-deposit">
-                    <span>Minimum Deposit</span>
-                    <b>10 USDT</b>
+                    <button class="copy-btn" onclick="copyAddr('addrTrc', this)"><i class="fas fa-copy"></i></button>
                 </div>
             </div>
 
-            <!-- Ethereum Wallet -->
-            <div class="wallet-card eth">
+            <!-- ETHEREUM PANEL -->
+            <div class="wallet-panel" id="panelEth">
                 <div class="wallet-top">
-                    <div class="wallet-logo">
-                        <img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" alt="ETH">
-                    </div>
-                    <div class="wallet-titles">
-                        <h3>Ethereum</h3>
-                        <span>ERC20 Network</span>
-                    </div>
+                    <div class="wallet-logo"><img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" alt="ETH"></div>
+                    <div class="wallet-titles"><h3>Ethereum</h3><span>ERC20 Network</span></div>
                     <div class="network-badge eth">ETH</div>
                 </div>
-                <div class="qr-wrap">
-                    <div class="qr-box" id="qrEth"></div>
-                </div>
+                <div class="qr-wrap"><div class="qr-box" id="qrEth"></div></div>
                 <div class="addr-label">Your Ethereum Wallet Address</div>
                 <div class="addr-row">
                     <div class="addr-text" id="addrEth">0x441E73b09b10a20a86d831B9b3e086d8fB9062Fd</div>
-                    <button class="copy-btn" onclick="copyAddr('addrEth', this)">
-                        <i class="fas fa-copy"></i>
-                    </button>
+                    <button class="copy-btn" onclick="copyAddr('addrEth', this)"><i class="fas fa-copy"></i></button>
                 </div>
-                <div class="min-deposit">
-                    <span>Minimum Deposit</span>
-                    <b>0.01 ETH</b>
-                </div>
+            </div>
+
+            <!-- DEPOSIT FORM -->
+            <div class="form-card" id="formCard">
+                <div class="form-title"><i class="fas fa-file-invoice-dollar"></i> Submit Deposit</div>
+                <p class="form-sub">Minimum deposit is <b>80 USD</b>. Your deposit will be reviewed by admin.</p>
+                <div class="message" id="messageBox"><i class="fas fa-exclamation-circle"></i><span id="messageText"></span></div>
+                <form id="depositForm">
+                    <div class="input-group">
+                        <label>Network</label>
+                        <div class="input-wrap">
+                            <input type="text" id="netDisplay" value="USD Tether (TRC20)" readonly style="padding-left:14px; background: rgba(0,0,0,0.15);">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Amount (USD)</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-dollar-sign"></i>
+                            <input type="number" id="amountInput" placeholder="Minimum 80" min="80" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Transaction Hash</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-hashtag"></i>
+                            <input type="text" id="txInput" placeholder="Paste your TX hash..." required>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn" id="submitBtn"><i class="fas fa-paper-plane"></i> Submit Deposit</button>
+                </form>
+            </div>
+
+            <!-- SUCCESS STATE -->
+            <div class="success-state" id="successState">
+                <div class="success-icon"><i class="fas fa-clock"></i></div>
+                <h3>Deposit Submitted!</h3>
+                <p>Your deposit is now <b style="color:#f59e0b">pending approval</b>.<br>Once approved by admin, the amount will be added to your balance.</p>
+                <a href="home.html" class="back-home">Back to Home</a>
             </div>
         </div>
 
         <div class="bottom-nav">
-            <a href="home.html" class="nav-item">
-                <i class="fas fa-home"></i>
-                <span>Home</span>
-            </a>
-            <a href="nft.html" class="nav-item">
-                <i class="fas fa-image"></i>
-                <span>NFT</span>
-            </a>
-            <a href="history.html" class="nav-item">
-                <i class="fas fa-clock"></i>
-                <span>History</span>
-            </a>
-            <a href="analytics.html" class="nav-item">
-                <i class="fas fa-chart-line"></i>
-                <span>Analytics</span>
-            </a>
+            <a href="home.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="nft.html" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
+            <a href="history.html" class="nav-item"><i class="fas fa-clock"></i><span>History</span></a>
+            <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
         </div>
     </div>
 
-    <!-- QR Code Generator Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-    <script>
-        // Auth guard - redirect to login if not authenticated
-        if (!localStorage.getItem('noisyCoinUser')) {
-            window.location.href = 'login.html';
-        }
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
+            authDomain: "noisy-coin.firebaseapp.com",
+            projectId: "noisy-coin",
+            storageBucket: "noisy-coin.firebasestorage.app",
+            messagingSenderId: "299286233481",
+            appId: "1:299286233481:web:5054d09ff128fe29d06158"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        // Wallet addresses
-        const TRC_ADDRESS = 'TSJpPkUj3GX12fZ4hru4TSaZrDyMZzz3PV';
-        const ETH_ADDRESS = '0x441E73b09b10a20a86d831B9b3e086d8fB9062Fd';
+        let currentUser = null;
 
-        // Generate QR codes
-        new QRCode(document.getElementById('qrTrc'), {
-            text: TRC_ADDRESS,
-            width: 180,
-            height: 180,
-            colorDark: '#0a0e27',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-        });
-
-        new QRCode(document.getElementById('qrEth'), {
-            text: ETH_ADDRESS,
-            width: 180,
-            height: 180,
-            colorDark: '#0a0e27',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-        });
-
-        // Copy address function
-        function copyAddr(id, btn) {
-            const text = document.getElementById(id).textContent.trim();
-            
-            // Try modern clipboard API first
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => {
-                    showCopiedFeedback(btn);
-                }).catch(() => {
-                    fallbackCopy(text, btn);
-                });
+        onAuthStateChanged(auth, (user) => {
+            if (!user && !localStorage.getItem('noisyCoinUser')) { window.location.href = 'login.html'; }
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
             } else {
-                fallbackCopy(text, btn);
+                const stored = JSON.parse(localStorage.getItem('noisyCoinUser') || '{}');
+                currentUser = { uid: stored.uid, email: stored.email };
             }
+        });
+
+        // ===== QR CODES =====
+        new QRCode(document.getElementById('qrTrc'), { text: 'TSJpPkUj3GX12fZ4hru4TSaZrDyMZzz3PV', width: 180, height: 180, colorDark: '#0a0e27', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(document.getElementById('qrEth'), { text: '0x441E73b09b10a20a86d831B9b3e086d8fB9062Fd', width: 180, height: 180, colorDark: '#0a0e27', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+
+        // ===== NETWORK STATE =====
+        let currentNetwork = 'trc';
+        const MIN_DEPOSIT = 80;
+
+        window.switchNetwork = function(net) {
+            currentNetwork = net;
+            document.getElementById('btnTrc').classList.toggle('active', net === 'trc');
+            document.getElementById('btnEth').classList.toggle('active', net === 'eth');
+            document.getElementById('panelTrc').classList.toggle('active', net === 'trc');
+            document.getElementById('panelEth').classList.toggle('active', net === 'eth');
+            document.getElementById('netDisplay').value = net === 'trc' ? 'USD Tether (TRC20)' : 'USD Ethereum (ERC20)';
+        };
+
+        // ===== COPY =====
+        window.copyAddr = function(id, btn) {
+            const text = document.getElementById(id).textContent.trim();
+            const done = () => { btn.classList.add('copied'); btn.innerHTML = '<i class="fas fa-check"></i>'; setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<i class="fas fa-copy"></i>'; }, 1500); };
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done).catch(() => { fbCopy(text); done(); }); }
+            else { fbCopy(text); done(); }
+        };
+        function fbCopy(t) { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); }
+
+        // ===== SUBMIT DEPOSIT =====
+        function showMsg(text, type) {
+            const box = document.getElementById('messageBox');
+            document.getElementById('messageText').textContent = text;
+            box.className = 'message show ' + type;
+            box.querySelector('i').className = type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
         }
 
-        function fallbackCopy(text, btn) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
+        document.getElementById('depositForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const tx = document.getElementById('txInput').value.trim();
+            const btn = document.getElementById('submitBtn');
+
+            if (!currentUser || !currentUser.uid) { showMsg('Please login first.', 'error'); return; }
+            if (!tx || tx.length < 10) { showMsg('Please enter a valid transaction hash.', 'error'); return; }
+            if (!amount || amount < MIN_DEPOSIT) { showMsg('Minimum deposit is 80 USD.', 'error'); return; }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
             try {
-                document.execCommand('copy');
-                showCopiedFeedback(btn);
-            } catch (e) {
-                console.error('Copy failed:', e);
+                await addDoc(collection(db, 'deposits'), {
+                    userId: currentUser.uid,
+                    email: currentUser.email,
+                    network: currentNetwork === 'trc' ? 'TRC20' : 'ERC20',
+                    txHash: tx,
+                    amount: amount,
+                    status: 'pending',
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('formCard').style.display = 'none';
+                document.getElementById('successState').classList.add('active');
+            } catch (err) {
+                console.error(err);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Deposit';
+                showMsg('Failed to submit. Check your connection.', 'error');
             }
-            document.body.removeChild(ta);
-        }
-
-        function showCopiedFeedback(btn) {
-            btn.classList.add('copied');
-            btn.innerHTML = '<i class="fas fa-check"></i>';
-            setTimeout(() => {
-                btn.classList.remove('copied');
-                btn.innerHTML = '<i class="fas fa-copy"></i>';
-            }, 1500);
-        }
+        });
     </script>
 </body>
 </html>
