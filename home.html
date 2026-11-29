@@ -55,53 +55,18 @@
         .banner-carousel { margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.22s both; position: relative; }
         .banner-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .banner-track::-webkit-scrollbar { display: none; }
-        .banner-slide {
-            flex: 0 0 100%;
-            scroll-snap-align: start;
-            height: 110px;
-            border-radius: 18px;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            padding: 18px 20px;
-            cursor: pointer;
-            transition: transform 0.3s;
-        }
+        .banner-slide { flex: 0 0 100%; scroll-snap-align: start; height: 96px; border-radius: 16px; position: relative; overflow: hidden; display: flex; align-items: center; padding: 16px 18px; cursor: pointer; transition: transform 0.3s; }
         .banner-slide:hover { transform: scale(1.01); }
         .banner-slide .banner-content { position: relative; z-index: 1; flex: 1; }
-        .banner-slide .banner-tag {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 9px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-            background: rgba(255,255,255,0.2);
-            color: #fff;
-            backdrop-filter: blur(10px);
-        }
-        .banner-slide .banner-title { color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 3px; letter-spacing: -0.3px; }
-        .banner-slide .banner-sub { color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 500; }
-        .banner-slide .banner-visual {
-            position: relative;
-            z-index: 1;
-            width: 70px;
-            height: 70px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-left: 8px;
-            flex-shrink: 0;
-        }
-        .banner-slide .banner-visual svg { width: 100%; height: 100%; }
-        .banner-slide .banner-visual img { width: 100%; height: 100%; object-fit: contain; }
+        .banner-slide .banner-tag { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 8px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px; background: rgba(255,255,255,0.2); color: #fff; backdrop-filter: blur(10px); }
+        .banner-slide .banner-title { color: #fff; font-size: 15px; font-weight: 800; margin-bottom: 2px; letter-spacing: -0.3px; }
+        .banner-slide .banner-sub { color: rgba(255,255,255,0.85); font-size: 10px; font-weight: 500; }
+        /* ⭐ MALIIT NA VISUAL (64px) */
+        .banner-slide .banner-visual { position: relative; z-index: 1; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; margin-left: 12px; flex-shrink: 0; border-radius: 12px; overflow: hidden; }
+        .banner-slide .banner-visual svg { width: 100%; height: 100%; display: block; }
 
-        /* Banner themes */
-        .b-okx { background: linear-gradient(135deg, #000000 0%, #111111 50%, #1a1a2e 100%); border: 1px solid rgba(255,255,255,0.15); }
-        .b-binance { background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 50%, #0b0e11 100%); border: 1px solid rgba(240,185,11,0.35); }
+        .b-okx { background: linear-gradient(135deg, #16181d 0%, #1a1a2e 50%, #0f3460 100%); border: 1px solid rgba(0,212,255,0.25); }
+        .b-binance { background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 50%, #b8860b 100%); border: 1px solid rgba(240,185,11,0.4); }
         .b-crypto { background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #415a77 100%); border: 1px solid rgba(100,200,255,0.25); }
         .b-defi { background: linear-gradient(135deg, #2d1b69 0%, #5b2c8e 50%, #8b5cf6 100%); border: 1px solid rgba(139,92,246,0.35); }
         .b-nft { background: linear-gradient(135deg, #1a0a2e 0%, #3d1a78 50%, #ec4899 100%); border: 1px solid rgba(236,72,153,0.35); }
@@ -183,11 +148,11 @@
                 <div class="action-btn"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
             </div>
 
-            <!-- ===== BANNER CAROUSEL WITH REAL LOGOS ===== -->
+            <!-- ===== BANNER CAROUSEL (REAL LOGOS) ===== -->
             <div class="banner-carousel">
                 <div class="banner-track" id="bannerTrack">
 
-                    <!-- Banner 1: OKX (Real Logo) -->
+                    <!-- Banner 1: OKX (pixel logo) -->
                     <div class="banner-slide b-okx">
                         <div class="banner-content">
                             <span class="banner-tag">Exchange</span>
@@ -195,36 +160,26 @@
                             <div class="banner-sub">Trade 350+ cryptocurrencies</div>
                         </div>
                         <div class="banner-visual">
-                            <!-- OKX Official Logo SVG -->
-                            <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
-                                <!-- O letter -->
-                                <rect x="5" y="10" width="35" height="40" rx="6" fill="#fff"/>
-                                <rect x="14" y="19" width="17" height="22" rx="3" fill="#000"/>
-                                <!-- K letter -->
-                                <rect x="45" y="10" width="12" height="40" rx="2" fill="#fff"/>
-                                <rect x="57" y="10" width="12" height="17" rx="2" fill="#fff"/>
-                                <rect x="57" y="33" width="12" height="17" rx="2" fill="#fff"/>
-                                <!-- X letter (checkerboard pattern) -->
-                                <rect x="75" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="90" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="105" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="120" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="135" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="75" y="25" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="90" y="25" width="12" height="12" rx="2" fill="#000"/>
-                                <rect x="105" y="25" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="120" y="25" width="12" height="12" rx="2" fill="#000"/>
-                                <rect x="135" y="25" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="75" y="40" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="90" y="40" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="105" y="40" width="12" height="12" rx="2" fill="#000"/>
-                                <rect x="120" y="40" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="135" y="40" width="12" height="12" rx="2" fill="#fff"/>
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="0" y="0" width="100" height="100" rx="18" fill="#0b0e11"/>
+                                <g fill="#ffffff" transform="translate(6,36)">
+                                    <!-- O -->
+                                    <rect x="0" y="0" width="8" height="8"/><rect x="10" y="0" width="8" height="8"/><rect x="20" y="0" width="8" height="8"/>
+                                    <rect x="0" y="10" width="8" height="8"/><rect x="20" y="10" width="8" height="8"/>
+                                    <rect x="0" y="20" width="8" height="8"/><rect x="10" y="20" width="8" height="8"/><rect x="20" y="20" width="8" height="8"/>
+                                    <!-- K -->
+                                    <rect x="30" y="0" width="8" height="8"/><rect x="30" y="10" width="8" height="8"/><rect x="30" y="20" width="8" height="8"/>
+                                    <rect x="50" y="0" width="8" height="8"/><rect x="40" y="10" width="8" height="8"/><rect x="50" y="20" width="8" height="8"/>
+                                    <!-- X -->
+                                    <rect x="60" y="0" width="8" height="8"/><rect x="80" y="0" width="8" height="8"/>
+                                    <rect x="70" y="10" width="8" height="8"/>
+                                    <rect x="60" y="20" width="8" height="8"/><rect x="80" y="20" width="8" height="8"/>
+                                </g>
                             </svg>
                         </div>
                     </div>
 
-                    <!-- Banner 2: Binance (Real Logo) -->
+                    <!-- Banner 2: Binance (REAL logo from your SVG) -->
                     <div class="banner-slide b-binance">
                         <div class="banner-content">
                             <span class="banner-tag">Top Exchange</span>
@@ -232,20 +187,15 @@
                             <div class="banner-sub">World's largest crypto exchange</div>
                         </div>
                         <div class="banner-visual">
-                            <!-- Binance Official Logo SVG (diamond pattern) -->
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="50" cy="50" r="48" fill="rgba(240,185,11,0.08)"/>
-                                <!-- Binance diamond logo -->
-                                <polygon points="50,15 65,30 50,45 35,30" fill="#f0b90b"/>
-                                <polygon points="50,55 65,70 50,85 35,70" fill="#f0b90b"/>
-                                <polygon points="15,50 30,35 45,50 30,65" fill="#f0b90b"/>
-                                <polygon points="55,50 70,35 85,50 70,65" fill="#f0b90b"/>
-                                <polygon points="50,50 55,45 60,50 55,55" fill="#f0b90b"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 96 96">
+                                <circle fill="#0b0e11" r="48" cy="48" cx="48"/>
+                                <path fill="#f0b90b" d="M34.5355 42.4676l13.4647-13.4644 13.4715 13.4715 7.8346-7.835-21.3061-21.3064-21.2995 21.2995zm-13.3672-2.303l7.8347 7.8347-7.8351 7.8351-7.8346-7.8347zm13.3672 13.3676l13.4647 13.464 13.4712-13.4708 7.8391 7.8308-.0042.004-21.3061 21.3064-21.2998-21.2994-.0109-.0108zm48.1319-5.5315l-7.8347 7.8346-7.8346-7.8346 7.8346-7.8347z"/>
+                                <path fill="#f0b90b" d="M55.9466 47.996h.0036l-7.9503-7.9504-7.9542 7.9542.0108.0111 7.9434 7.9434 7.954-7.9545z"/>
                             </svg>
                         </div>
                     </div>
 
-                    <!-- Banner 3: Crypto / Candlestick Chart -->
+                    <!-- Banner 3: Crypto / Candlestick -->
                     <div class="banner-slide b-crypto">
                         <div class="banner-content">
                             <span class="banner-tag">24/7</span>
@@ -254,21 +204,15 @@
                         </div>
                         <div class="banner-visual">
                             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="100" height="100" fill="rgba(100,200,255,0.05)" rx="8"/>
-                                <line x1="10" y1="25" x2="90" y2="25" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
-                                <line x1="10" y1="50" x2="90" y2="50" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
-                                <line x1="10" y1="75" x2="90" y2="75" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
-                                <line x1="22" y1="30" x2="22" y2="70" stroke="#10b981" stroke-width="1"/>
-                                <rect x="19" y="40" width="6" height="20" fill="#10b981" rx="1"/>
-                                <line x1="36" y1="25" x2="36" y2="65" stroke="#ef4444" stroke-width="1"/>
-                                <rect x="33" y="35" width="6" height="22" fill="#ef4444" rx="1"/>
-                                <line x1="50" y1="20" x2="50" y2="60" stroke="#10b981" stroke-width="1"/>
-                                <rect x="47" y="28" width="6" height="24" fill="#10b981" rx="1"/>
-                                <line x1="64" y1="15" x2="64" y2="55" stroke="#10b981" stroke-width="1"/>
-                                <rect x="61" y="22" width="6" height="26" fill="#10b981" rx="1"/>
-                                <line x1="78" y1="22" x2="78" y2="58" stroke="#ef4444" stroke-width="1"/>
-                                <rect x="75" y="30" width="6" height="20" fill="#ef4444" rx="1"/>
-                                <polyline points="22,50 36,46 50,40 64,35 78,40" fill="none" stroke="#64c8ff" stroke-width="1.5" stroke-linecap="round"/>
+                                <rect width="100" height="100" fill="rgba(100,200,255,0.08)" rx="12"/>
+                                <line x1="10" y1="30" x2="90" y2="30" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                                <line x1="10" y1="55" x2="90" y2="55" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                                <line x1="10" y1="80" x2="90" y2="80" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                                <line x1="22" y1="35" x2="22" y2="70" stroke="#10b981" stroke-width="1.5"/><rect x="18" y="45" width="8" height="18" fill="#10b981" rx="1"/>
+                                <line x1="38" y1="28" x2="38" y2="65" stroke="#ef4444" stroke-width="1.5"/><rect x="34" y="38" width="8" height="20" fill="#ef4444" rx="1"/>
+                                <line x1="54" y1="22" x2="54" y2="60" stroke="#10b981" stroke-width="1.5"/><rect x="50" y="30" width="8" height="22" fill="#10b981" rx="1"/>
+                                <line x1="70" y1="16" x2="70" y2="55" stroke="#10b981" stroke-width="1.5"/><rect x="66" y="24" width="8" height="24" fill="#10b981" rx="1"/>
+                                <line x1="86" y1="22" x2="86" y2="58" stroke="#ef4444" stroke-width="1.5"/><rect x="82" y="30" width="8" height="20" fill="#ef4444" rx="1"/>
                             </svg>
                         </div>
                     </div>
@@ -282,12 +226,12 @@
                         </div>
                         <div class="banner-visual">
                             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="50" cy="50" r="48" fill="rgba(139,92,246,0.1)"/>
-                                <circle cx="35" cy="45" r="18" fill="rgba(139,92,246,0.3)" stroke="#c4b5fd" stroke-width="1.5"/>
-                                <text x="35" y="50" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">₿</text>
-                                <circle cx="65" cy="55" r="18" fill="rgba(16,185,129,0.3)" stroke="#6ee7b7" stroke-width="1.5"/>
-                                <text x="65" y="60" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">Ξ</text>
-                                <path d="M 50 20 L 50 10 M 45 15 L 50 10 L 55 15" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                <circle cx="50" cy="50" r="48" fill="rgba(139,92,246,0.12)"/>
+                                <circle cx="38" cy="48" r="20" fill="rgba(139,92,246,0.35)" stroke="#c4b5fd" stroke-width="2"/>
+                                <text x="38" y="55" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">₿</text>
+                                <circle cx="62" cy="58" r="20" fill="rgba(16,185,129,0.35)" stroke="#6ee7b7" stroke-width="2"/>
+                                <text x="62" y="65" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">Ξ</text>
+                                <path d="M50 22 L50 12 M44 18 L50 12 L56 18" stroke="#10b981" stroke-width="2.5" fill="none" stroke-linecap="round"/>
                             </svg>
                         </div>
                     </div>
@@ -301,16 +245,10 @@
                         </div>
                         <div class="banner-visual">
                             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="15" y="15" width="70" height="70" rx="8" fill="rgba(236,72,153,0.15)" stroke="#f9a8d4" stroke-width="2"/>
-                                <polygon points="20,70 40,40 55,55 70,35 80,70" fill="rgba(236,72,153,0.4)"/>
-                                <circle cx="65" cy="30" r="8" fill="#fbbf24" opacity="0.8"/>
-                                <circle cx="25" cy="25" r="2" fill="#fff"/>
-                                <circle cx="75" cy="22" r="1.5" fill="#fff"/>
-                                <circle cx="30" cy="75" r="1.5" fill="#fff"/>
-                                <rect x="12" y="12" width="8" height="3" fill="#f9a8d4"/>
-                                <rect x="12" y="12" width="3" height="8" fill="#f9a8d4"/>
-                                <rect x="80" y="12" width="8" height="3" fill="#f9a8d4"/>
-                                <rect x="85" y="12" width="3" height="8" fill="#f9a8d4"/>
+                                <rect x="18" y="18" width="64" height="64" rx="10" fill="rgba(236,72,153,0.18)" stroke="#f9a8d4" stroke-width="2.5"/>
+                                <polygon points="24,70 42,42 56,56 72,36 80,70" fill="rgba(236,72,153,0.45)"/>
+                                <circle cx="66" cy="34" r="9" fill="#fbbf24" opacity="0.85"/>
+                                <circle cx="30" cy="30" r="2" fill="#fff"/><circle cx="74" cy="26" r="1.5" fill="#fff"/>
                             </svg>
                         </div>
                     </div>
@@ -324,15 +262,14 @@
                         </div>
                         <div class="banner-visual">
                             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="100" height="100" fill="rgba(16,185,129,0.08)" rx="8"/>
-                                <line x1="10" y1="30" x2="90" y2="30" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
-                                <line x1="10" y1="55" x2="90" y2="55" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
-                                <line x1="10" y1="80" x2="90" y2="80" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
-                                <path d="M 10 75 L 25 65 L 40 70 L 55 50 L 70 40 L 85 25 L 90 25 L 90 85 L 10 85 Z" fill="rgba(16,185,129,0.2)"/>
-                                <polyline points="10,75 25,65 40,70 55,50 70,40 85,25" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <polygon points="85,20 90,25 82,27" fill="#10b981"/>
-                                <circle cx="85" cy="25" r="3" fill="#fff"/>
-                                <circle cx="85" cy="25" r="5" fill="rgba(16,185,129,0.4)"/>
+                                <rect width="100" height="100" fill="rgba(16,185,129,0.1)" rx="12"/>
+                                <line x1="10" y1="35" x2="90" y2="35" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                                <line x1="10" y1="60" x2="90" y2="60" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                                <line x1="10" y1="85" x2="90" y2="85" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                                <path d="M10 80 L28 68 L46 72 L64 48 L82 30 L90 30 L90 90 L10 90 Z" fill="rgba(16,185,129,0.25)"/>
+                                <polyline points="10,80 28,68 46,72 64,48 82,30" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polygon points="82,24 90,30 80,33" fill="#10b981"/>
+                                <circle cx="82" cy="30" r="4" fill="#fff"/>
                             </svg>
                         </div>
                     </div>
@@ -346,31 +283,19 @@
                         </div>
                         <div class="banner-visual">
                             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <linearGradient id="ncGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" style="stop-color:#fbbf24"/>
-                                        <stop offset="50%" style="stop-color:#f59e0b"/>
-                                        <stop offset="100%" style="stop-color:#d97706"/>
-                                    </linearGradient>
-                                </defs>
-                                <circle cx="50" cy="50" r="45" fill="url(#ncGrad)" stroke="#fcd34d" stroke-width="2"/>
-                                <circle cx="50" cy="50" r="37" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.6"/>
-                                <circle cx="50" cy="50" r="30" fill="none" stroke="#fcd34d" stroke-width="1" opacity="0.4"/>
-                                <text x="50" y="58" text-anchor="middle" fill="#78350f" font-size="28" font-weight="900" font-family="Arial">N</text>
-                                <ellipse cx="35" cy="35" rx="12" ry="6" fill="rgba(255,255,255,0.3)" transform="rotate(-30 35 35)"/>
+                                <defs><linearGradient id="ncGrad2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#fbbf24"/><stop offset="50%" style="stop-color:#f59e0b"/><stop offset="100%" style="stop-color:#d97706"/></linearGradient></defs>
+                                <circle cx="50" cy="50" r="46" fill="url(#ncGrad2)" stroke="#fcd34d" stroke-width="2"/>
+                                <circle cx="50" cy="50" r="38" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.6"/>
+                                <circle cx="50" cy="50" r="31" fill="none" stroke="#fcd34d" stroke-width="1" opacity="0.4"/>
+                                <text x="50" y="60" text-anchor="middle" fill="#78350f" font-size="30" font-weight="900" font-family="Arial">N</text>
+                                <ellipse cx="36" cy="36" rx="12" ry="6" fill="rgba(255,255,255,0.3)" transform="rotate(-30 36 36)"/>
                             </svg>
                         </div>
                     </div>
 
                 </div>
                 <div class="banner-dots" id="bannerDots">
-                    <div class="dot active"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
+                    <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
                 </div>
             </div>
 
@@ -465,7 +390,6 @@
         localStorage.removeItem('noisyCoinTotalProfit');
         localStorage.removeItem('noisyCoinPendingClaim');
 
-        // ===== BANNER CAROUSEL =====
         const track = document.getElementById('bannerTrack');
         const dots = document.querySelectorAll('#bannerDots .dot');
         let currentSlide = 0;
@@ -490,7 +414,6 @@
             }
         });
 
-        // ===== ASSETS =====
         const assets = [
             { name: 'Bitcoin', symbol: 'BTC', chain: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png', price: 59847.23, minPrice: 59500, maxPrice: 60200, decimals: 2 },
             { name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', price: 562.87, minPrice: 555, maxPrice: 575, decimals: 2 },
@@ -528,7 +451,6 @@
             const range = asset.maxPrice - asset.minPrice;
             const maxDrift = range * 0.008;
             const drift = (Math.random() - 0.5) * maxDrift;
-
             const oldPrice = asset.price;
             asset.price += drift;
             asset.price = Math.max(asset.minPrice, Math.min(asset.maxPrice, asset.price));
@@ -537,21 +459,15 @@
             if (priceEl) {
                 const formatted = asset.price.toLocaleString('en-US', { minimumFractionDigits: asset.decimals, maximumFractionDigits: asset.decimals });
                 priceEl.textContent = '$' + formatted;
-
                 priceEl.classList.remove('price-up', 'price-down');
-                if (asset.price >= oldPrice) {
-                    priceEl.classList.add('price-up');
-                } else {
-                    priceEl.classList.add('price-down');
-                }
+                if (asset.price >= oldPrice) priceEl.classList.add('price-up');
+                else priceEl.classList.add('price-down');
             }
-
             const nextDelay = 2000 + Math.random() * 4000;
             setTimeout(() => updateSingleAsset(index), nextDelay);
         }
 
         renderAssets();
-
         assets.forEach((_, index) => {
             const initialDelay = index * 800 + Math.random() * 1500;
             setTimeout(() => updateSingleAsset(index), initialDelay);
