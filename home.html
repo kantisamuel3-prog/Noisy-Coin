@@ -8,398 +8,75 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #0a0e27;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 430px;
-            min-height: 100vh;
-            background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .content {
-            position: relative;
-            z-index: 1;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 20px 20px 100px;
-            overflow-y: auto;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .profile-section {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .profile-pic {
-            width: 46px; height: 46px;
-            border-radius: 50%;
-            overflow: hidden;
-            border: 2px solid rgba(99, 102, 241, 0.4);
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-            animation: profileGlow 3s infinite ease-in-out;
-            position: relative;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .profile-pic svg {
-            width: 30px; height: 30px;
-            animation: coinSpin 4s infinite ease-in-out;
-        }
-
-        @keyframes coinSpin {
-            0%, 100% { transform: rotateY(0deg) scale(1); }
-            50% { transform: rotateY(180deg) scale(1); }
-        }
-
-        @keyframes profileGlow {
-            0%, 100% { box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
-            50% { box-shadow: 0 4px 25px rgba(99, 102, 241, 0.6), 0 0 40px rgba(139, 92, 246, 0.3); }
-        }
-
-        .profile-info h3 { color: #ffffff; font-size: 15px; font-weight: 600; }
-        .profile-info p { color: rgba(165, 180, 252, 0.5); font-size: 12px; }
-
+        body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; animation: slideDown 0.6s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .profile-section { display: flex; align-items: center; gap: 12px; }
+        .profile-pic { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(99,102,241,0.4); box-shadow: 0 4px 15px rgba(99,102,241,0.3); animation: profileGlow 3s infinite ease-in-out; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; }
+        .profile-pic svg { width: 30px; height: 30px; animation: coinSpin 4s infinite ease-in-out; }
+        @keyframes coinSpin { 0%,100% { transform: rotateY(0deg) scale(1); } 50% { transform: rotateY(180deg) scale(1); } }
+        @keyframes profileGlow { 0%,100% { box-shadow: 0 4px 15px rgba(99,102,241,0.3); } 50% { box-shadow: 0 4px 25px rgba(99,102,241,0.6), 0 0 40px rgba(139,92,246,0.3); } }
+        .profile-info h3 { color: #fff; font-size: 15px; font-weight: 600; }
+        .profile-info p { color: rgba(165,180,252,0.5); font-size: 12px; }
         .header-actions { display: flex; gap: 10px; }
-
-        .header-btn {
-            width: 42px; height: 42px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1.5px solid rgba(99, 102, 241, 0.2);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #818cf8;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-        }
-
-        .header-btn:hover {
-            background: rgba(99, 102, 241, 0.1);
-            border-color: rgba(99, 102, 241, 0.4);
-            transform: translateY(-2px);
-        }
-
-        .header-btn.logout:hover {
-            background: rgba(239, 68, 68, 0.1);
-            border-color: rgba(239, 68, 68, 0.4);
-            color: #ef4444;
-        }
-
-        .balance-card {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15));
-            border: 1px solid rgba(99, 102, 241, 0.25);
-            border-radius: 20px;
-            padding: 24px;
-            margin-bottom: 24px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .balance-card::before {
-            content: '';
-            position: absolute;
-            top: -50%; right: -50%;
-            width: 200px; height: 200px;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent);
-            border-radius: 50%;
-            animation: balanceGlow 4s infinite ease-in-out;
-        }
-
-        @keyframes balanceGlow {
-            0%, 100% { transform: scale(1); opacity: 0.5; }
-            50% { transform: scale(1.3); opacity: 1; }
-        }
-
-        .balance-label {
-            color: rgba(199, 210, 254, 0.8);
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .balance-label .usd-tag {
-            background: rgba(99, 102, 241, 0.3);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .balance-amount {
-            font-size: 38px;
-            font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 8px;
-            letter-spacing: -1px;
-            position: relative;
-            z-index: 1;
-            transition: all 0.5s;
-        }
-
-        .balance-amount.flash {
-            animation: balanceFlash 0.8s ease;
-        }
-
-        @keyframes balanceFlash {
-            0% { color: #10b981; text-shadow: 0 0 20px rgba(16, 185, 129, 0.6); transform: scale(1.05); }
-            100% { color: #ffffff; text-shadow: none; transform: scale(1); }
-        }
-
-        .balance-change {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            position: relative;
-            z-index: 1;
-        }
-
+        .header-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(99,102,241,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
+        .header-btn:hover { background: rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.4); transform: translateY(-2px); }
+        .header-btn.logout:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.4); color: #ef4444; }
+        .balance-card { background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15)); border: 1px solid rgba(99,102,241,0.25); border-radius: 20px; padding: 24px; margin-bottom: 24px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; overflow: hidden; }
+        .balance-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(139,92,246,0.2), transparent); border-radius: 50%; animation: balanceGlow 4s infinite ease-in-out; }
+        @keyframes balanceGlow { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.3); opacity: 1; } }
+        .balance-label { color: rgba(199,210,254,0.8); font-size: 14px; font-weight: 500; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
+        .balance-label .usd-tag { background: rgba(99,102,241,0.3); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+        .balance-amount { font-size: 38px; font-weight: 800; color: #fff; margin-bottom: 8px; letter-spacing: -1px; position: relative; z-index: 1; transition: all 0.5s; }
+        .balance-amount.flash { animation: balanceFlash 0.8s ease; }
+        @keyframes balanceFlash { 0% { color: #10b981; text-shadow: 0 0 20px rgba(16,185,129,0.6); transform: scale(1.05); } 100% { color: #fff; text-shadow: none; transform: scale(1); } }
+        .balance-change { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; position: relative; z-index: 1; }
         .balance-change.positive { color: #10b981; }
         .balance-change i { font-size: 12px; }
-
-        /* Deposit Banner */
-        .deposit-banner {
-            display: none;
-            align-items: center;
-            gap: 10px;
-            background: rgba(245, 158, 11, 0.1);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            border-radius: 14px;
-            padding: 12px 16px;
-            margin-bottom: 20px;
-            cursor: pointer;
-            transition: all 0.3s;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
-        }
-
+        .deposit-banner { display: none; align-items: center; gap: 10px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 14px; padding: 12px 16px; margin-bottom: 20px; cursor: pointer; transition: all 0.3s; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.12s both; }
         .deposit-banner.show { display: flex; }
-
-        .deposit-banner:hover {
-            background: rgba(245, 158, 11, 0.18);
-            transform: translateY(-2px);
-        }
-
+        .deposit-banner:hover { background: rgba(245,158,11,0.18); transform: translateY(-2px); }
         .deposit-banner i { color: #f59e0b; font-size: 18px; }
         .deposit-banner .db-text { flex: 1; }
-        .deposit-banner .db-text h4 { color: #ffffff; font-size: 13px; font-weight: 700; }
-        .deposit-banner .db-text p { color: rgba(165, 180, 252, 0.6); font-size: 11px; }
+        .deposit-banner .db-text h4 { color: #fff; font-size: 13px; font-weight: 700; }
+        .deposit-banner .db-text p { color: rgba(165,180,252,0.6); font-size: 11px; }
         .deposit-banner .db-arrow { color: #f59e0b; font-size: 14px; }
-
-        .action-buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 28px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-        }
-
-        .action-btn {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
+        .action-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
+        .action-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: all 0.3s; }
         .action-btn:hover { transform: translateY(-3px); }
-
-        .action-icon {
-            width: 52px; height: 52px;
-            background: rgba(99, 102, 241, 0.15);
-            border: 1.5px solid rgba(99, 102, 241, 0.25);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #818cf8;
-            font-size: 20px;
-            transition: all 0.3s;
-        }
-
-        .action-btn:hover .action-icon {
-            background: rgba(99, 102, 241, 0.25);
-            border-color: rgba(99, 102, 241, 0.5);
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
-        }
-
-        .action-btn span {
-            color: rgba(199, 210, 254, 0.7);
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .assets-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-        }
-
-        .assets-header h2 { color: #ffffff; font-size: 18px; font-weight: 700; }
-
-        .assets-header .filter-btn {
-            color: #818cf8;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
+        .action-icon { width: 52px; height: 52px; background: rgba(99,102,241,0.15); border: 1.5px solid rgba(99,102,241,0.25); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 20px; transition: all 0.3s; }
+        .action-btn:hover .action-icon { background: rgba(99,102,241,0.25); border-color: rgba(99,102,241,0.5); box-shadow: 0 8px 20px rgba(99,102,241,0.2); }
+        .action-btn span { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 500; }
+        .assets-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
+        .assets-header h2 { color: #fff; font-size: 18px; font-weight: 700; }
+        .assets-header .filter-btn { color: #818cf8; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px; }
         .assets-list { display: flex; flex-direction: column; gap: 10px; }
-
-        .asset-item {
-            display: flex;
-            align-items: center;
-            padding: 14px 16px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(99, 102, 241, 0.1);
-            border-radius: 16px;
-            transition: all 0.3s;
-            cursor: pointer;
-            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-
-        .asset-item:nth-child(1) { animation-delay: 0.35s; }
-        .asset-item:nth-child(2) { animation-delay: 0.4s; }
-        .asset-item:nth-child(3) { animation-delay: 0.45s; }
-        .asset-item:nth-child(4) { animation-delay: 0.5s; }
-        .asset-item:nth-child(5) { animation-delay: 0.55s; }
-        .asset-item:nth-child(6) { animation-delay: 0.6s; }
-
-        .asset-item:hover {
-            background: rgba(99, 102, 241, 0.08);
-            border-color: rgba(99, 102, 241, 0.25);
-            transform: translateX(4px);
-        }
-
-        .asset-logo {
-            width: 42px; height: 42px;
-            border-radius: 50%;
-            overflow: hidden;
-            margin-right: 14px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1.5px solid rgba(255, 255, 255, 0.1);
-        }
-
+        .asset-item { display: flex; align-items: center; padding: 14px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; transition: all 0.3s; cursor: pointer; animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+        .asset-item:nth-child(1) { animation-delay: 0.35s; } .asset-item:nth-child(2) { animation-delay: 0.4s; } .asset-item:nth-child(3) { animation-delay: 0.45s; } .asset-item:nth-child(4) { animation-delay: 0.5s; } .asset-item:nth-child(5) { animation-delay: 0.55s; } .asset-item:nth-child(6) { animation-delay: 0.6s; }
+        .asset-item:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); transform: translateX(4px); }
+        .asset-logo { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; margin-right: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); }
         .asset-logo img { width: 100%; height: 100%; object-fit: cover; }
-
         .asset-info { flex: 1; }
-        .asset-name { color: #ffffff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
-        .asset-chain { color: rgba(165, 180, 252, 0.4); font-size: 11px; }
+        .asset-name { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .asset-chain { color: rgba(165,180,252,0.4); font-size: 11px; }
         .asset-price-info { text-align: right; }
-        .asset-amount { color: #ffffff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
-        .asset-value { font-size: 12px; font-weight: 500; color: rgba(199, 210, 254, 0.6); }
+        .asset-amount { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .asset-value { font-size: 12px; font-weight: 500; color: rgba(199,210,254,0.6); }
+        .asset-price-live { font-size: 11px; font-weight: 600; color: rgba(199,210,254,0.5); margin-top: 2px; }
         .asset-change { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 12px; font-weight: 600; }
-        .asset-change.positive { color: #10b981; }
-        .asset-change.negative { color: #ef4444; }
-
-        .number-flash-green { animation: flashGreen 0.6s ease; }
-        .number-flash-red { animation: flashRed 0.6s ease; }
-
-        @keyframes flashGreen {
-            0% { color: #10b981; text-shadow: 0 0 12px rgba(16, 185, 129, 0.6); transform: scale(1.05); }
-            100% { color: #ffffff; text-shadow: none; transform: scale(1); }
-        }
-
-        @keyframes flashRed {
-            0% { color: #ef4444; text-shadow: 0 0 12px rgba(239, 68, 68, 0.6); transform: scale(1.05); }
-            100% { color: #ffffff; text-shadow: none; transform: scale(1); }
-        }
-
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 430px;
-            background: rgba(10, 14, 39, 0.95);
-            backdrop-filter: blur(20px);
-            border-top: 1px solid rgba(99, 102, 241, 0.15);
-            display: flex;
-            justify-content: space-around;
-            padding: 12px 20px 20px;
-            z-index: 100;
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 12px;
-        }
-
-        .nav-item:hover { background: rgba(99, 102, 241, 0.1); }
-        .nav-item.active { background: rgba(99, 102, 241, 0.15); }
-        .nav-item i { font-size: 20px; color: rgba(165, 180, 252, 0.4); transition: all 0.3s; }
-        .nav-item.active i { color: #818cf8; }
-        .nav-item span { font-size: 11px; color: rgba(165, 180, 252, 0.4); font-weight: 500; }
-        .nav-item.active span { color: #818cf8; }
-
-        @media (max-width: 430px) {
-            body { background: #0a0e27; }
-            .app-container { max-width: 100%; }
-            .bottom-nav { max-width: 100%; }
-        }
+        .asset-change.positive { color: #10b981; } .asset-change.negative { color: #ef4444; }
+        .number-flash-green { animation: flashGreen 0.6s ease; } .number-flash-red { animation: flashRed 0.6s ease; }
+        @keyframes flashGreen { 0% { color: #10b981; text-shadow: 0 0 12px rgba(16,185,129,0.6); transform: scale(1.05); } 100% { color: #fff; text-shadow: none; transform: scale(1); } }
+        @keyframes flashRed { 0% { color: #ef4444; text-shadow: 0 0 12px rgba(239,68,68,0.6); transform: scale(1.05); } 100% { color: #fff; text-shadow: none; transform: scale(1); } }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
+        .nav-item:hover { background: rgba(99,102,241,0.1); } .nav-item.active { background: rgba(99,102,241,0.15); }
+        .nav-item i { font-size: 20px; color: rgba(165,180,252,0.4); transition: all 0.3s; } .nav-item.active i { color: #818cf8; }
+        .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; } .nav-item.active span { color: #818cf8; }
+        @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
     </style>
 </head>
 <body>
@@ -409,13 +86,7 @@
                 <div class="profile-section">
                     <div class="profile-pic">
                         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="coinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
-                                    <stop offset="50%" style="stop-color:#f59e0b;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#d97706;stop-opacity:1" />
-                                </linearGradient>
-                            </defs>
+                            <defs><linearGradient id="coinGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#fbbf24"/><stop offset="50%" style="stop-color:#f59e0b"/><stop offset="100%" style="stop-color:#d97706"/></linearGradient></defs>
                             <circle cx="50" cy="50" r="42" fill="url(#coinGrad)" stroke="#fcd34d" stroke-width="3"/>
                             <circle cx="50" cy="50" r="34" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.5"/>
                             <text x="50" y="58" font-size="28" text-anchor="middle" fill="#78350f" font-family="Arial" font-weight="bold">N</text>
@@ -429,16 +100,12 @@
                 <div class="header-actions">
                     <a href="#" class="header-btn"><i class="fas fa-qrcode"></i></a>
                     <a href="#" class="header-btn"><i class="fas fa-bell"></i></a>
-                    <button class="header-btn logout" onclick="logout()" title="Logout">
-                        <i class="fas fa-sign-out-alt"></i>
-                    </button>
+                    <button class="header-btn logout" onclick="logout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
                 </div>
             </div>
 
             <div class="balance-card">
-                <div class="balance-label">
-                    Current balance <span class="usd-tag">USD</span>
-                </div>
+                <div class="balance-label">Current balance <span class="usd-tag">USD</span></div>
                 <div class="balance-amount" id="balanceAmount">$0.00</div>
                 <div class="balance-change positive" id="balanceChange">
                     <i class="fas fa-arrow-up"></i>
@@ -446,60 +113,28 @@
                 </div>
             </div>
 
-            <!-- Deposit Banner (shows when balance is 0) -->
             <div class="deposit-banner" id="depositBanner" onclick="window.location.href='deposit.html'">
                 <i class="fas fa-wallet"></i>
-                <div class="db-text">
-                    <h4>Deposit to Start</h4>
-                    <p>Add funds to your wallet via TRC20 or Ethereum</p>
-                </div>
+                <div class="db-text"><h4>Deposit to Start</h4><p>Add funds via TRC20 or Ethereum</p></div>
                 <i class="fas fa-chevron-right db-arrow"></i>
             </div>
 
             <div class="action-buttons">
-                <div class="action-btn">
-                    <div class="action-icon"><i class="fas fa-arrow-up"></i></div>
-                    <span>Send</span>
-                </div>
-                <div class="action-btn" onclick="window.location.href='deposit.html'">
-                    <div class="action-icon"><i class="fas fa-arrow-down"></i></div>
-                    <span>Receive</span>
-                </div>
-                <div class="action-btn">
-                    <div class="action-icon"><i class="fas fa-exchange-alt"></i></div>
-                    <span>Swap</span>
-                </div>
-                <div class="action-btn">
-                    <div class="action-icon"><i class="fas fa-ellipsis-h"></i></div>
-                    <span>More</span>
-                </div>
+                <div class="action-btn"><div class="action-icon"><i class="fas fa-arrow-up"></i></div><span>Send</span></div>
+                <div class="action-btn" onclick="window.location.href='deposit.html'"><div class="action-icon"><i class="fas fa-arrow-down"></i></div><span>Receive</span></div>
+                <div class="action-btn"><div class="action-icon"><i class="fas fa-exchange-alt"></i></div><span>Swap</span></div>
+                <div class="action-btn"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
             </div>
 
-            <div class="assets-header">
-                <h2>Assets</h2>
-                <div class="filter-btn">All Chains <i class="fas fa-chevron-down"></i></div>
-            </div>
-
+            <div class="assets-header"><h2>Assets</h2><div class="filter-btn">All Chains <i class="fas fa-chevron-down"></i></div></div>
             <div class="assets-list" id="assetsList"></div>
         </div>
 
         <div class="bottom-nav">
-            <a href="home.html" class="nav-item active">
-                <i class="fas fa-home"></i>
-                <span>Home</span>
-            </a>
-            <a href="nft.html" class="nav-item">
-                <i class="fas fa-image"></i>
-                <span>NFT</span>
-            </a>
-            <a href="history.html" class="nav-item">
-                <i class="fas fa-clock"></i>
-                <span>History</span>
-            </a>
-            <a href="analytics.html" class="nav-item">
-                <i class="fas fa-chart-line"></i>
-                <span>Analytics</span>
-            </a>
+            <a href="home.html" class="nav-item active"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="nft.html" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
+            <a href="history.html" class="nav-item"><i class="fas fa-clock"></i><span>History</span></a>
+            <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
         </div>
     </div>
 
@@ -523,95 +158,55 @@
         const db = getFirestore(app);
 
         let currentBalance = 0;
-        let currentUid = null;
 
-        // ===== BALANCE DISPLAY =====
         function updateBalanceDisplay(animate = false) {
             const el = document.getElementById('balanceAmount');
             el.textContent = '$' + currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            if (animate) {
-                el.classList.remove('flash');
-                void el.offsetWidth;
-                el.classList.add('flash');
-            }
-            // Show deposit banner when balance is 0
+            if (animate) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
             document.getElementById('depositBanner').classList.toggle('show', currentBalance <= 0);
         }
 
-        // ===== LIVE SYNC FROM FIRESTORE =====
         function watchBalance(uid) {
-            currentUid = uid;
             const userRef = doc(db, 'users', uid);
-
-            // First, ensure user doc exists
             getDoc(userRef).then((snap) => {
                 if (!snap.exists()) {
-                    // Create default user doc with 0 balance
-                    setDoc(userRef, {
-                        uid: uid,
-                        balance: 0,
-                        createdAt: new Date().toISOString()
-                    });
+                    setDoc(userRef, { uid, balance: 0, createdAt: new Date().toISOString() });
                 }
             });
-
-            // Listen for real-time changes
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
-                    const data = snap.data();
-                    const fbBalance = parseFloat(data.balance) || 0;
-                    if (fbBalance !== currentBalance) {
-                        const oldBalance = currentBalance;
-                        currentBalance = fbBalance;
-                        // Flash animation if balance increased
-                        updateBalanceDisplay(fbBalance > oldBalance);
-                        // Update localStorage backup
+                    const fb = parseFloat(snap.data().balance) || 0;
+                    if (fb !== currentBalance) {
+                        const old = currentBalance;
+                        currentBalance = fb;
+                        updateBalanceDisplay(fb > old);
                         localStorage.setItem('noisyCoinBalance', String(currentBalance));
                     }
                 }
-            }, (err) => {
-                console.warn('Firestore sync error:', err.code);
-                // Fallback to localStorage
-                currentBalance = parseFloat(localStorage.getItem('noisyCoinBalance')) || 0;
-                updateBalanceDisplay();
             });
         }
 
-        // ===== AUTH GUARD =====
         onAuthStateChanged(auth, (user) => {
             if (!user) {
                 const stored = localStorage.getItem('noisyCoinUser');
-                if (!stored) {
-                    window.location.href = 'login.html';
-                    return;
-                }
-                // Fallback: use stored user
+                if (!stored) { window.location.href = 'login.html'; return; }
                 const u = JSON.parse(stored);
                 updateUserInfo(u);
-                currentBalance = parseFloat(localStorage.getItem('noisyCoinBalance')) || 0;
+                currentBalance = 0;
                 updateBalanceDisplay();
             } else {
-                // Save to localStorage
-                localStorage.setItem('noisyCoinUser', JSON.stringify({
-                    uid: user.uid,
-                    email: user.email,
-                    displayName: user.displayName || user.email.split('@')[0]
-                }));
+                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
                 updateUserInfo({ displayName: user.displayName || user.email.split('@')[0], email: user.email });
-                // Start live balance sync
                 watchBalance(user.uid);
             }
         });
 
-        // ===== USER INFO =====
         function updateUserInfo(u) {
-            const nameEl = document.getElementById('userName');
-            const emailEl = document.getElementById('userEmail');
-            if (nameEl && u.displayName) nameEl.textContent = u.displayName;
-            if (emailEl && u.email) emailEl.textContent = u.email;
+            const n = document.getElementById('userName'), e = document.getElementById('userEmail');
+            if (n && u.displayName) n.textContent = u.displayName;
+            if (e && u.email) e.textContent = u.email;
         }
 
-        // ===== LOGOUT =====
         window.logout = async function() {
             try { await signOut(auth); } catch (e) {}
             localStorage.removeItem('noisyCoinUser');
@@ -620,14 +215,19 @@
     </script>
 
     <script>
-        // ===== ASSETS (Display only - 0 amounts for new accounts) =====
+        // ⭐ FORCE RESET old cached balance
+        localStorage.removeItem('noisyCoinBalance');
+        localStorage.removeItem('noisyCoinTotalProfit');
+        localStorage.removeItem('noisyCoinPendingClaim');
+
+        // ===== REALISTIC ASSET PRICES =====
         const assets = [
-            { name: 'Bitcoin', symbol: 'BTC', chain: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png', amount: 0, price: 79813.30, change: -2.15 },
-            { name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', amount: 0, price: 562.87, change: 12.05 },
-            { name: 'USDT', symbol: 'USDT', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', amount: 0, price: 1.0155, change: 0.15 },
-            { name: 'MATIC', symbol: 'MATIC', chain: 'Polygon', logo: 'https://assets.coingecko.com/coins/images/4713/large/polygon.png', amount: 0, price: 11.60, change: 5.56 },
-            { name: 'Ethereum', symbol: 'ETH', chain: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png', amount: 0, price: 3245.62, change: 5.32 },
-            { name: 'Solana', symbol: 'SOL', chain: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png', amount: 0, price: 142.58, change: -3.47 }
+            { name: 'Bitcoin', symbol: 'BTC', chain: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png', amount: 0, price: 59847.23, minPrice: 59500, maxPrice: 60200, change: -0.42 },
+            { name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', amount: 0, price: 562.87, minPrice: 555, maxPrice: 575, change: 2.15 },
+            { name: 'USDT', symbol: 'USDT', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', amount: 0, price: 1.0001, minPrice: 0.999, maxPrice: 1.002, change: 0.01 },
+            { name: 'MATIC', symbol: 'MATIC', chain: 'Polygon', logo: 'https://assets.coingecko.com/coins/images/4713/large/polygon.png', amount: 0, price: 0.7234, minPrice: 0.70, maxPrice: 0.76, change: 3.21 },
+            { name: 'Ethereum', symbol: 'ETH', chain: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png', amount: 0, price: 3245.62, minPrice: 3200, maxPrice: 3300, change: 1.87 },
+            { name: 'Solana', symbol: 'SOL', chain: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png', amount: 0, price: 142.58, minPrice: 138, maxPrice: 148, change: -1.23 }
         ];
 
         function renderAssets() {
@@ -655,20 +255,27 @@
                     <div class="asset-price-info">
                         <div class="asset-amount">${asset.amount.toLocaleString()}</div>
                         <div class="asset-value" id="value-${index}">$${Number(value).toLocaleString()}</div>
+                        <div class="asset-price-live" id="price-${index}">$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     </div>
                 `;
                 list.appendChild(item);
             });
         }
 
-        // Price simulation - updates ASSET PRICES only (not balance)
+        // Realistic price simulation within ranges
         function simulatePriceUpdates() {
             assets.forEach((asset, index) => {
-                const changePercent = (Math.random() - 0.5) * 0.3;
-                asset.price *= (1 + changePercent / 100);
-                asset.change += (Math.random() - 0.5) * 0.2;
+                // Gentle random walk within min/max range
+                const drift = (Math.random() - 0.5) * (asset.maxPrice - asset.minPrice) * 0.02;
+                asset.price += drift;
+                // Clamp to range
+                asset.price = Math.max(asset.minPrice, Math.min(asset.maxPrice, asset.price));
+                // Update change %
+                asset.change += (Math.random() - 0.5) * 0.15;
+                asset.change = Math.max(-5, Math.min(5, asset.change));
 
                 const valueEl = document.getElementById(`value-${index}`);
+                const priceEl = document.getElementById(`price-${index}`);
                 if (valueEl) {
                     const newValue = (asset.amount * asset.price).toFixed(2);
                     valueEl.textContent = '$' + Number(newValue).toLocaleString();
@@ -676,10 +283,12 @@
                     void valueEl.offsetWidth;
                     valueEl.classList.add(changePercent >= 0 ? 'number-flash-green' : 'number-flash-red');
                 }
+                if (priceEl) {
+                    priceEl.textContent = '$' + asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
             });
         }
 
-        // ===== INIT =====
         renderAssets();
         setInterval(simulatePriceUpdates, 3000);
     </script>
