@@ -64,8 +64,7 @@
         }
 
         .profile-pic {
-            width: 46px;
-            height: 46px;
+            width: 46px; height: 46px;
             border-radius: 50%;
             overflow: hidden;
             border: 2px solid rgba(99, 102, 241, 0.4);
@@ -79,8 +78,7 @@
         }
 
         .profile-pic svg {
-            width: 30px;
-            height: 30px;
+            width: 30px; height: 30px;
             animation: coinSpin 4s infinite ease-in-out;
         }
 
@@ -94,25 +92,13 @@
             50% { box-shadow: 0 4px 25px rgba(99, 102, 241, 0.6), 0 0 40px rgba(139, 92, 246, 0.3); }
         }
 
-        .profile-info h3 {
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 600;
-        }
+        .profile-info h3 { color: #ffffff; font-size: 15px; font-weight: 600; }
+        .profile-info p { color: rgba(165, 180, 252, 0.5); font-size: 12px; }
 
-        .profile-info p {
-            color: rgba(165, 180, 252, 0.5);
-            font-size: 12px;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 10px;
-        }
+        .header-actions { display: flex; gap: 10px; }
 
         .header-btn {
-            width: 42px;
-            height: 42px;
+            width: 42px; height: 42px;
             background: rgba(255, 255, 255, 0.05);
             border: 1.5px solid rgba(99, 102, 241, 0.2);
             border-radius: 12px;
@@ -152,10 +138,8 @@
         .balance-card::before {
             content: '';
             position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 200px;
-            height: 200px;
+            top: -50%; right: -50%;
+            width: 200px; height: 200px;
             background: radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent);
             border-radius: 50%;
             animation: balanceGlow 4s infinite ease-in-out;
@@ -234,39 +218,18 @@
             animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
         }
 
-        .deposit-banner.show {
-            display: flex;
-        }
+        .deposit-banner.show { display: flex; }
 
         .deposit-banner:hover {
             background: rgba(245, 158, 11, 0.18);
             transform: translateY(-2px);
         }
 
-        .deposit-banner i {
-            color: #f59e0b;
-            font-size: 18px;
-        }
-
-        .deposit-banner .db-text {
-            flex: 1;
-        }
-
-        .deposit-banner .db-text h4 {
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .deposit-banner .db-text p {
-            color: rgba(165, 180, 252, 0.6);
-            font-size: 11px;
-        }
-
-        .deposit-banner .db-arrow {
-            color: #f59e0b;
-            font-size: 14px;
-        }
+        .deposit-banner i { color: #f59e0b; font-size: 18px; }
+        .deposit-banner .db-text { flex: 1; }
+        .deposit-banner .db-text h4 { color: #ffffff; font-size: 13px; font-weight: 700; }
+        .deposit-banner .db-text p { color: rgba(165, 180, 252, 0.6); font-size: 11px; }
+        .deposit-banner .db-arrow { color: #f59e0b; font-size: 14px; }
 
         .action-buttons {
             display: grid;
@@ -285,13 +248,10 @@
             transition: all 0.3s;
         }
 
-        .action-btn:hover {
-            transform: translateY(-3px);
-        }
+        .action-btn:hover { transform: translateY(-3px); }
 
         .action-icon {
-            width: 52px;
-            height: 52px;
+            width: 52px; height: 52px;
             background: rgba(99, 102, 241, 0.15);
             border: 1.5px solid rgba(99, 102, 241, 0.25);
             border-radius: 16px;
@@ -323,11 +283,7 @@
             animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
         }
 
-        .assets-header h2 {
-            color: #ffffff;
-            font-size: 18px;
-            font-weight: 700;
-        }
+        .assets-header h2 { color: #ffffff; font-size: 18px; font-weight: 700; }
 
         .assets-header .filter-btn {
             color: #818cf8;
@@ -339,11 +295,7 @@
             gap: 4px;
         }
 
-        .assets-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+        .assets-list { display: flex; flex-direction: column; gap: 10px; }
 
         .asset-item {
             display: flex;
@@ -371,8 +323,7 @@
         }
 
         .asset-logo {
-            width: 42px;
-            height: 42px;
+            width: 42px; height: 42px;
             border-radius: 50%;
             overflow: hidden;
             margin-right: 14px;
@@ -384,50 +335,15 @@
             border: 1.5px solid rgba(255, 255, 255, 0.1);
         }
 
-        .asset-logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .asset-logo img { width: 100%; height: 100%; object-fit: cover; }
 
         .asset-info { flex: 1; }
-
-        .asset-name {
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 600;
-            margin-bottom: 2px;
-        }
-
-        .asset-chain {
-            color: rgba(165, 180, 252, 0.4);
-            font-size: 11px;
-        }
-
+        .asset-name { color: #ffffff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .asset-chain { color: rgba(165, 180, 252, 0.4); font-size: 11px; }
         .asset-price-info { text-align: right; }
-
-        .asset-amount {
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 600;
-            margin-bottom: 2px;
-        }
-
-        .asset-value {
-            font-size: 12px;
-            font-weight: 500;
-            color: rgba(199, 210, 254, 0.6);
-        }
-
-        .asset-change {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 4px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
+        .asset-amount { color: #ffffff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .asset-value { font-size: 12px; font-weight: 500; color: rgba(199, 210, 254, 0.6); }
+        .asset-change { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 12px; font-weight: 600; }
         .asset-change.positive { color: #10b981; }
         .asset-change.negative { color: #ef4444; }
 
@@ -474,22 +390,9 @@
 
         .nav-item:hover { background: rgba(99, 102, 241, 0.1); }
         .nav-item.active { background: rgba(99, 102, 241, 0.15); }
-
-        .nav-item i {
-            font-size: 20px;
-            color: rgba(165, 180, 252, 0.4);
-            transition: all 0.3s;
-        }
-
+        .nav-item i { font-size: 20px; color: rgba(165, 180, 252, 0.4); transition: all 0.3s; }
         .nav-item.active i { color: #818cf8; }
-
-        .nav-item span {
-            font-size: 11px;
-            color: rgba(165, 180, 252, 0.4);
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-
+        .nav-item span { font-size: 11px; color: rgba(165, 180, 252, 0.4); font-weight: 500; }
         .nav-item.active span { color: #818cf8; }
 
         @media (max-width: 430px) {
@@ -604,6 +507,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -616,81 +520,107 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        // Auth guard - redirect to login if not authenticated
+        let currentBalance = 0;
+        let currentUid = null;
+
+        // ===== BALANCE DISPLAY =====
+        function updateBalanceDisplay(animate = false) {
+            const el = document.getElementById('balanceAmount');
+            el.textContent = '$' + currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (animate) {
+                el.classList.remove('flash');
+                void el.offsetWidth;
+                el.classList.add('flash');
+            }
+            // Show deposit banner when balance is 0
+            document.getElementById('depositBanner').classList.toggle('show', currentBalance <= 0);
+        }
+
+        // ===== LIVE SYNC FROM FIRESTORE =====
+        function watchBalance(uid) {
+            currentUid = uid;
+            const userRef = doc(db, 'users', uid);
+
+            // First, ensure user doc exists
+            getDoc(userRef).then((snap) => {
+                if (!snap.exists()) {
+                    // Create default user doc with 0 balance
+                    setDoc(userRef, {
+                        uid: uid,
+                        balance: 0,
+                        createdAt: new Date().toISOString()
+                    });
+                }
+            });
+
+            // Listen for real-time changes
+            onSnapshot(userRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    const fbBalance = parseFloat(data.balance) || 0;
+                    if (fbBalance !== currentBalance) {
+                        const oldBalance = currentBalance;
+                        currentBalance = fbBalance;
+                        // Flash animation if balance increased
+                        updateBalanceDisplay(fbBalance > oldBalance);
+                        // Update localStorage backup
+                        localStorage.setItem('noisyCoinBalance', String(currentBalance));
+                    }
+                }
+            }, (err) => {
+                console.warn('Firestore sync error:', err.code);
+                // Fallback to localStorage
+                currentBalance = parseFloat(localStorage.getItem('noisyCoinBalance')) || 0;
+                updateBalanceDisplay();
+            });
+        }
+
+        // ===== AUTH GUARD =====
         onAuthStateChanged(auth, (user) => {
             if (!user) {
-                // Check localStorage fallback
                 const stored = localStorage.getItem('noisyCoinUser');
                 if (!stored) {
                     window.location.href = 'login.html';
+                    return;
                 }
+                // Fallback: use stored user
+                const u = JSON.parse(stored);
+                updateUserInfo(u);
+                currentBalance = parseFloat(localStorage.getItem('noisyCoinBalance')) || 0;
+                updateBalanceDisplay();
             } else {
-                // Update localStorage with fresh Firebase data
+                // Save to localStorage
                 localStorage.setItem('noisyCoinUser', JSON.stringify({
                     uid: user.uid,
                     email: user.email,
                     displayName: user.displayName || user.email.split('@')[0]
                 }));
-                updateUserInfo();
+                updateUserInfo({ displayName: user.displayName || user.email.split('@')[0], email: user.email });
+                // Start live balance sync
+                watchBalance(user.uid);
             }
         });
 
-        // Expose logout to global scope
+        // ===== USER INFO =====
+        function updateUserInfo(u) {
+            const nameEl = document.getElementById('userName');
+            const emailEl = document.getElementById('userEmail');
+            if (nameEl && u.displayName) nameEl.textContent = u.displayName;
+            if (emailEl && u.email) emailEl.textContent = u.email;
+        }
+
+        // ===== LOGOUT =====
         window.logout = async function() {
-            try {
-                await signOut(auth);
-            } catch (e) { console.warn('Sign out error:', e); }
+            try { await signOut(auth); } catch (e) {}
             localStorage.removeItem('noisyCoinUser');
             window.location.href = 'login.html';
         };
     </script>
 
     <script>
-        // ==================== USER INFO ====================
-        function updateUserInfo() {
-            const raw = localStorage.getItem('noisyCoinUser');
-            if (!raw) return;
-            try {
-                const u = JSON.parse(raw);
-                const nameEl = document.getElementById('userName');
-                const emailEl = document.getElementById('userEmail');
-                if (nameEl && u.displayName) nameEl.textContent = u.displayName;
-                if (emailEl && u.email) emailEl.textContent = u.email;
-            } catch (e) {}
-        }
-        updateUserInfo();
-
-        // ==================== BALANCE SYSTEM ====================
-        const DEFAULT_BALANCE = 0; // ⭐ BAGONG ACC = 0 BALANCE
-        let currentBalance = parseFloat(localStorage.getItem('noisyCoinBalance'));
-        if (isNaN(currentBalance)) { currentBalance = DEFAULT_BALANCE; saveBalance(); }
-
-        function saveBalance() { localStorage.setItem('noisyCoinBalance', currentBalance.toString()); }
-
-        function updateBalanceDisplay(animate = false) {
-            const el = document.getElementById('balanceAmount');
-            el.textContent = '$' + currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            if (animate) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-            const totalProfit = parseFloat(localStorage.getItem('noisyCoinTotalProfit')) || 0;
-            const changePercent = currentBalance > 0 ? ((totalProfit / currentBalance) * 100).toFixed(1) : '0.0';
-            document.getElementById('balanceChangeText').textContent = '$' + totalProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' (+' + changePercent + '%)';
-            // Show deposit banner when balance is 0
-            document.getElementById('depositBanner').classList.toggle('show', currentBalance <= 0);
-        }
-
-        function checkPendingProfit() {
-            const pending = parseFloat(localStorage.getItem('noisyCoinPendingClaim'));
-            if (pending && pending > 0) {
-                currentBalance += pending;
-                saveBalance();
-                localStorage.removeItem('noisyCoinPendingClaim');
-                updateBalanceDisplay(true);
-                setTimeout(() => { alert('🎉 Profit Claimed!\n+$' + pending.toFixed(2) + ' added to your balance!'); }, 500);
-            }
-        }
-
-        // ==================== ASSETS ====================
+        // ===== ASSETS (Display only - 0 amounts for new accounts) =====
         const assets = [
             { name: 'Bitcoin', symbol: 'BTC', chain: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png', amount: 0, price: 79813.30, change: -2.15 },
             { name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', amount: 0, price: 562.87, change: 12.05 },
@@ -723,7 +653,7 @@
                         </div>
                     </div>
                     <div class="asset-price-info">
-                        <div class="asset-amount" id="amount-${index}">${asset.amount.toLocaleString()}</div>
+                        <div class="asset-amount">${asset.amount.toLocaleString()}</div>
                         <div class="asset-value" id="value-${index}">$${Number(value).toLocaleString()}</div>
                     </div>
                 `;
@@ -731,7 +661,7 @@
             });
         }
 
-        // ⭐ Price simulation updates ASSET PRICES only — does NOT touch balance
+        // Price simulation - updates ASSET PRICES only (not balance)
         function simulatePriceUpdates() {
             assets.forEach((asset, index) => {
                 const changePercent = (Math.random() - 0.5) * 0.3;
@@ -749,14 +679,9 @@
             });
         }
 
-        // ==================== INIT ====================
-        checkPendingProfit();
-        updateBalanceDisplay();
+        // ===== INIT =====
         renderAssets();
         setInterval(simulatePriceUpdates, 3000);
-
-        window.addEventListener('storage', (e) => { if (e.key === 'noisyCoinPendingClaim') checkPendingProfit(); });
-        window.addEventListener('focus', checkPendingProfit);
     </script>
 </body>
 </html>
