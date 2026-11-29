@@ -11,98 +11,110 @@
         body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
         .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
         .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 40px; overflow-y: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .header h1 { color: #fff; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-        .header h1 i { color: #f59e0b; }
-        .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-        .stat-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; text-align: center; }
-        .stat-box .num { color: #fff; font-size: 22px; font-weight: 800; }
-        .stat-box .lbl { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
-        .stat-box.pending .num { color: #f59e0b; }
-        .stat-box.approved .num { color: #10b981; }
-        .stat-box.rejected .num { color: #ef4444; }
-        .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; }
-        .filter-tab { padding: 9px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; color: rgba(199,210,254,0.5); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-family: 'Inter', sans-serif; }
-        .filter-tab.active { background: #6366f1; border-color: #6366f1; color: #fff; box-shadow: 0 4px 15px rgba(99,102,241,0.4); }
-        .deposit-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 16px; margin-bottom: 12px; animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .dc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .dc-email { color: #fff; font-size: 13px; font-weight: 700; }
-        .dc-amount { font-size: 16px; font-weight: 800; }
-        .dc-amount.pending { color: #f59e0b; }
-        .dc-amount.approved { color: #10b981; }
-        .dc-amount.rejected { color: #ef4444; text-decoration: line-through; }
-        .dc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-        .dc-tag { background: rgba(255,255,255,0.06); padding: 3px 9px; border-radius: 6px; font-size: 10px; color: rgba(199,210,254,0.6); font-weight: 600; }
-        .dc-tag.trc { background: rgba(16,185,129,0.12); color: #10b981; }
-        .dc-tag.eth { background: rgba(99,102,241,0.15); color: #818cf8; }
-        .dc-tx { color: rgba(165,180,252,0.4); font-size: 11px; font-family: 'JetBrains Mono', monospace; word-break: break-all; margin-bottom: 12px; }
-        .dc-actions { display: flex; gap: 10px; }
-        .dc-btn { flex: 1; padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
-        .dc-btn.approve { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
-        .dc-btn.approve:hover { background: rgba(16,185,129,0.3); }
-        .dc-btn.reject { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
-        .dc-btn.reject:hover { background: rgba(239,68,68,0.25); }
-        .dc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .dc-done { text-align: center; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 700; }
-        .dc-done.approved { background: rgba(16,185,129,0.1); color: #10b981; }
-        .dc-done.rejected { background: rgba(239,68,68,0.1); color: #ef4444; }
-        .empty { text-align: center; padding: 50px 20px; color: rgba(165,180,252,0.4); font-size: 14px; }
-        .empty i { font-size: 40px; margin-bottom: 12px; display: block; color: rgba(99,102,241,0.3); }
+        .header h1 { color: #ffffff; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .header h1 i { color: #f59e0b; }
+        .header-btn { width: 42px; height: 42px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
+        .header-btn:hover { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.4); color: #ef4444; }
 
-        /* LOGIN GATE */
-        .gate { position: absolute; inset: 0; background: #0a0e27; z-index: 200; display: flex; justify-content: center; align-items: center; padding: 30px; }
-        .gate.hidden { display: none; }
-        .gate-box { width: 100%; max-width: 340px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.2); border-radius: 20px; padding: 30px 24px; text-align: center; }
-        .gate-box i { font-size: 40px; color: #f59e0b; margin-bottom: 14px; }
-        .gate-box h2 { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-        .gate-box p { color: rgba(165,180,252,0.5); font-size: 12px; margin-bottom: 20px; }
-        .gate-box input { width: 100%; padding: 14px 16px; background: rgba(0,0,0,0.3); border: 1.5px solid rgba(99,102,241,0.2); border-radius: 12px; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; margin-bottom: 14px; }
-        .gate-box input:focus { border-color: #6366f1; }
-        .gate-box button { width: 100%; padding: 14px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; }
-        .gate-err { color: #ef4444; font-size: 12px; margin-top: 10px; display: none; }
+        /* Login screen */
+        .login-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; }
+        .login-box { width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 28px; animation: slideUp 0.6s ease; }
+        .login-box h2 { color: #ffffff; font-size: 20px; font-weight: 800; margin-bottom: 6px; text-align: center; }
+        .login-box p { color: rgba(165, 180, 252, 0.5); font-size: 13px; margin-bottom: 22px; text-align: center; }
+        .login-box label { display: block; color: rgba(199, 210, 254, 0.7); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+        .login-box input { width: 100%; padding: 14px 16px; background: rgba(0, 0, 0, 0.3); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 12px; color: #ffffff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; margin-bottom: 16px; transition: all 0.3s; }
+        .login-box input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+        .login-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #f59e0b, #d97706); border: none; border-radius: 12px; color: white; font-size: 15px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4); }
+        .login-error { display: none; color: #ef4444; font-size: 12px; text-align: center; margin-top: 12px; }
+        .login-error.show { display: block; }
+
+        /* Stats */
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+        .mini-stat { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 12px; text-align: center; }
+        .mini-stat .num { color: #ffffff; font-size: 20px; font-weight: 800; }
+        .mini-stat .lbl { color: rgba(165, 180, 252, 0.5); font-size: 10px; font-weight: 500; margin-top: 2px; }
+        .mini-stat.pending .num { color: #f59e0b; }
+        .mini-stat.approved .num { color: #10b981; }
+        .mini-stat.rejected .num { color: #ef4444; }
+
+        /* Filter tabs */
+        .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+        .filter-tab { flex: 1; padding: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: rgba(165, 180, 252, 0.5); font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
+        .filter-tab.active { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
+
+        /* Deposit cards */
+        .deposit-list { display: flex; flex-direction: column; gap: 12px; }
+        .deposit-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px; animation: slideUp 0.4s ease both; }
+        .dc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .dc-amount { color: #ffffff; font-size: 18px; font-weight: 800; }
+        .dc-badge { padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+        .dc-badge.pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .dc-badge.approved { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .dc-badge.rejected { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .dc-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+        .dc-row .k { color: rgba(165, 180, 252, 0.5); }
+        .dc-row .v { color: rgba(199, 210, 254, 0.85); font-weight: 500; max-width: 60%; text-align: right; word-break: break-all; }
+        .dc-hash { font-family: 'JetBrains Mono', monospace; font-size: 10px !important; color: #818cf8 !important; }
+        .dc-actions { display: flex; gap: 8px; margin-top: 12px; }
+        .dc-btn { flex: 1; padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
+        .dc-btn.approve { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #10b981; }
+        .dc-btn.approve:hover { background: #10b981; color: #ffffff; }
+        .dc-btn.reject { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; }
+        .dc-btn.reject:hover { background: #ef4444; color: #ffffff; }
+        .dc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .empty-state { text-align: center; padding: 50px 20px; color: rgba(165, 180, 252, 0.4); font-size: 14px; }
+        .empty-state i { font-size: 40px; margin-bottom: 12px; display: block; opacity: 0.3; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
     <div class="app-container">
-        <!-- LOGIN GATE -->
-        <div class="gate" id="gate">
-            <div class="gate-box">
-                <i class="fas fa-shield-halved"></i>
-                <h2>Admin Access</h2>
-                <p>Enter admin password to continue</p>
-                <input type="password" id="adminPass" placeholder="Password...">
-                <button onclick="adminLogin()">Login</button>
-                <div class="gate-err" id="gateErr">Wrong password</div>
+        <!-- LOGIN SCREEN -->
+        <div class="content login-screen" id="loginScreen">
+            <div class="login-box">
+                <h2><i class="fas fa-shield-halved"></i> Admin Panel</h2>
+                <p>Sign in with your Firebase admin account</p>
+                <label>Email</label>
+                <input type="email" id="adminEmail" placeholder="admin@example.com">
+                <label>Password</label>
+                <input type="password" id="adminPass" placeholder="Enter password">
+                <button class="login-btn" onclick="adminLogin()"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+                <div class="login-error" id="loginError"></div>
             </div>
         </div>
 
-        <div class="content">
+        <!-- DASHBOARD -->
+        <div class="content hidden" id="dashboard">
             <div class="header">
-                <h1><i class="fas fa-shield-halved"></i> Admin Panel</h1>
-                <a href="home.html" style="color:#818cf8; text-decoration:none; font-size:13px; font-weight:600;">← Home</a>
+                <h1><i class="fas fa-shield-halved"></i> Admin</h1>
+                <button class="header-btn" onclick="adminLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
             </div>
 
             <div class="stats-row">
-                <div class="stat-box pending"><div class="num" id="cntPending">0</div><div class="lbl">Pending</div></div>
-                <div class="stat-box approved"><div class="num" id="cntApproved">0</div><div class="lbl">Approved</div></div>
-                <div class="stat-box rejected"><div class="num" id="cntRejected">0</div><div class="lbl">Rejected</div></div>
+                <div class="mini-stat pending"><div class="num" id="statPending">0</div><div class="lbl">Pending</div></div>
+                <div class="mini-stat approved"><div class="num" id="statApproved">0</div><div class="lbl">Approved</div></div>
+                <div class="mini-stat rejected"><div class="num" id="statRejected">0</div><div class="lbl">Rejected</div></div>
             </div>
 
             <div class="filter-tabs">
-                <button class="filter-tab active" data-f="all">All</button>
-                <button class="filter-tab" data-f="pending">Pending</button>
-                <button class="filter-tab" data-f="approved">Approved</button>
-                <button class="filter-tab" data-f="rejected">Rejected</button>
+                <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
+                <button class="filter-tab" onclick="setFilter('pending', this)">Pending</button>
+                <button class="filter-tab" onclick="setFilter('approved', this)">Approved</button>
+                <button class="filter-tab" onclick="setFilter('rejected', this)">Rejected</button>
             </div>
 
-            <div id="depositList"></div>
+            <div class="deposit-list" id="depositList"></div>
         </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, doc, updateDoc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -112,30 +124,45 @@
             messagingSenderId: "299286233481",
             appId: "1:299286233481:web:5054d09ff128fe29d06158"
         };
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
 
-        // ⚠️ PALITAN MO NG SARILI MONG PASSWORD!
-        const ADMIN_PASSWORD = "noisy-admin-2026";
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
         let allDeposits = [];
         let currentFilter = 'all';
 
-        window.adminLogin = function() {
-            if (document.getElementById('adminPass').value === ADMIN_PASSWORD) {
-                sessionStorage.setItem('noisyAdmin', 'true');
-                document.getElementById('gate').classList.add('hidden');
+        // Show correct screen based on auth
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
                 startListening();
             } else {
-                document.getElementById('gateErr').style.display = 'block';
+                document.getElementById('loginScreen').classList.remove('hidden');
+                document.getElementById('dashboard').classList.add('hidden');
+            }
+        });
+
+        window.adminLogin = async function() {
+            const email = document.getElementById('adminEmail').value.trim();
+            const pass = document.getElementById('adminPass').value;
+            const err = document.getElementById('loginError');
+            if (!email || !pass) { showErr('Fill in all fields'); return; }
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } catch (e) {
+                showErr(e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' ? 'Wrong email or password' : e.message);
             }
         };
-        document.getElementById('adminPass').addEventListener('keypress', e => { if (e.key === 'Enter') adminLogin(); });
 
-        if (sessionStorage.getItem('noisyAdmin') === 'true') {
-            document.getElementById('gate').classList.add('hidden');
-            startListening();
+        function showErr(msg) {
+            const err = document.getElementById('loginError');
+            err.textContent = msg;
+            err.classList.add('show');
         }
+
+        window.adminLogout = function() { signOut(auth); };
 
         function startListening() {
             onSnapshot(collection(db, 'deposits'), (snap) => {
@@ -145,68 +172,64 @@
             });
         }
 
-        document.querySelectorAll('.filter-tab').forEach(t => {
-            t.addEventListener('click', () => {
-                document.querySelectorAll('.filter-tab').forEach(x => x.classList.remove('active'));
-                t.classList.add('active');
-                currentFilter = t.dataset.f;
-                render();
-            });
-        });
+        window.setFilter = function(f, btn) {
+            currentFilter = f;
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            render();
+        };
 
         function render() {
-            const p = allDeposits.filter(d => d.status === 'pending').length;
-            const a = allDeposits.filter(d => d.status === 'approved').length;
-            const r = allDeposits.filter(d => d.status === 'rejected').length;
-            document.getElementById('cntPending').textContent = p;
-            document.getElementById('cntApproved').textContent = a;
-            document.getElementById('cntRejected').textContent = r;
+            // Stats
+            document.getElementById('statPending').textContent = allDeposits.filter(d => d.status === 'pending').length;
+            document.getElementById('statApproved').textContent = allDeposits.filter(d => d.status === 'approved').length;
+            document.getElementById('statRejected').textContent = allDeposits.filter(d => d.status === 'rejected').length;
 
             const list = document.getElementById('depositList');
-            const filtered = currentFilter === 'all' ? allDeposits : allDeposits.filter(d => d.status === currentFilter);
+            const items = currentFilter === 'all' ? allDeposits : allDeposits.filter(d => d.status === currentFilter);
 
-            if (!filtered.length) { list.innerHTML = '<div class="empty"><i class="fas fa-inbox"></i>No deposits here yet</div>'; return; }
+            if (items.length === 0) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i>No deposits found</div>';
+                return;
+            }
 
-            list.innerHTML = filtered.map(d => {
-                const date = d.createdAt?.seconds ? new Date(d.createdAt.seconds * 1000).toLocaleString() : 'Just now';
-                const actions = d.status === 'pending'
-                    ? `<div class="dc-actions">
-                        <button class="dc-btn approve" onclick="act('${d.id}','approved')"><i class="fas fa-check"></i> Approve</button>
-                        <button class="dc-btn reject" onclick="act('${d.id}','rejected')"><i class="fas fa-xmark"></i> Reject</button>
-                       </div>`
-                    : `<div class="dc-done ${d.status}"><i class="fas ${d.status==='approved'?'fa-check-circle':'fa-times-circle'}"></i> ${d.status.toUpperCase()} · ${date}</div>`;
-                return `<div class="deposit-card">
+            list.innerHTML = items.map(d => {
+                const date = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString() : 'Just now';
+                const hashShort = (d.txHash || '').slice(0, 14) + '...';
+                const actions = d.status === 'pending' ? `
+                    <div class="dc-actions">
+                        <button class="dc-btn approve" onclick="reviewDeposit('${d.id}','${d.userId}',${d.amount},'approved')"><i class="fas fa-check"></i> Approve</button>
+                        <button class="dc-btn reject" onclick="reviewDeposit('${d.id}','${d.userId}',${d.amount},'rejected')"><i class="fas fa-xmark"></i> Reject</button>
+                    </div>` : '';
+                return `
+                <div class="deposit-card">
                     <div class="dc-top">
-                        <div class="dc-email">${d.email || 'user'}</div>
-                        <div class="dc-amount ${d.status}">$${Number(d.amount).toFixed(2)}</div>
+                        <div class="dc-amount">$${Number(d.amount).toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                        <div class="dc-badge ${d.status}">${d.status.toUpperCase()}</div>
                     </div>
-                    <div class="dc-meta">
-                        <span class="dc-tag ${d.network==='TRC20'?'trc':'eth'}">${d.network}</span>
-                        <span class="dc-tag">${date}</span>
-                    </div>
-                    <div class="dc-tx">TX: ${d.txHash}</div>
+                    <div class="dc-row"><span class="k">User</span><span class="v">${d.userEmail || '—'}</span></div>
+                    <div class="dc-row"><span class="k">Network</span><span class="v">${d.network}</span></div>
+                    <div class="dc-row"><span class="k">TX Hash</span><span class="v dc-hash">${hashShort}</span></div>
+                    <div class="dc-row"><span class="k">Date</span><span class="v">${date}</span></div>
                     ${actions}
                 </div>`;
             }).join('');
         }
 
-        window.act = async function(id, status) {
-            const dep = allDeposits.find(d => d.id === id);
-            if (!dep) return;
-            if (status === 'approved' && !confirm(`Approve $${dep.amount} for ${dep.email}?`)) return;
-            if (status === 'rejected' && !confirm(`Reject $${dep.amount} for ${dep.email}?`)) return;
-
-            await updateDoc(doc(db, 'deposits', id), { status, reviewedAt: new Date() });
-
-            if (status === 'approved') {
-                // I-add ang amount sa user balance sa Firestore
-                const ref = doc(db, 'users', dep.userId);
-                const snap = await getDoc(ref);
-                if (snap.exists()) {
-                    await updateDoc(ref, { balance: increment(dep.amount) });
-                } else {
-                    await setDoc(ref, { email: dep.email, balance: dep.amount });
+        window.reviewDeposit = async function(depositId, userId, amount, action) {
+            if (!confirm(`${action === 'approved' ? 'APPROVE' : 'REJECT'} deposit of $${amount}?`)) return;
+            try {
+                await updateDoc(doc(db, 'deposits', depositId), {
+                    status: action,
+                    reviewedAt: serverTimestamp()
+                });
+                if (action === 'approved') {
+                    await updateDoc(doc(db, 'users', userId), {
+                        balance: increment(Number(amount))
+                    });
                 }
+            } catch (e) {
+                alert('Error: ' + e.message);
             }
         };
     </script>
