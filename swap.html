@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noisy Coin - Swap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .mesh-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+        .mesh-blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: blobMove 12s infinite ease-in-out; }
+        .mesh-blob:nth-child(1) { width: 300px; height: 300px; background: rgba(99,102,241,0.1); top: -80px; right: -80px; }
+        .mesh-blob:nth-child(2) { width: 250px; height: 250px; background: rgba(16,185,129,0.08); bottom: 100px; left: -60px; animation-delay: 4s; }
+        @keyframes blobMove { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-30px) scale(1.1); } 66% { transform: translate(-20px,20px) scale(0.9); } }
+        .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: slideDown 0.6s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .back-btn { width: 40px; height: 40px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
+        .back-btn:hover { color: #818cf8; transform: translateX(-3px); }
+        .header h1 { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .header-spacer { width: 40px; }
+
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(99,102,241,0.12));
+            border: 1px solid rgba(16,185,129,0.25);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 18px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+            position: relative;
+            overflow: hidden;
+        }
+        .balance-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(16,185,129,0.15), transparent); border-radius: 50%; animation: balanceGlow 4s infinite ease-in-out; }
+        @keyframes balanceGlow { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.3); opacity: 1; } }
+        .balance-card .bc-label { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 500; position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }
+        .balance-card .bc-label i { color: #10b981; }
+        .balance-card .bc-amount { color: #fff; font-size: 28px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; position: relative; z-index: 1; }
+        .balance-card .bc-note { color: rgba(165,180,252,0.5); font-size: 11px; margin-top: 6px; position: relative; z-index: 1; }
+
+        /* Swap Card */
+        .swap-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both;
+        }
+        .swap-box {
+            background: rgba(0,0,0,0.3);
+            border: 1.5px solid rgba(99,102,241,0.2);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+        .swap-box:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+        .swap-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .swap-box-label { color: rgba(165,180,252,0.6); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .swap-box-balance { color: rgba(165,180,252,0.5); font-size: 11px; }
+        .swap-box-balance span { color: #818cf8; font-weight: 600; cursor: pointer; }
+        .swap-box-balance span:hover { color: #a5b4fc; }
+        .swap-input-row { display: flex; align-items: center; gap: 10px; }
+        .swap-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            min-width: 0;
+        }
+        .swap-input::placeholder { color: rgba(165,180,252,0.3); }
+        .asset-selector-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(99,102,241,0.15);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .asset-selector-btn:hover { background: rgba(99,102,241,0.25); }
+        .asset-selector-btn img { width: 24px; height: 24px; border-radius: 50%; }
+        .asset-selector-btn .asb-name { color: #fff; font-size: 13px; font-weight: 700; }
+        .asset-selector-btn i { color: #818cf8; font-size: 10px; }
+
+        /* Swap Arrow */
+        .swap-arrow-wrap { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 2; }
+        .swap-arrow-btn {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: 4px solid #0d1137;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .swap-arrow-btn:hover { transform: rotate(180deg); background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+
+        /* Fee Breakdown */
+        .fee-breakdown {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+        }
+        .fee-breakdown .fb-title { color: rgba(199,210,254,0.7); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .fee-breakdown .fb-title i { color: #818cf8; }
+        .fee-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+        .fee-row:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .fee-row .fr-label { color: rgba(165,180,252,0.6); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+        .fee-row .fr-label i { font-size: 10px; }
+        .fee-row .fr-value { color: #fff; font-size: 13px; font-weight: 700; }
+        .fee-row.total { padding-top: 12px; margin-top: 4px; }
+        .fee-row.total .fr-label { color: #fff; font-size: 13px; font-weight: 600; }
+        .fee-row.total .fr-value { color: #10b981; font-size: 16px; font-weight: 800; }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(16,185,129,0.35);
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(16,185,129,0.5); }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Message */
+        .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 10px; animation: slideUp 0.3s ease; }
+        .message.show { display: flex; }
+        .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
+        .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
+
+        /* Asset Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 1000; display: none; justify-content: center; align-items: flex-end; opacity: 0; transition: opacity 0.3s; }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content { width: 100%; max-width: 430px; background: linear-gradient(180deg, #12164a 0%, #0d1137 100%); border-radius: 24px 24px 0 0; padding: 24px 20px 40px; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); max-height: 70vh; overflow-y: auto; border-top: 1px solid rgba(99,102,241,0.3); }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-handle { width: 40px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 4px; margin: 0 auto 20px; }
+        .modal-title { color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .modal-asset-list { display: flex; flex-direction: column; gap: 8px; }
+        .modal-asset-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; cursor: pointer; transition: all 0.3s; }
+        .modal-asset-item:hover { background: rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.3); }
+        .modal-asset-item.selected { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.5); }
+        .modal-asset-item img { width: 36px; height: 36px; border-radius: 50%; }
+        .modal-asset-item .mai-info { flex: 1; }
+        .modal-asset-item .mai-name { color: #fff; font-size: 14px; font-weight: 600; }
+        .modal-asset-item .mai-chain { color: rgba(165,180,252,0.5); font-size: 11px; }
+        .modal-asset-item .mai-balance { color: #818cf8; font-size: 13px; font-weight: 700; }
+
+        /* Success Overlay */
+        .success-overlay { position: fixed; inset: 0; background: rgba(10,14,39,0.95); backdrop-filter: blur(10px); z-index: 1000; display: none; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 30px; }
+        .success-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+        .success-icon { width: 100px; height: 100px; border-radius: 50%; background: rgba(16,185,129,0.15); border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; font-size: 44px; color: #10b981; animation: successPop 0.5s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes successPop { 0% { transform: scale(0); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .success-overlay h2 { color: #fff; font-size: 24px; font-weight: 800; }
+        .success-overlay p { color: rgba(165,180,252,0.7); font-size: 14px; text-align: center; line-height: 1.5; }
+        .success-overlay .back-home { padding: 14px 32px; background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.4); border-radius: 12px; color: #818cf8; text-decoration: none; font-weight: 700; font-size: 14px; transition: all 0.3s; margin-top: 10px; }
+        .success-overlay .back-home:hover { background: rgba(99,102,241,0.3); }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
+        .nav-item:hover { background: rgba(99,102,241,0.1); }
+        .nav-item i { font-size: 20px; color: rgba(165,180,252,0.4); transition: all 0.3s; }
+        .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; }
+        @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="mesh-bg"><div class="mesh-blob"></div><div class="mesh-blob"></div></div>
+
+        <div class="content">
+            <div class="header">
+                <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+                <h1>Swap</h1>
+                <div class="header-spacer"></div>
+            </div>
+
+            <!-- Balance Card -->
+            <div class="balance-card">
+                <div class="bc-label"><i class="fas fa-wallet"></i> Available Balance</div>
+                <div class="bc-amount" id="availBalance">$0.00</div>
+                <div class="bc-note">Swap fee: 1% per transaction</div>
+            </div>
+
+            <!-- Swap Card -->
+            <div class="swap-card">
+                <!-- FROM -->
+                <div class="swap-box">
+                    <div class="swap-box-header">
+                        <span class="swap-box-label">From</span>
+                        <span class="swap-box-balance">Balance: <span id="fromBalanceDisplay" onclick="setMax()">0</span></span>
+                    </div>
+                    <div class="swap-input-row">
+                        <input type="number" class="swap-input" id="fromAmount" placeholder="0.00" oninput="calculateSwap()">
+                        <div class="asset-selector-btn" onclick="openModal('from')">
+                            <img id="fromLogo" src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="">
+                            <span class="asb-name" id="fromName">USDT</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Arrow -->
+                <div class="swap-arrow-wrap">
+                    <button class="swap-arrow-btn" onclick="swapAssets()"><i class="fas fa-arrow-down"></i></button>
+                </div>
+
+                <!-- TO -->
+                <div class="swap-box">
+                    <div class="swap-box-header">
+                        <span class="swap-box-label">To</span>
+                        <span class="swap-box-balance">Balance: <span id="toBalanceDisplay">0</span></span>
+                    </div>
+                    <div class="swap-input-row">
+                        <input type="text" class="swap-input" id="toAmount" placeholder="0.00" readonly style="color: rgba(165,180,252,0.7);">
+                        <div class="asset-selector-btn" onclick="openModal('to')">
+                            <img id="toLogo" src="https://assets.coingecko.com/coins/images/1094/large/tron-logo.png" alt="">
+                            <span class="asb-name" id="toName">TRX</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fee Breakdown -->
+            <div class="fee-breakdown" id="feeBreakdown" style="display:none;">
+                <div class="fb-title"><i class="fas fa-receipt"></i> Swap Summary</div>
+                <div class="fee-row">
+                    <span class="fr-label"><i class="fas fa-arrow-right"></i> You Send</span>
+                    <span class="fr-value" id="fbSend">0</span>
+                </div>
+                <div class="fee-row">
+                    <span class="fr-label"><i class="fas fa-percentage"></i> Swap Fee (1%)</span>
+                    <span class="fr-value" id="fbFee" style="color:#ef4444;">-$0.00</span>
+                </div>
+                <div class="fee-row">
+                    <span class="fr-label"><i class="fas fa-exchange-alt"></i> Rate</span>
+                    <span class="fr-value" id="fbRate">1 USDT = 0 TRX</span>
+                </div>
+                <div class="fee-row total">
+                    <span class="fr-label"><i class="fas fa-check-circle"></i> You Receive</span>
+                    <span class="fr-value" id="fbReceive">0</span>
+                </div>
+            </div>
+
+            <!-- Message -->
+            <div class="message" id="messageBox"><i class="fas fa-exclamation-circle"></i><span id="messageText"></span></div>
+
+            <button class="submit-btn" id="submitBtn" onclick="submitSwap()">
+                <i class="fas fa-exchange-alt"></i> Swap Now
+            </button>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="home.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="nft.html" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
+            <a href="history.html" class="nav-item"><i class="fas fa-clock"></i><span>History</span></a>
+            <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+        </div>
+    </div>
+
+    <!-- Asset Selection Modal -->
+    <div class="modal-overlay" id="assetModal">
+        <div class="modal-content">
+            <div class="modal-handle"></div>
+            <div class="modal-title">Select Asset</div>
+            <div class="modal-asset-list" id="modalAssetList"></div>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-icon"><i class="fas fa-check"></i></div>
+        <h2>Swap Successful!</h2>
+        <p>Your assets have been swapped.<br>The new balance is now available.</p>
+        <a href="home.html" class="back-home">Back to Home</a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
+            authDomain: "noisy-coin.firebaseapp.com",
+            projectId: "noisy-coin",
+            storageBucket: "noisy-coin.firebasestorage.app",
+            messagingSenderId: "299286233481",
+            appId: "1:299286233481:web:5054d09ff128fe29d06158"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let currentBalance = 0;
+        let currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                const stored = localStorage.getItem('noisyCoinUser');
+                if (!stored) { window.location.href = 'login.html'; return; }
+                const u = JSON.parse(stored);
+                currentUser = { uid: u.uid, email: u.email, displayName: u.displayName };
+                loadUserData(u.uid);
+            } else {
+                currentUser = user;
+                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
+                loadUserData(user.uid);
+            }
+        });
+
+        function loadUserData(uid) {
+            const userRef = doc(db, 'users', uid);
+            onSnapshot(userRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    currentBalance = parseFloat(data.balance) || 0;
+                    currentHoldings = {
+                        usdt: parseFloat(data.holdings?.usdt) || 0,
+                        trx: parseFloat(data.holdings?.trx) || 0,
+                        eth: parseFloat(data.holdings?.eth) || 0,
+                        sol: parseFloat(data.holdings?.sol) || 0,
+                        bnb: parseFloat(data.holdings?.bnb) || 0
+                    };
+                    document.getElementById('availBalance').textContent = '$' + currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    updateBalanceDisplays();
+                }
+            });
+        }
+
+        window.submitSwap = async function() {
+            if (!currentUser) { alert('Please login first.'); window.location.href = 'login.html'; return; }
+
+            const fromAsset = window.selectedFrom;
+            const toAsset = window.selectedTo;
+            const amount = parseFloat(document.getElementById('fromAmount').value);
+
+            if (!amount || amount <= 0) { return showMessage('Please enter an amount.', 'error'); }
+            if (fromAsset === toAsset) { return showMessage('Cannot swap same asset.', 'error'); }
+
+            const fromHolding = currentHoldings[fromAsset] || 0;
+            const fromPrice = window.assetPrices[fromAsset];
+            const amountUSD = amount * fromPrice;
+
+            if (amountUSD > currentBalance) { return showMessage('Insufficient balance.', 'error'); }
+
+            const fee = amountUSD * 0.01;
+            const receiveUSD = amountUSD - fee;
+            const toPrice = window.assetPrices[toAsset];
+            const receiveAmount = receiveUSD / toPrice;
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                const newHoldings = { ...currentHoldings };
+                newHoldings[fromAsset] = (newHoldings[fromAsset] || 0) - amount;
+                newHoldings[toAsset] = (newHoldings[toAsset] || 0) + receiveAmount;
+
+                await updateDoc(userRef, {
+                    balance: increment(-fee),
+                    holdings: newHoldings
+                });
+
+                document.getElementById('successOverlay').classList.add('active');
+            } catch (err) {
+                console.error(err);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-exchange-alt"></i> Swap Now';
+                showMessage('Failed to swap. Please try again.', 'error');
+            }
+        };
+    </script>
+
+    <script>
+        const FEE_PERCENT = 0.01;
+
+        const swapAssets = [
+            { key: 'usdt', name: 'USDT', symbol: 'USDT', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', price: 1.0001 },
+            { key: 'trx', name: 'TRX', symbol: 'TRX', chain: 'Tron Network', logo: 'https://assets.coingecko.com/coins/images/1094/large/tron-logo.png', price: 0.3002 },
+            { key: 'eth', name: 'Ethereum', symbol: 'ETH', chain: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png', price: 3245.62 },
+            { key: 'sol', name: 'Solana', symbol: 'SOL', chain: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png', price: 142.58 },
+            { key: 'bnb', name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', price: 562.87 }
+        ];
+
+        window.assetPrices = {};
+        swapAssets.forEach(a => { window.assetPrices[a.key] = a.price; });
+
+        let selectedFrom = 'usdt';
+        let selectedTo = 'trx';
+        let modalTarget = null;
+
+        // Check URL params for pre-selected asset
+        const urlParams = new URLSearchParams(window.location.search);
+        const preFrom = urlParams.get('from');
+        if (preFrom && swapAssets.find(a => a.key === preFrom)) {
+            selectedFrom = preFrom;
+        }
+
+        function updateAssetDisplay() {
+            const fromAsset = swapAssets.find(a => a.key === selectedFrom);
+            const toAsset = swapAssets.find(a => a.key === selectedTo);
+            document.getElementById('fromLogo').src = fromAsset.logo;
+            document.getElementById('fromName').textContent = fromAsset.symbol;
+            document.getElementById('toLogo').src = toAsset.logo;
+            document.getElementById('toName').textContent = toAsset.symbol;
+            updateBalanceDisplays();
+            calculateSwap();
+        }
+
+        function updateBalanceDisplays() {
+            const fromHolding = currentHoldings[selectedFrom] || 0;
+            const toHolding = currentHoldings[selectedTo] || 0;
+            document.getElementById('fromBalanceDisplay').textContent = fromHolding.toFixed(4) + ' ' + selectedFrom.toUpperCase();
+            document.getElementById('toBalanceDisplay').textContent = toHolding.toFixed(4) + ' ' + selectedTo.toUpperCase();
+        }
+
+        window.calculateSwap = function() {
+            const amount = parseFloat(document.getElementById('fromAmount').value);
+            const breakdown = document.getElementById('feeBreakdown');
+            if (!amount || amount <= 0) { breakdown.style.display = 'none'; return; }
+
+            const fromPrice = window.assetPrices[selectedFrom];
+            const toPrice = window.assetPrices[selectedTo];
+            const amountUSD = amount * fromPrice;
+            const fee = amountUSD * FEE_PERCENT;
+            const receiveUSD = amountUSD - fee;
+            const receiveAmount = receiveUSD / toPrice;
+
+            document.getElementById('fbSend').textContent = amount.toFixed(4) + ' ' + selectedFrom.toUpperCase();
+            document.getElementById('fbFee').textContent = '-$' + fee.toFixed(2);
+            document.getElementById('fbRate').textContent = '1 ' + selectedFrom.toUpperCase() + ' = ' + (fromPrice / toPrice).toFixed(4) + ' ' + selectedTo.toUpperCase();
+            document.getElementById('fbReceive').textContent = receiveAmount.toFixed(4) + ' ' + selectedTo.toUpperCase();
+            breakdown.style.display = 'block';
+        };
+
+        window.swapAssets = function() {
+            const temp = selectedFrom;
+            selectedFrom = selectedTo;
+            selectedTo = temp;
+            document.getElementById('fromAmount').value = '';
+            updateAssetDisplay();
+        };
+
+        window.setMax = function() {
+            const holding = currentHoldings[selectedFrom] || 0;
+            document.getElementById('fromAmount').value = holding;
+            calculateSwap();
+        };
+
+        window.openModal = function(target) {
+            modalTarget = target;
+            const modal = document.getElementById('assetModal');
+            const list = document.getElementById('modalAssetList');
+            list.innerHTML = '';
+            swapAssets.forEach(asset => {
+                const holding = currentHoldings[asset.key] || 0;
+                const isSelected = (target === 'from' && asset.key === selectedFrom) || (target === 'to' && asset.key === selectedTo);
+                const item = document.createElement('div');
+                item.className = 'modal-asset-item' + (isSelected ? ' selected' : '');
+                item.onclick = () => selectModalAsset(asset.key);
+                item.innerHTML = `
+                    <img src="${asset.logo}" alt="${asset.name}">
+                    <div class="mai-info"><div class="mai-name">${asset.name}</div><div class="mai-chain">${asset.chain}</div></div>
+                    <div class="mai-balance">${holding.toFixed(4)}</div>
+                `;
+                list.appendChild(item);
+            });
+            modal.classList.add('active');
+        };
+
+        function selectModalAsset(key) {
+            if (modalTarget === 'from') {
+                if (key === selectedTo) { showMessage('Cannot select same asset.', 'error'); return; }
+                selectedFrom = key;
+            } else {
+                if (key === selectedFrom) { showMessage('Cannot select same asset.', 'error'); return; }
+                selectedTo = key;
+            }
+            document.getElementById('assetModal').classList.remove('active');
+            document.getElementById('fromAmount').value = '';
+            updateAssetDisplay();
+        }
+
+        document.getElementById('assetModal').addEventListener('click', (e) => {
+            if (e.target.id === 'assetModal') e.target.classList.remove('active');
+        });
+
+        function showMessage(text, type) {
+            const box = document.getElementById('messageBox');
+            document.getElementById('messageText').textContent = text;
+            box.className = 'message show ' + type;
+            box.querySelector('i').className = type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+            setTimeout(() => { box.classList.remove('show'); }, 3000);
+        }
+
+        window.selectedFrom = selectedFrom;
+        window.selectedTo = selectedTo;
+        updateAssetDisplay();
+    </script>
+</body>
+</html>
