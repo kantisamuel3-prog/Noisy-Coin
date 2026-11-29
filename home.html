@@ -33,8 +33,9 @@
         .balance-amount { font-size: 38px; font-weight: 800; color: #fff; margin-bottom: 8px; letter-spacing: -1px; position: relative; z-index: 1; transition: all 0.5s; }
         .balance-amount.flash { animation: balanceFlash 0.8s ease; }
         @keyframes balanceFlash { 0% { color: #10b981; text-shadow: 0 0 20px rgba(16,185,129,0.6); transform: scale(1.05); } 100% { color: #fff; text-shadow: none; transform: scale(1); } }
-        .balance-change { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; position: relative; z-index: 1; }
+        .balance-change { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; position: relative; z-index: 1; transition: color 0.4s ease; }
         .balance-change.positive { color: #10b981; }
+        .balance-change.negative { color: #ef4444; }
         .balance-change i { font-size: 12px; }
         .deposit-banner { display: none; align-items: center; gap: 10px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 14px; padding: 12px 16px; margin-bottom: 20px; cursor: pointer; transition: all 0.3s; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.12s both; }
         .deposit-banner.show { display: flex; }
@@ -55,13 +56,13 @@
         .banner-carousel { margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.22s both; position: relative; }
         .banner-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .banner-track::-webkit-scrollbar { display: none; }
-        .banner-slide { flex: 0 0 100%; scroll-snap-align: start; height: 110px; border-radius: 18px; position: relative; overflow: hidden; display: flex; align-items: center; padding: 18px 20px; cursor: pointer; transition: transform 0.3s; }
+        .banner-slide { flex: 0 0 100%; scroll-snap-align: start; height: 90px; border-radius: 16px; position: relative; overflow: hidden; display: flex; align-items: center; padding: 14px 16px; cursor: pointer; transition: transform 0.3s; }
         .banner-slide:hover { transform: scale(1.01); }
         .banner-slide .banner-content { position: relative; z-index: 1; flex: 1; }
-        .banner-slide .banner-tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; background: rgba(255,255,255,0.2); color: #fff; backdrop-filter: blur(10px); }
-        .banner-slide .banner-title { color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 3px; letter-spacing: -0.3px; }
-        .banner-slide .banner-sub { color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 500; }
-        .banner-slide .banner-visual { position: relative; z-index: 1; width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; margin-left: 8px; flex-shrink: 0; }
+        .banner-slide .banner-tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 8px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; background: rgba(255,255,255,0.2); color: #fff; }
+        .banner-slide .banner-title { color: #fff; font-size: 15px; font-weight: 800; margin-bottom: 2px; letter-spacing: -0.3px; }
+        .banner-slide .banner-sub { color: rgba(255,255,255,0.85); font-size: 10px; font-weight: 500; }
+        .banner-slide .banner-visual { position: relative; z-index: 1; width: 64px; height: 56px; display: flex; align-items: center; justify-content: center; margin-left: 8px; flex-shrink: 0; }
         .banner-slide .banner-visual svg { width: 100%; height: 100%; }
         .b-okx { background: linear-gradient(135deg, #000000 0%, #111111 50%, #1a1a2e 100%); border: 1px solid rgba(255,255,255,0.15); }
         .b-binance { background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 50%, #0b0e11 100%); border: 1px solid rgba(240,185,11,0.35); }
@@ -70,25 +71,25 @@
         .b-nft { background: linear-gradient(135deg, #1a0a2e 0%, #3d1a78 50%, #ec4899 100%); border: 1px solid rgba(236,72,153,0.35); }
         .b-trading { background: linear-gradient(135deg, #0a2e1a 0%, #065f46 50%, #10b981 100%); border: 1px solid rgba(16,185,129,0.35); }
         .b-noisy { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #6366f1 100%); border: 1px solid rgba(99,102,241,0.45); }
-        .banner-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
-        .banner-dots .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s; }
-        .banner-dots .dot.active { background: #818cf8; width: 18px; border-radius: 3px; }
+        .banner-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+        .banner-dots .dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s; }
+        .banner-dots .dot.active { background: #818cf8; width: 16px; border-radius: 3px; }
 
         /* Assets Section */
-        .assets-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
+        .assets-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
         .assets-header h2 { color: #fff; font-size: 18px; font-weight: 700; }
         .assets-header .filter-btn { color: #818cf8; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px; }
         .assets-list { display: flex; flex-direction: column; gap: 10px; }
-        .asset-item { display: flex; align-items: center; padding: 14px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; transition: all 0.3s; cursor: pointer; animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+        .asset-item { display: flex; align-items: center; padding: 12px 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; transition: all 0.3s; cursor: pointer; animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both; }
         .asset-item:nth-child(1) { animation-delay: 0.35s; } .asset-item:nth-child(2) { animation-delay: 0.4s; } .asset-item:nth-child(3) { animation-delay: 0.45s; } .asset-item:nth-child(4) { animation-delay: 0.5s; } .asset-item:nth-child(5) { animation-delay: 0.55s; }
         .asset-item:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); transform: translateX(4px); }
-        .asset-logo { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; margin-right: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); }
+        .asset-logo { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; margin-right: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); }
         .asset-logo img { width: 100%; height: 100%; object-fit: cover; }
         .asset-info { flex: 1; }
         .asset-name { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
         .asset-chain { color: rgba(165,180,252,0.4); font-size: 11px; }
         .asset-price-info { text-align: right; }
-        .asset-amount { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .asset-amount { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 2px; }
         .asset-value { font-size: 12px; font-weight: 500; color: rgba(199,210,254,0.6); }
         .asset-amount.price-up { color: #10b981; text-shadow: 0 0 8px rgba(16,185,129,0.3); }
         .asset-amount.price-down { color: #ef4444; text-shadow: 0 0 8px rgba(239,68,68,0.3); }
@@ -129,7 +130,7 @@
                 <div class="balance-label">Current balance <span class="usd-tag">USD</span></div>
                 <div class="balance-amount" id="balanceAmount">$0.00</div>
                 <div class="balance-change positive" id="balanceChange">
-                    <i class="fas fa-arrow-up"></i>
+                    <i class="fas fa-arrow-up" id="balanceArrow"></i>
                     <span id="balanceChangeText">$0.00 (+0.0%)</span>
                 </div>
             </div>
@@ -147,11 +148,11 @@
                 <div class="action-btn"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
             </div>
 
-            <!-- Banner Carousel with "Supported by" -->
+            <!-- Banner Carousel -->
             <div class="banner-carousel">
                 <div class="banner-track" id="bannerTrack">
 
-                    <!-- Banner 1: Supported by OKX -->
+                    <!-- Banner 1: OKX (TAMANG LOGO - O + K + X checkerboard) -->
                     <div class="banner-slide b-okx">
                         <div class="banner-content">
                             <span class="banner-tag">Partner</span>
@@ -159,32 +160,28 @@
                             <div class="banner-sub">Trade 350+ cryptocurrencies</div>
                         </div>
                         <div class="banner-visual">
-                            <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="5" y="10" width="35" height="40" rx="6" fill="#fff"/>
-                                <rect x="14" y="19" width="17" height="22" rx="3" fill="#000"/>
-                                <rect x="45" y="10" width="12" height="40" rx="2" fill="#fff"/>
-                                <rect x="57" y="10" width="12" height="17" rx="2" fill="#fff"/>
-                                <rect x="57" y="33" width="12" height="17" rx="2" fill="#fff"/>
-                                <rect x="75" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="90" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="105" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="120" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="135" y="10" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="75" y="25" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="90" y="25" width="12" height="12" rx="2" fill="#000"/>
-                                <rect x="105" y="25" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="120" y="25" width="12" height="12" rx="2" fill="#000"/>
-                                <rect x="135" y="25" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="75" y="40" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="90" y="40" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="105" y="40" width="12" height="12" rx="2" fill="#000"/>
-                                <rect x="120" y="40" width="12" height="12" rx="2" fill="#fff"/>
-                                <rect x="135" y="40" width="12" height="12" rx="2" fill="#fff"/>
+                            <!-- OKX Wordmark: O (square w/ hole) + K (bars) + X (checkerboard) -->
+                            <svg viewBox="0 0 110 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+                                <!-- O: white rounded square with black square hole -->
+                                <rect x="2" y="6" width="24" height="38" rx="4" fill="#ffffff"/>
+                                <rect x="9" y="13" width="10" height="24" rx="2" fill="#000000"/>
+                                <!-- K: vertical stem + upper arm + lower arm -->
+                                <rect x="32" y="6" width="7" height="38" rx="1.5" fill="#ffffff"/>
+                                <rect x="41" y="6" width="7" height="17" rx="1.5" fill="#ffffff"/>
+                                <rect x="48" y="6" width="7" height="10" rx="1.5" fill="#ffffff"/>
+                                <rect x="41" y="27" width="7" height="17" rx="1.5" fill="#ffffff"/>
+                                <rect x="48" y="34" width="7" height="10" rx="1.5" fill="#ffffff"/>
+                                <!-- X: checkerboard 3x3 grid -->
+                                <rect x="62" y="6" width="10" height="10" rx="1.5" fill="#ffffff"/>
+                                <rect x="84" y="6" width="10" height="10" rx="1.5" fill="#ffffff"/>
+                                <rect x="73" y="17" width="10" height="10" rx="1.5" fill="#ffffff"/>
+                                <rect x="62" y="28" width="10" height="10" rx="1.5" fill="#ffffff"/>
+                                <rect x="84" y="28" width="10" height="10" rx="1.5" fill="#ffffff"/>
                             </svg>
                         </div>
                     </div>
 
-                    <!-- Banner 2: Supported by Binance -->
+                    <!-- Banner 2: Binance (OFFICIAL SVG FROM KNOWLEDGE BASE) -->
                     <div class="banner-slide b-binance">
                         <div class="banner-content">
                             <span class="banner-tag">Top Exchange</span>
@@ -192,18 +189,16 @@
                             <div class="banner-sub">World's largest crypto exchange</div>
                         </div>
                         <div class="banner-visual">
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="50" cy="50" r="48" fill="rgba(240,185,11,0.08)"/>
-                                <polygon points="50,15 65,30 50,45 35,30" fill="#f0b90b"/>
-                                <polygon points="50,55 65,70 50,85 35,70" fill="#f0b90b"/>
-                                <polygon points="15,50 30,35 45,50 30,65" fill="#f0b90b"/>
-                                <polygon points="55,50 70,35 85,50 70,65" fill="#f0b90b"/>
-                                <polygon points="50,50 55,45 60,50 55,55" fill="#f0b90b"/>
+                            <!-- Binance Official Logo (exact SVG from knowledge base) -->
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-14.4 -24 124.8 144" fill="none" preserveAspectRatio="xMidYMid meet">
+                                <circle fill="#0b0e11" r="48" cy="48" cx="48"/>
+                                <path fill="#f0b90b" d="M34.5355 42.4676l13.4647-13.4644 13.4715 13.4715 7.8346-7.835-21.3061-21.3064-21.2995 21.2995zm-13.3672-2.303l7.8347 7.8347-7.8351 7.8351-7.8346-7.8347zm13.3672 13.3676l13.4647 13.464 13.4712-13.4708-7.8391-7.8308.0042 7.9503-21.3061 7.954-7.9542-.0108-.0111-7.9434-7.9434-7.954 7.9545z"/>
+                                <path fill="#f0b90b" d="M55.9466 47.996h.0036l-7.9503-7.9504-7.9542 7.9542.0108.0111 7.9434 7.9434 7.954-7.9545z"/>
                             </svg>
                         </div>
                     </div>
 
-                    <!-- Banner 3-7: Others -->
+                    <!-- Banner 3: Crypto Support -->
                     <div class="banner-slide b-crypto">
                         <div class="banner-content">
                             <span class="banner-tag">24/7</span>
@@ -212,22 +207,23 @@
                         </div>
                         <div class="banner-visual">
                             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="100" height="100" fill="rgba(100,200,255,0.05)" rx="8"/>
-                                <line x1="22" y1="30" x2="22" y2="70" stroke="#10b981" stroke-width="1"/>
+                                <rect width="100" height="100" fill="rgba(100,200,255,0.08)" rx="12"/>
+                                <line x1="22" y1="30" x2="22" y2="70" stroke="#10b981" stroke-width="1.5"/>
                                 <rect x="19" y="40" width="6" height="20" fill="#10b981" rx="1"/>
-                                <line x1="36" y1="25" x2="36" y2="65" stroke="#ef4444" stroke-width="1"/>
+                                <line x1="36" y1="25" x2="36" y2="65" stroke="#ef4444" stroke-width="1.5"/>
                                 <rect x="33" y="35" width="6" height="22" fill="#ef4444" rx="1"/>
-                                <line x1="50" y1="20" x2="50" y2="60" stroke="#10b981" stroke-width="1"/>
+                                <line x1="50" y1="20" x2="50" y2="60" stroke="#10b981" stroke-width="1.5"/>
                                 <rect x="47" y="28" width="6" height="24" fill="#10b981" rx="1"/>
-                                <line x1="64" y1="15" x2="64" y2="55" stroke="#10b981" stroke-width="1"/>
+                                <line x1="64" y1="15" x2="64" y2="55" stroke="#10b981" stroke-width="1.5"/>
                                 <rect x="61" y="22" width="6" height="26" fill="#10b981" rx="1"/>
-                                <line x1="78" y1="22" x2="78" y2="58" stroke="#ef4444" stroke-width="1"/>
+                                <line x1="78" y1="22" x2="78" y2="58" stroke="#ef4444" stroke-width="1.5"/>
                                 <rect x="75" y="30" width="6" height="20" fill="#ef4444" rx="1"/>
                                 <polyline points="22,50 36,46 50,40 64,35 78,40" fill="none" stroke="#64c8ff" stroke-width="1.5" stroke-linecap="round"/>
                             </svg>
                         </div>
                     </div>
 
+                    <!-- Banner 4: DeFi -->
                     <div class="banner-slide b-defi">
                         <div class="banner-content">
                             <span class="banner-tag">DeFi</span>
@@ -245,6 +241,7 @@
                         </div>
                     </div>
 
+                    <!-- Banner 5: NFT -->
                     <div class="banner-slide b-nft">
                         <div class="banner-content">
                             <span class="banner-tag">NFT Market</span>
@@ -260,6 +257,7 @@
                         </div>
                     </div>
 
+                    <!-- Banner 6: Live Trading -->
                     <div class="banner-slide b-trading">
                         <div class="banner-content">
                             <span class="banner-tag">Live</span>
@@ -268,7 +266,7 @@
                         </div>
                         <div class="banner-visual">
                             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="100" height="100" fill="rgba(16,185,129,0.08)" rx="8"/>
+                                <rect width="100" height="100" fill="rgba(16,185,129,0.08)" rx="12"/>
                                 <path d="M 10 75 L 25 65 L 40 70 L 55 50 L 70 40 L 85 25 L 90 25 L 90 85 L 10 85 Z" fill="rgba(16,185,129,0.2)"/>
                                 <polyline points="10,75 25,65 40,70 55,50 70,40 85,25" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 <circle cx="85" cy="25" r="3" fill="#fff"/>
@@ -276,6 +274,7 @@
                         </div>
                     </div>
 
+                    <!-- Banner 7: Noisy Coin -->
                     <div class="banner-slide b-noisy">
                         <div class="banner-content">
                             <span class="banner-tag">Platform</span>
@@ -297,7 +296,7 @@
                 </div>
             </div>
 
-            <!-- ASSETS SECTION (with holdings) -->
+            <!-- ASSETS SECTION -->
             <div class="assets-header"><h2>Assets</h2><div class="filter-btn">All Chains <i class="fas fa-chevron-down"></i></div></div>
             <div class="assets-list" id="assetsList"></div>
         </div>
@@ -330,7 +329,10 @@
         const db = getFirestore(app);
 
         let currentBalance = 0;
-        let currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
+        let previousBalance = 0;
+        let initialBalance = 0;
+        let balanceInitialized = false;
+        window.currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
 
         function updateBalanceDisplay(animate = false) {
             const el = document.getElementById('balanceAmount');
@@ -339,31 +341,56 @@
             document.getElementById('depositBanner').classList.toggle('show', currentBalance <= 0);
         }
 
+        function updateBalanceChange() {
+            const changeEl = document.getElementById('balanceChange');
+            const arrowEl = document.getElementById('balanceArrow');
+            const textEl = document.getElementById('balanceChangeText');
+            const diff = currentBalance - initialBalance;
+            const percent = initialBalance > 0 ? ((diff / initialBalance) * 100) : 0;
+            if (diff > 0) {
+                changeEl.className = 'balance-change positive';
+                arrowEl.className = 'fas fa-arrow-up';
+                textEl.textContent = '$' + diff.toFixed(2) + ' (+' + percent.toFixed(1) + '%)';
+            } else if (diff < 0) {
+                changeEl.className = 'balance-change negative';
+                arrowEl.className = 'fas fa-arrow-down';
+                textEl.textContent = '-$' + Math.abs(diff).toFixed(2) + ' (' + percent.toFixed(1) + '%)';
+            } else {
+                changeEl.className = 'balance-change positive';
+                arrowEl.className = 'fas fa-arrow-up';
+                textEl.textContent = '$0.00 (+0.0%)';
+            }
+        }
+
         function watchBalance(uid) {
             const userRef = doc(db, 'users', uid);
             getDoc(userRef).then((snap) => {
-                if (!snap.exists()) { setDoc(userRef, { uid, balance: 0, holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 }, createdAt: new Date().toISOString() }); }
+                if (!snap.exists()) {
+                    setDoc(userRef, { uid, balance: 0, holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 }, createdAt: new Date().toISOString() });
+                }
             });
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
                     const fb = parseFloat(data.balance) || 0;
+                    if (!balanceInitialized) { initialBalance = fb; previousBalance = fb; balanceInitialized = true; }
                     if (fb !== currentBalance) {
-                        const old = currentBalance;
+                        previousBalance = currentBalance;
                         currentBalance = fb;
-                        updateBalanceDisplay(fb > old);
+                        updateBalanceDisplay(fb > previousBalance);
+                        updateBalanceChange();
                         localStorage.setItem('noisyCoinBalance', String(currentBalance));
                     }
                     if (data.holdings) {
-                        currentHoldings = {
+                        window.currentHoldings = {
                             usdt: parseFloat(data.holdings.usdt) || 0,
                             trx: parseFloat(data.holdings.trx) || 0,
                             eth: parseFloat(data.holdings.eth) || 0,
                             sol: parseFloat(data.holdings.sol) || 0,
                             bnb: parseFloat(data.holdings.bnb) || 0
                         };
-                        renderAssets();
                     }
+                    renderAssets();
                 }
             });
         }
@@ -376,6 +403,7 @@
                 updateUserInfo(u);
                 currentBalance = 0;
                 updateBalanceDisplay();
+                renderAssets();
             } else {
                 localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
                 updateUserInfo({ displayName: user.displayName || user.email.split('@')[0], email: user.email });
@@ -408,9 +436,9 @@
         setInterval(() => { currentSlide = (currentSlide + 1) % totalSlides; goToSlide(currentSlide); }, 4000);
         track.addEventListener('scroll', () => { const idx = Math.round(track.scrollLeft / track.clientWidth); if (idx !== currentSlide && idx >= 0 && idx < totalSlides) { currentSlide = idx; dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide)); } });
 
-        // Assets with holdings
+        // Assets
         const assets = [
-            { key: 'usdt', name: 'USDT', symbol: 'USDT', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', price: 1.0001, minPrice: 0.999, maxPrice: 1.002, decimals: 4 },
+            { key: 'usdt', name: 'USDT', symbol: 'USDT', chain: 'Tron Network (TRC20)', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', price: 1.0001, minPrice: 0.999, maxPrice: 1.002, decimals: 4 },
             { key: 'trx', name: 'TRX', symbol: 'TRX', chain: 'Tron Network', logo: 'https://assets.coingecko.com/coins/images/1094/large/tron-logo.png', price: 0.3002, minPrice: 0.29, maxPrice: 0.32, decimals: 4 },
             { key: 'eth', name: 'Ethereum', symbol: 'ETH', chain: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png', price: 3245.62, minPrice: 3200, maxPrice: 3300, decimals: 2 },
             { key: 'sol', name: 'Solana', symbol: 'SOL', chain: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png', price: 142.58, minPrice: 138, maxPrice: 148, decimals: 2 },
@@ -419,9 +447,11 @@
 
         function renderAssets() {
             const list = document.getElementById('assetsList');
+            if (!list) return;
             list.innerHTML = '';
+            const holdings = window.currentHoldings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
             assets.forEach((asset, index) => {
-                const holding = currentHoldings[asset.key] || 0;
+                const holding = holdings[asset.key] || 0;
                 const value = holding * asset.price;
                 const item = document.createElement('div');
                 item.className = 'asset-item';
@@ -429,7 +459,7 @@
                 item.innerHTML = `
                     <div class="asset-logo">
                         <img src="${asset.logo}" alt="${asset.name}" 
-                             onerror="this.parentElement.innerHTML='<span style=\\'font-size:18px;font-weight:bold;color:#818cf8\\'>${asset.symbol.substring(0,2)}</span>'">
+                             onerror="this.parentElement.innerHTML='<span style=\\'font-size:16px;font-weight:bold;color:#818cf8\\'>${asset.symbol.substring(0,2)}</span>'">
                     </div>
                     <div class="asset-info">
                         <div class="asset-name">${asset.name}</div>
@@ -452,7 +482,8 @@
             const oldPrice = asset.price;
             asset.price += drift;
             asset.price = Math.max(asset.minPrice, Math.min(asset.maxPrice, asset.price));
-            const holding = currentHoldings[asset.key] || 0;
+            const holdings = window.currentHoldings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
+            const holding = holdings[asset.key] || 0;
             const valueEl = document.getElementById(`value-${index}`);
             if (valueEl) {
                 const newValue = holding * asset.price;
