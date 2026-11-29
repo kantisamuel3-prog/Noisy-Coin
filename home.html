@@ -44,12 +44,74 @@
         .deposit-banner .db-text h4 { color: #fff; font-size: 13px; font-weight: 700; }
         .deposit-banner .db-text p { color: rgba(165,180,252,0.6); font-size: 11px; }
         .deposit-banner .db-arrow { color: #f59e0b; font-size: 14px; }
-        .action-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
+        .action-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
         .action-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: all 0.3s; }
         .action-btn:hover { transform: translateY(-3px); }
         .action-icon { width: 52px; height: 52px; background: rgba(99,102,241,0.15); border: 1.5px solid rgba(99,102,241,0.25); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 20px; transition: all 0.3s; }
         .action-btn:hover .action-icon { background: rgba(99,102,241,0.25); border-color: rgba(99,102,241,0.5); box-shadow: 0 8px 20px rgba(99,102,241,0.2); }
         .action-btn span { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 500; }
+
+        /* ===== BANNER CAROUSEL ===== */
+        .banner-carousel { margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.22s both; position: relative; }
+        .banner-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .banner-track::-webkit-scrollbar { display: none; }
+        .banner-slide {
+            flex: 0 0 100%;
+            scroll-snap-align: start;
+            height: 110px;
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .banner-slide:hover { transform: scale(1.01); }
+        .banner-slide .banner-content { position: relative; z-index: 1; flex: 1; }
+        .banner-slide .banner-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            backdrop-filter: blur(10px);
+        }
+        .banner-slide .banner-title { color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 3px; letter-spacing: -0.3px; }
+        .banner-slide .banner-sub { color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 500; }
+        .banner-slide .banner-visual {
+            position: relative;
+            z-index: 1;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+        .banner-slide .banner-visual svg { width: 100%; height: 100%; }
+        .banner-slide .banner-visual img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* Banner themes */
+        .b-okx { background: linear-gradient(135deg, #000000 0%, #111111 50%, #1a1a2e 100%); border: 1px solid rgba(255,255,255,0.15); }
+        .b-binance { background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 50%, #0b0e11 100%); border: 1px solid rgba(240,185,11,0.35); }
+        .b-crypto { background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #415a77 100%); border: 1px solid rgba(100,200,255,0.25); }
+        .b-defi { background: linear-gradient(135deg, #2d1b69 0%, #5b2c8e 50%, #8b5cf6 100%); border: 1px solid rgba(139,92,246,0.35); }
+        .b-nft { background: linear-gradient(135deg, #1a0a2e 0%, #3d1a78 50%, #ec4899 100%); border: 1px solid rgba(236,72,153,0.35); }
+        .b-trading { background: linear-gradient(135deg, #0a2e1a 0%, #065f46 50%, #10b981 100%); border: 1px solid rgba(16,185,129,0.35); }
+        .b-noisy { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #6366f1 100%); border: 1px solid rgba(99,102,241,0.45); }
+
+        .banner-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+        .banner-dots .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s; }
+        .banner-dots .dot.active { background: #818cf8; width: 18px; border-radius: 3px; }
+
         .assets-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
         .assets-header h2 { color: #fff; font-size: 18px; font-weight: 700; }
         .assets-header .filter-btn { color: #818cf8; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px; }
@@ -63,13 +125,9 @@
         .asset-name { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
         .asset-chain { color: rgba(165,180,252,0.4); font-size: 11px; }
         .asset-price-info { text-align: right; }
-        .asset-amount { color: #fff; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
-        .asset-value { font-size: 12px; font-weight: 500; color: rgba(199,210,254,0.6); }
-        .asset-change { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 12px; font-weight: 600; }
-        .asset-change.positive { color: #10b981; } .asset-change.negative { color: #ef4444; }
-        .number-flash-green { animation: flashGreen 0.6s ease; } .number-flash-red { animation: flashRed 0.6s ease; }
-        @keyframes flashGreen { 0% { color: #10b981; text-shadow: 0 0 12px rgba(16,185,129,0.6); transform: scale(1.05); } 100% { color: #fff; text-shadow: none; transform: scale(1); } }
-        @keyframes flashRed { 0% { color: #ef4444; text-shadow: 0 0 12px rgba(239,68,68,0.6); transform: scale(1.05); } 100% { color: #fff; text-shadow: none; transform: scale(1); } }
+        .asset-amount { font-size: 15px; font-weight: 600; transition: color 0.4s ease; }
+        .asset-amount.price-up { color: #10b981; text-shadow: 0 0 8px rgba(16,185,129,0.3); }
+        .asset-amount.price-down { color: #ef4444; text-shadow: 0 0 8px rgba(239,68,68,0.3); }
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
         .nav-item:hover { background: rgba(99,102,241,0.1); } .nav-item.active { background: rgba(99,102,241,0.15); }
@@ -125,7 +183,198 @@
                 <div class="action-btn"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
             </div>
 
-            <div class="assets-header"><h2>Assets</h2><div class="filter-btn">All Chains <i class="fas fa-chevron-down"></i></div></div>
+            <!-- ===== BANNER CAROUSEL WITH REAL LOGOS ===== -->
+            <div class="banner-carousel">
+                <div class="banner-track" id="bannerTrack">
+
+                    <!-- Banner 1: OKX (Real Logo) -->
+                    <div class="banner-slide b-okx">
+                        <div class="banner-content">
+                            <span class="banner-tag">Exchange</span>
+                            <div class="banner-title">OKX Support</div>
+                            <div class="banner-sub">Trade 350+ cryptocurrencies</div>
+                        </div>
+                        <div class="banner-visual">
+                            <!-- OKX Official Logo SVG -->
+                            <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+                                <!-- O letter -->
+                                <rect x="5" y="10" width="35" height="40" rx="6" fill="#fff"/>
+                                <rect x="14" y="19" width="17" height="22" rx="3" fill="#000"/>
+                                <!-- K letter -->
+                                <rect x="45" y="10" width="12" height="40" rx="2" fill="#fff"/>
+                                <rect x="57" y="10" width="12" height="17" rx="2" fill="#fff"/>
+                                <rect x="57" y="33" width="12" height="17" rx="2" fill="#fff"/>
+                                <!-- X letter (checkerboard pattern) -->
+                                <rect x="75" y="10" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="90" y="10" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="105" y="10" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="120" y="10" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="135" y="10" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="75" y="25" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="90" y="25" width="12" height="12" rx="2" fill="#000"/>
+                                <rect x="105" y="25" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="120" y="25" width="12" height="12" rx="2" fill="#000"/>
+                                <rect x="135" y="25" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="75" y="40" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="90" y="40" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="105" y="40" width="12" height="12" rx="2" fill="#000"/>
+                                <rect x="120" y="40" width="12" height="12" rx="2" fill="#fff"/>
+                                <rect x="135" y="40" width="12" height="12" rx="2" fill="#fff"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Banner 2: Binance (Real Logo) -->
+                    <div class="banner-slide b-binance">
+                        <div class="banner-content">
+                            <span class="banner-tag">Top Exchange</span>
+                            <div class="banner-title">Binance Support</div>
+                            <div class="banner-sub">World's largest crypto exchange</div>
+                        </div>
+                        <div class="banner-visual">
+                            <!-- Binance Official Logo SVG (diamond pattern) -->
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="48" fill="rgba(240,185,11,0.08)"/>
+                                <!-- Binance diamond logo -->
+                                <polygon points="50,15 65,30 50,45 35,30" fill="#f0b90b"/>
+                                <polygon points="50,55 65,70 50,85 35,70" fill="#f0b90b"/>
+                                <polygon points="15,50 30,35 45,50 30,65" fill="#f0b90b"/>
+                                <polygon points="55,50 70,35 85,50 70,65" fill="#f0b90b"/>
+                                <polygon points="50,50 55,45 60,50 55,55" fill="#f0b90b"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Banner 3: Crypto / Candlestick Chart -->
+                    <div class="banner-slide b-crypto">
+                        <div class="banner-content">
+                            <span class="banner-tag">24/7</span>
+                            <div class="banner-title">Crypto Support</div>
+                            <div class="banner-sub">Live help for all your trades</div>
+                        </div>
+                        <div class="banner-visual">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100" height="100" fill="rgba(100,200,255,0.05)" rx="8"/>
+                                <line x1="10" y1="25" x2="90" y2="25" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                                <line x1="10" y1="50" x2="90" y2="50" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                                <line x1="10" y1="75" x2="90" y2="75" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+                                <line x1="22" y1="30" x2="22" y2="70" stroke="#10b981" stroke-width="1"/>
+                                <rect x="19" y="40" width="6" height="20" fill="#10b981" rx="1"/>
+                                <line x1="36" y1="25" x2="36" y2="65" stroke="#ef4444" stroke-width="1"/>
+                                <rect x="33" y="35" width="6" height="22" fill="#ef4444" rx="1"/>
+                                <line x1="50" y1="20" x2="50" y2="60" stroke="#10b981" stroke-width="1"/>
+                                <rect x="47" y="28" width="6" height="24" fill="#10b981" rx="1"/>
+                                <line x1="64" y1="15" x2="64" y2="55" stroke="#10b981" stroke-width="1"/>
+                                <rect x="61" y="22" width="6" height="26" fill="#10b981" rx="1"/>
+                                <line x1="78" y1="22" x2="78" y2="58" stroke="#ef4444" stroke-width="1"/>
+                                <rect x="75" y="30" width="6" height="20" fill="#ef4444" rx="1"/>
+                                <polyline points="22,50 36,46 50,40 64,35 78,40" fill="none" stroke="#64c8ff" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Banner 4: DeFi -->
+                    <div class="banner-slide b-defi">
+                        <div class="banner-content">
+                            <span class="banner-tag">DeFi</span>
+                            <div class="banner-title">Decentralized Finance</div>
+                            <div class="banner-sub">Earn yield on your crypto</div>
+                        </div>
+                        <div class="banner-visual">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="48" fill="rgba(139,92,246,0.1)"/>
+                                <circle cx="35" cy="45" r="18" fill="rgba(139,92,246,0.3)" stroke="#c4b5fd" stroke-width="1.5"/>
+                                <text x="35" y="50" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">₿</text>
+                                <circle cx="65" cy="55" r="18" fill="rgba(16,185,129,0.3)" stroke="#6ee7b7" stroke-width="1.5"/>
+                                <text x="65" y="60" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">Ξ</text>
+                                <path d="M 50 20 L 50 10 M 45 15 L 50 10 L 55 15" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Banner 5: NFT -->
+                    <div class="banner-slide b-nft">
+                        <div class="banner-content">
+                            <span class="banner-tag">NFT Market</span>
+                            <div class="banner-title">NFT Collection</div>
+                            <div class="banner-sub">Discover rare digital assets</div>
+                        </div>
+                        <div class="banner-visual">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="15" y="15" width="70" height="70" rx="8" fill="rgba(236,72,153,0.15)" stroke="#f9a8d4" stroke-width="2"/>
+                                <polygon points="20,70 40,40 55,55 70,35 80,70" fill="rgba(236,72,153,0.4)"/>
+                                <circle cx="65" cy="30" r="8" fill="#fbbf24" opacity="0.8"/>
+                                <circle cx="25" cy="25" r="2" fill="#fff"/>
+                                <circle cx="75" cy="22" r="1.5" fill="#fff"/>
+                                <circle cx="30" cy="75" r="1.5" fill="#fff"/>
+                                <rect x="12" y="12" width="8" height="3" fill="#f9a8d4"/>
+                                <rect x="12" y="12" width="3" height="8" fill="#f9a8d4"/>
+                                <rect x="80" y="12" width="8" height="3" fill="#f9a8d4"/>
+                                <rect x="85" y="12" width="3" height="8" fill="#f9a8d4"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Banner 6: Live Trading -->
+                    <div class="banner-slide b-trading">
+                        <div class="banner-content">
+                            <span class="banner-tag">Live</span>
+                            <div class="banner-title">Live Trading</div>
+                            <div class="banner-sub">Real-time market data</div>
+                        </div>
+                        <div class="banner-visual">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100" height="100" fill="rgba(16,185,129,0.08)" rx="8"/>
+                                <line x1="10" y1="30" x2="90" y2="30" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+                                <line x1="10" y1="55" x2="90" y2="55" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+                                <line x1="10" y1="80" x2="90" y2="80" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+                                <path d="M 10 75 L 25 65 L 40 70 L 55 50 L 70 40 L 85 25 L 90 25 L 90 85 L 10 85 Z" fill="rgba(16,185,129,0.2)"/>
+                                <polyline points="10,75 25,65 40,70 55,50 70,40 85,25" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polygon points="85,20 90,25 82,27" fill="#10b981"/>
+                                <circle cx="85" cy="25" r="3" fill="#fff"/>
+                                <circle cx="85" cy="25" r="5" fill="rgba(16,185,129,0.4)"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Banner 7: Noisy Coin -->
+                    <div class="banner-slide b-noisy">
+                        <div class="banner-content">
+                            <span class="banner-tag">Platform</span>
+                            <div class="banner-title">Noisy Coin</div>
+                            <div class="banner-sub">Your crypto, your way</div>
+                        </div>
+                        <div class="banner-visual">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="ncGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#fbbf24"/>
+                                        <stop offset="50%" style="stop-color:#f59e0b"/>
+                                        <stop offset="100%" style="stop-color:#d97706"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="50" cy="50" r="45" fill="url(#ncGrad)" stroke="#fcd34d" stroke-width="2"/>
+                                <circle cx="50" cy="50" r="37" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.6"/>
+                                <circle cx="50" cy="50" r="30" fill="none" stroke="#fcd34d" stroke-width="1" opacity="0.4"/>
+                                <text x="50" y="58" text-anchor="middle" fill="#78350f" font-size="28" font-weight="900" font-family="Arial">N</text>
+                                <ellipse cx="35" cy="35" rx="12" ry="6" fill="rgba(255,255,255,0.3)" transform="rotate(-30 35 35)"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="banner-dots" id="bannerDots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+
+            <div class="assets-header"><h2>Markets</h2><div class="filter-btn">All Chains <i class="fas fa-chevron-down"></i></div></div>
             <div class="assets-list" id="assetsList"></div>
         </div>
 
@@ -212,28 +461,49 @@
     </script>
 
     <script>
-        // ===== FORCE RESET OLD CACHE =====
         localStorage.removeItem('noisyCoinBalance');
         localStorage.removeItem('noisyCoinTotalProfit');
         localStorage.removeItem('noisyCoinPendingClaim');
 
-        // ===== ASSETS WITH REALISTIC PRICE RANGES =====
+        // ===== BANNER CAROUSEL =====
+        const track = document.getElementById('bannerTrack');
+        const dots = document.querySelectorAll('#bannerDots .dot');
+        let currentSlide = 0;
+        const totalSlides = 7;
+
+        function goToSlide(index) {
+            currentSlide = index;
+            track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
+            dots.forEach((d, i) => d.classList.toggle('active', i === index));
+        }
+
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            goToSlide(currentSlide);
+        }, 4000);
+
+        track.addEventListener('scroll', () => {
+            const idx = Math.round(track.scrollLeft / track.clientWidth);
+            if (idx !== currentSlide && idx >= 0 && idx < totalSlides) {
+                currentSlide = idx;
+                dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+            }
+        });
+
+        // ===== ASSETS =====
         const assets = [
-            { name: 'Bitcoin', symbol: 'BTC', chain: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png', amount: 0, price: 59847.23, minPrice: 59500, maxPrice: 60200, change: -0.42 },
-            { name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', amount: 0, price: 562.87, minPrice: 555, maxPrice: 575, change: 2.15 },
-            { name: 'USDT', symbol: 'USDT', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', amount: 0, price: 1.0001, minPrice: 0.999, maxPrice: 1.002, change: 0.01 },
-            { name: 'MATIC', symbol: 'MATIC', chain: 'Polygon', logo: 'https://assets.coingecko.com/coins/images/4713/large/polygon.png', amount: 0, price: 0.7234, minPrice: 0.70, maxPrice: 0.76, change: 3.21 },
-            { name: 'Ethereum', symbol: 'ETH', chain: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png', amount: 0, price: 3245.62, minPrice: 3200, maxPrice: 3300, change: 1.87 },
-            { name: 'Solana', symbol: 'SOL', chain: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png', amount: 0, price: 142.58, minPrice: 138, maxPrice: 148, change: -1.23 }
+            { name: 'Bitcoin', symbol: 'BTC', chain: 'Bitcoin', logo: 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png', price: 59847.23, minPrice: 59500, maxPrice: 60200, decimals: 2 },
+            { name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', price: 562.87, minPrice: 555, maxPrice: 575, decimals: 2 },
+            { name: 'USDT', symbol: 'USDT', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', price: 1.0001, minPrice: 0.999, maxPrice: 1.002, decimals: 4 },
+            { name: 'MATIC', symbol: 'MATIC', chain: 'Polygon', logo: 'https://assets.coingecko.com/coins/images/4713/large/polygon.png', price: 0.7234, minPrice: 0.70, maxPrice: 0.76, decimals: 4 },
+            { name: 'Ethereum', symbol: 'ETH', chain: 'Ethereum', logo: 'https://assets.coingecko.com/coins/images/279/large/ethereum.png', price: 3245.62, minPrice: 3200, maxPrice: 3300, decimals: 2 },
+            { name: 'Solana', symbol: 'SOL', chain: 'Solana', logo: 'https://assets.coingecko.com/coins/images/4128/large/solana.png', price: 142.58, minPrice: 138, maxPrice: 148, decimals: 2 }
         ];
 
         function renderAssets() {
             const list = document.getElementById('assetsList');
             list.innerHTML = '';
             assets.forEach((asset, index) => {
-                const changeClass = asset.change >= 0 ? 'positive' : 'negative';
-                const changeIcon = asset.change >= 0 ? 'fa-caret-up' : 'fa-caret-down';
-                const changeSign = asset.change >= 0 ? '+' : '';
                 const item = document.createElement('div');
                 item.className = 'asset-item';
                 item.innerHTML = `
@@ -244,63 +514,48 @@
                     <div class="asset-info">
                         <div class="asset-name">${asset.name}</div>
                         <div class="asset-chain">${asset.chain}</div>
-                        <div class="asset-change ${changeClass}" id="change-${index}">
-                            <i class="fas ${changeIcon}"></i> ${changeSign}${asset.change.toFixed(2)}%
-                        </div>
                     </div>
                     <div class="asset-price-info">
-                        <div class="asset-amount">${asset.amount.toLocaleString()}</div>
-                        <div class="asset-value" id="price-${index}">$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div class="asset-amount" id="price-${index}">$${asset.price.toLocaleString('en-US', { minimumFractionDigits: asset.decimals, maximumFractionDigits: asset.decimals })}</div>
                     </div>
                 `;
                 list.appendChild(item);
             });
         }
 
-        // Gentle random walk within min/max range - SLOW movement
-        function simulatePriceUpdates() {
-            assets.forEach((asset, index) => {
-                // Very small drift (0.5% of range max)
-                const range = asset.maxPrice - asset.minPrice;
-                const maxDrift = range * 0.005; // 0.5% of range
-                const drift = (Math.random() - 0.5) * maxDrift;
-                
-                asset.price += drift;
-                
-                // Clamp to range
-                asset.price = Math.max(asset.minPrice, Math.min(asset.maxPrice, asset.price));
-                
-                // Gentle change % update
-                asset.change += (Math.random() - 0.5) * 0.05;
-                asset.change = Math.max(-5, Math.min(5, asset.change));
+        function updateSingleAsset(index) {
+            const asset = assets[index];
+            const range = asset.maxPrice - asset.minPrice;
+            const maxDrift = range * 0.008;
+            const drift = (Math.random() - 0.5) * maxDrift;
 
-                // Update price display
-                const priceEl = document.getElementById(`price-${index}`);
-                if (priceEl) {
-                    const formatted = asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                    priceEl.textContent = '$' + formatted;
-                    
-                    // Subtle flash
-                    priceEl.classList.remove('number-flash-green', 'number-flash-red');
-                    void priceEl.offsetWidth;
-                    priceEl.classList.add(drift >= 0 ? 'number-flash-green' : 'number-flash-red');
-                }
+            const oldPrice = asset.price;
+            asset.price += drift;
+            asset.price = Math.max(asset.minPrice, Math.min(asset.maxPrice, asset.price));
 
-                // Update change % display
-                const changeEl = document.getElementById(`change-${index}`);
-                if (changeEl) {
-                    const changeClass = asset.change >= 0 ? 'positive' : 'negative';
-                    const changeIcon = asset.change >= 0 ? 'fa-caret-up' : 'fa-caret-down';
-                    const changeSign = asset.change >= 0 ? '+' : '';
-                    changeEl.className = `asset-change ${changeClass}`;
-                    changeEl.innerHTML = `<i class="fas ${changeIcon}"></i> ${changeSign}${asset.change.toFixed(2)}%`;
+            const priceEl = document.getElementById(`price-${index}`);
+            if (priceEl) {
+                const formatted = asset.price.toLocaleString('en-US', { minimumFractionDigits: asset.decimals, maximumFractionDigits: asset.decimals });
+                priceEl.textContent = '$' + formatted;
+
+                priceEl.classList.remove('price-up', 'price-down');
+                if (asset.price >= oldPrice) {
+                    priceEl.classList.add('price-up');
+                } else {
+                    priceEl.classList.add('price-down');
                 }
-            });
+            }
+
+            const nextDelay = 2000 + Math.random() * 4000;
+            setTimeout(() => updateSingleAsset(index), nextDelay);
         }
 
         renderAssets();
-        // Update every 4 seconds (slower = more realistic)
-        setInterval(simulatePriceUpdates, 4000);
+
+        assets.forEach((_, index) => {
+            const initialDelay = index * 800 + Math.random() * 1500;
+            setTimeout(() => updateSingleAsset(index), initialDelay);
+        });
     </script>
 </body>
 </html>
