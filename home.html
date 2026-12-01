@@ -56,14 +56,14 @@
         .banner-carousel { margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.22s both; position: relative; }
         .banner-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .banner-track::-webkit-scrollbar { display: none; }
-        .banner-slide { flex: 0 0 100%; scroll-snap-align: start; height: 90px; border-radius: 16px; position: relative; overflow: hidden; display: flex; align-items: center; padding: 14px 16px; cursor: pointer; transition: transform 0.3s; }
+        .banner-slide { flex: 0 0 100%; scroll-snap-align: start; height: 92px; border-radius: 16px; position: relative; overflow: hidden; display: flex; align-items: center; padding: 14px 16px; cursor: pointer; transition: transform 0.3s; }
         .banner-slide:hover { transform: scale(1.01); }
         .banner-slide .banner-content { position: relative; z-index: 1; flex: 1; }
         .banner-slide .banner-tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 8px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; background: rgba(255,255,255,0.2); color: #fff; }
         .banner-slide .banner-title { color: #fff; font-size: 15px; font-weight: 800; margin-bottom: 2px; letter-spacing: -0.3px; }
         .banner-slide .banner-sub { color: rgba(255,255,255,0.85); font-size: 10px; font-weight: 500; }
-        .banner-slide .banner-visual { position: relative; z-index: 1; width: 64px; height: 56px; display: flex; align-items: center; justify-content: center; margin-left: 8px; flex-shrink: 0; }
-        .banner-slide .banner-visual svg { width: 100%; height: 100%; }
+        .banner-slide .banner-visual { position: relative; z-index: 1; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; margin-left: 8px; flex-shrink: 0; }
+        .banner-slide .banner-visual svg { width: 60px; height: 60px; display: block; }
         .b-okx { background: linear-gradient(135deg, #000000 0%, #111111 50%, #1a1a2e 100%); border: 1px solid rgba(255,255,255,0.15); }
         .b-binance { background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 50%, #0b0e11 100%); border: 1px solid rgba(240,185,11,0.35); }
         .b-crypto { background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #415a77 100%); border: 1px solid rgba(100,200,255,0.25); }
@@ -152,7 +152,7 @@
             <div class="banner-carousel">
                 <div class="banner-track" id="bannerTrack">
 
-                    <!-- Banner 1: OKX (TAMANG LOGO - O + K + X checkerboard) -->
+                    <!-- Banner 1: OKX (SAME viewBox as Binance for exact size match) -->
                     <div class="banner-slide b-okx">
                         <div class="banner-content">
                             <span class="banner-tag">Partner</span>
@@ -160,28 +160,20 @@
                             <div class="banner-sub">Trade 350+ cryptocurrencies</div>
                         </div>
                         <div class="banner-visual">
-                            <!-- OKX Wordmark: O (square w/ hole) + K (bars) + X (checkerboard) -->
-                            <svg viewBox="0 0 110 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-                                <!-- O: white rounded square with black square hole -->
-                                <rect x="2" y="6" width="24" height="38" rx="4" fill="#ffffff"/>
-                                <rect x="9" y="13" width="10" height="24" rx="2" fill="#000000"/>
-                                <!-- K: vertical stem + upper arm + lower arm -->
-                                <rect x="32" y="6" width="7" height="38" rx="1.5" fill="#ffffff"/>
-                                <rect x="41" y="6" width="7" height="17" rx="1.5" fill="#ffffff"/>
-                                <rect x="48" y="6" width="7" height="10" rx="1.5" fill="#ffffff"/>
-                                <rect x="41" y="27" width="7" height="17" rx="1.5" fill="#ffffff"/>
-                                <rect x="48" y="34" width="7" height="10" rx="1.5" fill="#ffffff"/>
-                                <!-- X: checkerboard 3x3 grid -->
-                                <rect x="62" y="6" width="10" height="10" rx="1.5" fill="#ffffff"/>
-                                <rect x="84" y="6" width="10" height="10" rx="1.5" fill="#ffffff"/>
-                                <rect x="73" y="17" width="10" height="10" rx="1.5" fill="#ffffff"/>
-                                <rect x="62" y="28" width="10" height="10" rx="1.5" fill="#ffffff"/>
-                                <rect x="84" y="28" width="10" height="10" rx="1.5" fill="#ffffff"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-14.4 -24 124.8 144" width="60" height="60" preserveAspectRatio="xMidYMid meet">
+                                <!-- Black rounded square background (same scale as Binance circle) -->
+                                <rect x="0" y="0" width="96" height="96" rx="18" fill="#000000"/>
+                                <!-- 5 white squares in X pattern - perfectly centered -->
+                                <rect x="10" y="10" width="20" height="20" rx="3" fill="#ffffff"/>
+                                <rect x="66" y="10" width="20" height="20" rx="3" fill="#ffffff"/>
+                                <rect x="38" y="38" width="20" height="20" rx="3" fill="#ffffff"/>
+                                <rect x="10" y="66" width="20" height="20" rx="3" fill="#ffffff"/>
+                                <rect x="66" y="66" width="20" height="20" rx="3" fill="#ffffff"/>
                             </svg>
                         </div>
                     </div>
 
-                    <!-- Banner 2: Binance (OFFICIAL SVG FROM KNOWLEDGE BASE) -->
+                    <!-- Banner 2: Binance (EXACT from uploaded SVG) -->
                     <div class="banner-slide b-binance">
                         <div class="banner-content">
                             <span class="banner-tag">Top Exchange</span>
@@ -189,10 +181,9 @@
                             <div class="banner-sub">World's largest crypto exchange</div>
                         </div>
                         <div class="banner-visual">
-                            <!-- Binance Official Logo (exact SVG from knowledge base) -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-14.4 -24 124.8 144" fill="none" preserveAspectRatio="xMidYMid meet">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-14.4 -24 124.8 144" width="60" height="60" preserveAspectRatio="xMidYMid meet">
                                 <circle fill="#0b0e11" r="48" cy="48" cx="48"/>
-                                <path fill="#f0b90b" d="M34.5355 42.4676l13.4647-13.4644 13.4715 13.4715 7.8346-7.835-21.3061-21.3064-21.2995 21.2995zm-13.3672-2.303l7.8347 7.8347-7.8351 7.8351-7.8346-7.8347zm13.3672 13.3676l13.4647 13.464 13.4712-13.4708-7.8391-7.8308.0042 7.9503-21.3061 7.954-7.9542-.0108-.0111-7.9434-7.9434-7.954 7.9545z"/>
+                                <path fill="#f0b90b" d="M34.5355 42.4676l13.4647-13.4644 13.4715 13.4715 7.8346-7.835-21.3061-21.3064-21.2995 21.2995zm-13.3672-2.303l7.8347 7.8347-7.8351 7.8351-7.8346-7.8347zm13.3672 13.3676l13.4647 13.464 13.4712-13.4708 7.8391 7.8308-.0042.004-21.3061 21.3064-21.2998-21.2994-.0109-.0108zm48.1319-5.5315l-7.8347 7.8346-7.8346-7.8346 7.8346-7.8347z"/>
                                 <path fill="#f0b90b" d="M55.9466 47.996h.0036l-7.9503-7.9504-7.9542 7.9542.0108.0111 7.9434 7.9434 7.954-7.9545z"/>
                             </svg>
                         </div>
@@ -206,19 +197,17 @@
                             <div class="banner-sub">Live help for all your trades</div>
                         </div>
                         <div class="banner-visual">
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="100" height="100" fill="rgba(100,200,255,0.08)" rx="12"/>
-                                <line x1="22" y1="30" x2="22" y2="70" stroke="#10b981" stroke-width="1.5"/>
-                                <rect x="19" y="40" width="6" height="20" fill="#10b981" rx="1"/>
-                                <line x1="36" y1="25" x2="36" y2="65" stroke="#ef4444" stroke-width="1.5"/>
-                                <rect x="33" y="35" width="6" height="22" fill="#ef4444" rx="1"/>
-                                <line x1="50" y1="20" x2="50" y2="60" stroke="#10b981" stroke-width="1.5"/>
-                                <rect x="47" y="28" width="6" height="24" fill="#10b981" rx="1"/>
-                                <line x1="64" y1="15" x2="64" y2="55" stroke="#10b981" stroke-width="1.5"/>
-                                <rect x="61" y="22" width="6" height="26" fill="#10b981" rx="1"/>
-                                <line x1="78" y1="22" x2="78" y2="58" stroke="#ef4444" stroke-width="1.5"/>
-                                <rect x="75" y="30" width="6" height="20" fill="#ef4444" rx="1"/>
-                                <polyline points="22,50 36,46 50,40 64,35 78,40" fill="none" stroke="#64c8ff" stroke-width="1.5" stroke-linecap="round"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60">
+                                <rect width="60" height="60" rx="12" fill="rgba(100,200,255,0.08)"/>
+                                <line x1="14" y1="18" x2="14" y2="42" stroke="#10b981" stroke-width="1.5"/>
+                                <rect x="11" y="24" width="6" height="12" fill="#10b981" rx="1"/>
+                                <line x1="26" y1="14" x2="26" y2="40" stroke="#ef4444" stroke-width="1.5"/>
+                                <rect x="23" y="20" width="6" height="14" fill="#ef4444" rx="1"/>
+                                <line x1="38" y1="10" x2="38" y2="38" stroke="#10b981" stroke-width="1.5"/>
+                                <rect x="35" y="16" width="6" height="16" fill="#10b981" rx="1"/>
+                                <line x1="50" y1="12" x2="50" y2="42" stroke="#ef4444" stroke-width="1.5"/>
+                                <rect x="47" y="20" width="6" height="14" fill="#ef4444" rx="1"/>
+                                <polyline points="14,30 26,26 38,22 50,26" fill="none" stroke="#64c8ff" stroke-width="1.5" stroke-linecap="round"/>
                             </svg>
                         </div>
                     </div>
@@ -231,12 +220,12 @@
                             <div class="banner-sub">Earn yield on your crypto</div>
                         </div>
                         <div class="banner-visual">
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="50" cy="50" r="48" fill="rgba(139,92,246,0.1)"/>
-                                <circle cx="35" cy="45" r="18" fill="rgba(139,92,246,0.3)" stroke="#c4b5fd" stroke-width="1.5"/>
-                                <text x="35" y="50" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">₿</text>
-                                <circle cx="65" cy="55" r="18" fill="rgba(16,185,129,0.3)" stroke="#6ee7b7" stroke-width="1.5"/>
-                                <text x="65" y="60" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">Ξ</text>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60">
+                                <circle cx="30" cy="30" r="28" fill="rgba(139,92,246,0.12)"/>
+                                <circle cx="22" cy="26" r="11" fill="rgba(139,92,246,0.35)" stroke="#c4b5fd" stroke-width="1"/>
+                                <text x="22" y="30" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">₿</text>
+                                <circle cx="40" cy="34" r="11" fill="rgba(16,185,129,0.35)" stroke="#6ee7b7" stroke-width="1"/>
+                                <text x="40" y="38" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Ξ</text>
                             </svg>
                         </div>
                     </div>
@@ -249,10 +238,10 @@
                             <div class="banner-sub">Discover rare digital assets</div>
                         </div>
                         <div class="banner-visual">
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="15" y="15" width="70" height="70" rx="8" fill="rgba(236,72,153,0.15)" stroke="#f9a8d4" stroke-width="2"/>
-                                <polygon points="20,70 40,40 55,55 70,35 80,70" fill="rgba(236,72,153,0.4)"/>
-                                <circle cx="65" cy="30" r="8" fill="#fbbf24" opacity="0.8"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60">
+                                <rect x="8" y="8" width="44" height="44" rx="8" fill="rgba(236,72,153,0.15)" stroke="#f9a8d4" stroke-width="1.5"/>
+                                <polygon points="12,44 24,26 34,34 44,20 50,44" fill="rgba(236,72,153,0.4)"/>
+                                <circle cx="42" cy="18" r="5" fill="#fbbf24" opacity="0.8"/>
                             </svg>
                         </div>
                     </div>
@@ -265,11 +254,11 @@
                             <div class="banner-sub">Real-time market data</div>
                         </div>
                         <div class="banner-visual">
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect width="100" height="100" fill="rgba(16,185,129,0.08)" rx="12"/>
-                                <path d="M 10 75 L 25 65 L 40 70 L 55 50 L 70 40 L 85 25 L 90 25 L 90 85 L 10 85 Z" fill="rgba(16,185,129,0.2)"/>
-                                <polyline points="10,75 25,65 40,70 55,50 70,40 85,25" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <circle cx="85" cy="25" r="3" fill="#fff"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60">
+                                <rect width="60" height="60" rx="12" fill="rgba(16,185,129,0.08)"/>
+                                <path d="M6 46 L16 38 L26 42 L36 30 L46 22 L56 14 L58 14 L58 54 L6 54 Z" fill="rgba(16,185,129,0.2)"/>
+                                <polyline points="6,46 16,38 26,42 36,30 46,22 56,14" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="56" cy="14" r="2.5" fill="#fff"/>
                             </svg>
                         </div>
                     </div>
@@ -282,10 +271,10 @@
                             <div class="banner-sub">Your crypto, your way</div>
                         </div>
                         <div class="banner-visual">
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <defs><linearGradient id="ncGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#fbbf24"/><stop offset="50%" style="stop-color:#f59e0b"/><stop offset="100%" style="stop-color:#d97706"/></linearGradient></defs>
-                                <circle cx="50" cy="50" r="45" fill="url(#ncGrad)" stroke="#fcd34d" stroke-width="2"/>
-                                <text x="50" y="58" text-anchor="middle" fill="#78350f" font-size="28" font-weight="900" font-family="Arial">N</text>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60">
+                                <defs><linearGradient id="ncGrad2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#fbbf24"/><stop offset="50%" style="stop-color:#f59e0b"/><stop offset="100%" style="stop-color:#d97706"/></linearGradient></defs>
+                                <circle cx="30" cy="30" r="26" fill="url(#ncGrad2)" stroke="#fcd34d" stroke-width="1.5"/>
+                                <text x="30" y="37" text-anchor="middle" fill="#78350f" font-size="20" font-weight="900" font-family="Arial">N</text>
                             </svg>
                         </div>
                     </div>
@@ -332,7 +321,6 @@
         let previousBalance = 0;
         let initialBalance = 0;
         let balanceInitialized = false;
-        window.currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
 
         function updateBalanceDisplay(animate = false) {
             const el = document.getElementById('balanceAmount');
@@ -458,8 +446,7 @@
                 item.onclick = () => { window.location.href = 'swap.html?from=' + asset.key; };
                 item.innerHTML = `
                     <div class="asset-logo">
-                        <img src="${asset.logo}" alt="${asset.name}" 
-                             onerror="this.parentElement.innerHTML='<span style=\\'font-size:16px;font-weight:bold;color:#818cf8\\'>${asset.symbol.substring(0,2)}</span>'">
+                        <img src="${asset.logo}" alt="${asset.name}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:16px;font-weight:bold;color:#818cf8\\'>${asset.symbol.substring(0,2)}</span>'">
                     </div>
                     <div class="asset-info">
                         <div class="asset-name">${asset.name}</div>
