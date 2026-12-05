@@ -152,7 +152,6 @@
             <div class="banner-carousel">
                 <div class="banner-track" id="bannerTrack">
 
-                    <!-- Banner 1: OKX -->
                     <div class="banner-slide b-okx">
                         <div class="banner-content">
                             <span class="banner-tag">Partner</span>
@@ -171,7 +170,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner 2: Binance -->
                     <div class="banner-slide b-binance">
                         <div class="banner-content">
                             <span class="banner-tag">Top Exchange</span>
@@ -187,7 +185,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner 3: Crypto Support -->
                     <div class="banner-slide b-crypto">
                         <div class="banner-content">
                             <span class="banner-tag">24/7</span>
@@ -210,7 +207,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner 4: DeFi -->
                     <div class="banner-slide b-defi">
                         <div class="banner-content">
                             <span class="banner-tag">DeFi</span>
@@ -228,7 +224,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner 5: NFT -->
                     <div class="banner-slide b-nft">
                         <div class="banner-content">
                             <span class="banner-tag">NFT Market</span>
@@ -244,7 +239,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner 6: Live Trading -->
                     <div class="banner-slide b-trading">
                         <div class="banner-content">
                             <span class="banner-tag">Live</span>
@@ -261,7 +255,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner 7: Noisy Coin -->
                     <div class="banner-slide b-noisy">
                         <div class="banner-content">
                             <span class="banner-tag">Platform</span>
@@ -314,10 +307,23 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // ✅ Bagong account = $0.00 (walang old cached value)
         let currentBalance = 0;
         let previousBalance = 0;
         let initialBalance = 0;
         let balanceInitialized = false;
+
+        // ✅ CURRENT USD PRICES (same as assets)
+        const PRICES = { usdt: 1.0001, trx: 0.3002, eth: 3245.62, sol: 142.58, bnb: 562.87 };
+
+        // ✅ I-COMPUTE ang USD balance mula sa holdings
+        function computeBalance(holdings) {
+            return (holdings.usdt * PRICES.usdt) +
+                   (holdings.trx * PRICES.trx) +
+                   (holdings.eth * PRICES.eth) +
+                   (holdings.sol * PRICES.sol) +
+                   (holdings.bnb * PRICES.bnb);
+        }
 
         function updateBalanceDisplay(animate = false) {
             const el = document.getElementById('balanceAmount');
@@ -351,36 +357,37 @@
             const userRef = doc(db, 'users', uid);
             getDoc(userRef).then((snap) => {
                 if (!snap.exists()) {
-                    setDoc(userRef, { uid, balance: 0, holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 }, createdAt: new Date().toISOString() });
+                    // ✅ BAGONG ACCOUNT: lahat 0
+                    setDoc(userRef, { uid, holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 }, createdAt: new Date().toISOString() });
                 }
             });
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
-                    const fb = parseFloat(data.balance) || 0;
-                    if (!balanceInitialized) { initialBalance = fb; previousBalance = fb; balanceInitialized = true; }
-                    if (fb !== currentBalance) {
-                        previousBalance = currentBalance;
-                        currentBalance = fb;
-                        updateBalanceDisplay(fb > previousBalance);
-                        updateBalanceChange();
-                        localStorage.setItem('noisyCoinBalance', String(currentBalance));
-                    }
-                    
-                    // ✅ FIX: Mas flexible na holdings reading
-                    const holdingsData = data.holdings || {};
+                    const h = data.holdings || {};
+
+                    // ✅ Flexible reading (uppercase/lowercase)
                     window.currentHoldings = {
-                        usdt: parseFloat(holdingsData.usdt || holdingsData.USDT || 0),
-                        trx: parseFloat(holdingsData.trx || holdingsData.TRX || 0),
-                        eth: parseFloat(holdingsData.eth || holdingsData.ETH || 0),
-                        sol: parseFloat(holdingsData.sol || holdingsData.SOL || 0),
-                        bnb: parseFloat(holdingsData.bnb || holdingsData.BNB || 0)
+                        usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
+                        trx: parseFloat(h.trx ?? h.TRX ?? 0),
+                        eth: parseFloat(h.eth ?? h.ETH ?? 0),
+                        sol: parseFloat(h.sol ?? h.SOL ?? 0),
+                        bnb: parseFloat(h.bnb ?? h.BNB ?? 0)
                     };
-                    
-                    // ✅ FIX: I-render agad pagkatapos ma-set ang holdings
-                    if (typeof renderAssets === 'function') {
-                        renderAssets();
+
+                    // ✅ BALANCE = COMPUTED FROM HOLDINGS (hindi mula sa `balance` field)
+                    const computed = computeBalance(window.currentHoldings);
+
+                    if (!balanceInitialized) { initialBalance = computed; previousBalance = computed; balanceInitialized = true; }
+                    if (computed !== currentBalance) {
+                        previousBalance = currentBalance;
+                        currentBalance = computed;
+                        updateBalanceDisplay(computed > previousBalance);
+                        updateBalanceChange();
                     }
+
+                    console.log('📊 Holdings:', window.currentHoldings, '→ Balance: $' + currentBalance.toFixed(2));
+                    if (typeof renderAssets === 'function') renderAssets();
                 }
             });
         }
@@ -415,9 +422,7 @@
     </script>
 
     <script>
-        localStorage.removeItem('noisyCoinBalance');
-
-        // ✅ FIX: I-initialize ang window.currentHoldings sa simula
+        // ✅ I-initialize ang holdings sa 0 (bagong account)
         window.currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
 
         // Banner carousel
@@ -487,9 +492,7 @@
             setTimeout(() => updateSingleAsset(index), 2000 + Math.random() * 4000);
         }
 
-        // ✅ FIX: Expose renderAssets para ma-access ng module script
         window.renderAssets = renderAssets;
-
         renderAssets();
         assets.forEach((_, index) => { setTimeout(() => updateSingleAsset(index), index * 800 + Math.random() * 1500); });
     </script>
