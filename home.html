@@ -152,7 +152,7 @@
             <div class="banner-carousel">
                 <div class="banner-track" id="bannerTrack">
 
-                    <!-- Banner 1: OKX (SAME viewBox as Binance for exact size match) -->
+                    <!-- Banner 1: OKX -->
                     <div class="banner-slide b-okx">
                         <div class="banner-content">
                             <span class="banner-tag">Partner</span>
@@ -161,9 +161,7 @@
                         </div>
                         <div class="banner-visual">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="-14.4 -24 124.8 144" width="60" height="60" preserveAspectRatio="xMidYMid meet">
-                                <!-- Black rounded square background (same scale as Binance circle) -->
                                 <rect x="0" y="0" width="96" height="96" rx="18" fill="#000000"/>
-                                <!-- 5 white squares in X pattern - perfectly centered -->
                                 <rect x="10" y="10" width="20" height="20" rx="3" fill="#ffffff"/>
                                 <rect x="66" y="10" width="20" height="20" rx="3" fill="#ffffff"/>
                                 <rect x="38" y="38" width="20" height="20" rx="3" fill="#ffffff"/>
@@ -173,7 +171,7 @@
                         </div>
                     </div>
 
-                    <!-- Banner 2: Binance (EXACT from uploaded SVG) -->
+                    <!-- Banner 2: Binance -->
                     <div class="banner-slide b-binance">
                         <div class="banner-content">
                             <span class="banner-tag">Top Exchange</span>
@@ -368,16 +366,21 @@
                         updateBalanceChange();
                         localStorage.setItem('noisyCoinBalance', String(currentBalance));
                     }
-                    if (data.holdings) {
-                        window.currentHoldings = {
-                            usdt: parseFloat(data.holdings.usdt) || 0,
-                            trx: parseFloat(data.holdings.trx) || 0,
-                            eth: parseFloat(data.holdings.eth) || 0,
-                            sol: parseFloat(data.holdings.sol) || 0,
-                            bnb: parseFloat(data.holdings.bnb) || 0
-                        };
+                    
+                    // ✅ FIX: Mas flexible na holdings reading
+                    const holdingsData = data.holdings || {};
+                    window.currentHoldings = {
+                        usdt: parseFloat(holdingsData.usdt || holdingsData.USDT || 0),
+                        trx: parseFloat(holdingsData.trx || holdingsData.TRX || 0),
+                        eth: parseFloat(holdingsData.eth || holdingsData.ETH || 0),
+                        sol: parseFloat(holdingsData.sol || holdingsData.SOL || 0),
+                        bnb: parseFloat(holdingsData.bnb || holdingsData.BNB || 0)
+                    };
+                    
+                    // ✅ FIX: I-render agad pagkatapos ma-set ang holdings
+                    if (typeof renderAssets === 'function') {
+                        renderAssets();
                     }
-                    renderAssets();
                 }
             });
         }
@@ -390,7 +393,7 @@
                 updateUserInfo(u);
                 currentBalance = 0;
                 updateBalanceDisplay();
-                renderAssets();
+                if (typeof renderAssets === 'function') renderAssets();
             } else {
                 localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
                 updateUserInfo({ displayName: user.displayName || user.email.split('@')[0], email: user.email });
@@ -413,6 +416,9 @@
 
     <script>
         localStorage.removeItem('noisyCoinBalance');
+
+        // ✅ FIX: I-initialize ang window.currentHoldings sa simula
+        window.currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
 
         // Banner carousel
         const track = document.getElementById('bannerTrack');
@@ -480,6 +486,9 @@
             }
             setTimeout(() => updateSingleAsset(index), 2000 + Math.random() * 4000);
         }
+
+        // ✅ FIX: Expose renderAssets para ma-access ng module script
+        window.renderAssets = renderAssets;
 
         renderAssets();
         assets.forEach((_, index) => { setTimeout(() => updateSingleAsset(index), index * 800 + Math.random() * 1500); });
