@@ -51,8 +51,6 @@
         .action-icon { width: 52px; height: 52px; background: rgba(99,102,241,0.15); border: 1.5px solid rgba(99,102,241,0.25); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 20px; transition: all 0.3s; }
         .action-btn:hover .action-icon { background: rgba(99,102,241,0.25); border-color: rgba(99,102,241,0.5); box-shadow: 0 8px 20px rgba(99,102,241,0.2); }
         .action-btn span { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 500; }
-
-        /* Banner Carousel */
         .banner-carousel { margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.22s both; position: relative; }
         .banner-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .banner-track::-webkit-scrollbar { display: none; }
@@ -74,8 +72,6 @@
         .banner-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
         .banner-dots .dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s; }
         .banner-dots .dot.active { background: #818cf8; width: 16px; border-radius: 3px; }
-
-        /* Assets Section */
         .assets-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
         .assets-header h2 { color: #fff; font-size: 18px; font-weight: 700; }
         .assets-header .filter-btn { color: #818cf8; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px; }
@@ -148,10 +144,8 @@
                 <div class="action-btn"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
             </div>
 
-            <!-- Banner Carousel -->
             <div class="banner-carousel">
                 <div class="banner-track" id="bannerTrack">
-
                     <div class="banner-slide b-okx">
                         <div class="banner-content">
                             <span class="banner-tag">Partner</span>
@@ -169,7 +163,6 @@
                             </svg>
                         </div>
                     </div>
-
                     <div class="banner-slide b-binance">
                         <div class="banner-content">
                             <span class="banner-tag">Top Exchange</span>
@@ -184,7 +177,6 @@
                             </svg>
                         </div>
                     </div>
-
                     <div class="banner-slide b-crypto">
                         <div class="banner-content">
                             <span class="banner-tag">24/7</span>
@@ -206,7 +198,6 @@
                             </svg>
                         </div>
                     </div>
-
                     <div class="banner-slide b-defi">
                         <div class="banner-content">
                             <span class="banner-tag">DeFi</span>
@@ -223,7 +214,6 @@
                             </svg>
                         </div>
                     </div>
-
                     <div class="banner-slide b-nft">
                         <div class="banner-content">
                             <span class="banner-tag">NFT Market</span>
@@ -238,7 +228,6 @@
                             </svg>
                         </div>
                     </div>
-
                     <div class="banner-slide b-trading">
                         <div class="banner-content">
                             <span class="banner-tag">Live</span>
@@ -254,7 +243,6 @@
                             </svg>
                         </div>
                     </div>
-
                     <div class="banner-slide b-noisy">
                         <div class="banner-content">
                             <span class="banner-tag">Platform</span>
@@ -269,14 +257,12 @@
                             </svg>
                         </div>
                     </div>
-
                 </div>
                 <div class="banner-dots" id="bannerDots">
                     <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
                 </div>
             </div>
 
-            <!-- ASSETS SECTION -->
             <div class="assets-header"><h2>Assets</h2><div class="filter-btn">All Chains <i class="fas fa-chevron-down"></i></div></div>
             <div class="assets-list" id="assetsList"></div>
         </div>
@@ -293,36 +279,29 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
-          apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
-          authDomain: "noisy-coin.firebaseapp.com",
-          projectId: "noisy-coin",
-          storageBucket: "noisy-coin.firebasestorage.app",
-          messagingSenderId: "299286233481",
-          appId: "1:299286233481:web:5054d09ff128fe29d06158"
-         };
+            apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
+            authDomain: "noisy-coin.firebaseapp.com",
+            projectId: "noisy-coin",
+            storageBucket: "noisy-coin.firebasestorage.app",
+            messagingSenderId: "299286233481",
+            appId: "1:299286233481:web:5054d09ff128fe29d06158"
+        };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // ✅ Bagong account = $0.00 (walang old cached value)
         let currentBalance = 0;
         let previousBalance = 0;
         let initialBalance = 0;
         let balanceInitialized = false;
 
-        // ✅ CURRENT USD PRICES (same as assets)
         const PRICES = { usdt: 1.0001, trx: 0.3002, eth: 3245.62, sol: 142.58, bnb: 562.87 };
 
-        // ✅ I-COMPUTE ang USD balance mula sa holdings
-        function computeBalance(holdings) {
-            return (holdings.usdt * PRICES.usdt) +
-                   (holdings.trx * PRICES.trx) +
-                   (holdings.eth * PRICES.eth) +
-                   (holdings.sol * PRICES.sol) +
-                   (holdings.bnb * PRICES.bnb);
+        function computeBalance(h) {
+            return (h.usdt * PRICES.usdt) + (h.trx * PRICES.trx) + (h.eth * PRICES.eth) + (h.sol * PRICES.sol) + (h.bnb * PRICES.bnb);
         }
 
         function updateBalanceDisplay(animate = false) {
@@ -353,29 +332,42 @@
             }
         }
 
+        function parseHoldings(h) {
+            h = h || {};
+            return {
+                usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
+                trx: parseFloat(h.trx ?? h.TRX ?? 0),
+                eth: parseFloat(h.eth ?? h.ETH ?? 0),
+                sol: parseFloat(h.sol ?? h.SOL ?? 0),
+                bnb: parseFloat(h.bnb ?? h.BNB ?? 0)
+            };
+        }
+
         function watchBalance(uid) {
             const userRef = doc(db, 'users', uid);
+
+            // ✅ AUTO-HEAL: Kung walang holdings, i-create/i-add ang structure
             getDoc(userRef).then((snap) => {
                 if (!snap.exists()) {
-                    // ✅ BAGONG ACCOUNT: lahat 0
-                    setDoc(userRef, { uid, holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 }, createdAt: new Date().toISOString() });
+                    setDoc(userRef, {
+                        uid,
+                        holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 },
+                        createdAt: new Date().toISOString()
+                    });
+                    console.log('🔧 Auto-created user doc with holdings');
+                } else if (!snap.data().holdings) {
+                    // ✅ May doc pero walang holdings (galing sa lumang register) → i-add
+                    updateDoc(userRef, {
+                        holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 }
+                    });
+                    console.log('🔧 Auto-healed: added holdings to existing doc');
                 }
-            });
+            }).catch(err => console.warn('Heal check failed:', err.code));
+
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
-                    const h = data.holdings || {};
-
-                    // ✅ Flexible reading (uppercase/lowercase)
-                    window.currentHoldings = {
-                        usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
-                        trx: parseFloat(h.trx ?? h.TRX ?? 0),
-                        eth: parseFloat(h.eth ?? h.ETH ?? 0),
-                        sol: parseFloat(h.sol ?? h.SOL ?? 0),
-                        bnb: parseFloat(h.bnb ?? h.BNB ?? 0)
-                    };
-
-                    // ✅ BALANCE = COMPUTED FROM HOLDINGS (hindi mula sa `balance` field)
+                    window.currentHoldings = parseHoldings(data.holdings);
                     const computed = computeBalance(window.currentHoldings);
 
                     if (!balanceInitialized) { initialBalance = computed; previousBalance = computed; balanceInitialized = true; }
@@ -422,10 +414,8 @@
     </script>
 
     <script>
-        // ✅ I-initialize ang holdings sa 0 (bagong account)
         window.currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
 
-        // Banner carousel
         const track = document.getElementById('bannerTrack');
         const dots = document.querySelectorAll('#bannerDots .dot');
         let currentSlide = 0;
@@ -434,7 +424,6 @@
         setInterval(() => { currentSlide = (currentSlide + 1) % totalSlides; goToSlide(currentSlide); }, 4000);
         track.addEventListener('scroll', () => { const idx = Math.round(track.scrollLeft / track.clientWidth); if (idx !== currentSlide && idx >= 0 && idx < totalSlides) { currentSlide = idx; dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide)); } });
 
-        // Assets
         const assets = [
             { key: 'usdt', name: 'USDT', symbol: 'USDT', chain: 'Tron Network (TRC20)', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', price: 1.0001, minPrice: 0.999, maxPrice: 1.002, decimals: 4 },
             { key: 'trx', name: 'TRX', symbol: 'TRX', chain: 'Tron Network', logo: 'https://assets.coingecko.com/coins/images/1094/large/tron-logo.png', price: 0.3002, minPrice: 0.29, maxPrice: 0.32, decimals: 4 },
