@@ -30,24 +30,19 @@
 
         /* BNB Amount */
         .bnb-amount-section { text-align: center; margin-bottom: 24px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
-        .bnb-amount { font-size: 32px; font-weight: 800; color: #ffffff; margin-bottom: 8px; letter-spacing: -0.5px; transition: color 0.4s ease; }
+        .bnb-amount { font-size: 32px; font-weight: 800; color: #ffffff; margin-bottom: 8px; letter-spacing: -0.5px; transition: color 0.8s ease; }
         .bnb-amount span { color: rgba(199, 210, 254, 0.5); font-weight: 500; font-size: 24px; }
         .bnb-usd-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
-        .bnb-usd { color: rgba(199, 210, 254, 0.6); font-size: 16px; font-weight: 500; transition: color 0.4s ease; }
-        .bnb-change-badge { display: flex; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.15); padding: 4px 12px; border-radius: 20px; color: #10b981; font-size: 13px; font-weight: 600; transition: all 0.4s ease; }
+        .bnb-usd { color: rgba(199, 210, 254, 0.6); font-size: 16px; font-weight: 500; transition: color 0.8s ease; }
+        .bnb-change-badge { display: flex; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.15); padding: 4px 12px; border-radius: 20px; color: #10b981; font-size: 13px; font-weight: 600; transition: all 0.8s ease; }
         .bnb-change-badge.negative { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-
-        .flash-up { animation: flashUp 0.6s ease; }
-        .flash-down { animation: flashDown 0.6s ease; }
-        @keyframes flashUp { 0% { color: #10b981; text-shadow: 0 0 12px rgba(16,185,129,0.6); transform: scale(1.04); } 100% { text-shadow: none; transform: scale(1); } }
-        @keyframes flashDown { 0% { color: #ef4444; text-shadow: 0 0 12px rgba(239,68,68,0.6); transform: scale(0.97); } 100% { text-shadow: none; transform: scale(1); } }
 
         /* Chart Section */
         .chart-section { margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
         .price-display { margin-bottom: 4px; }
-        .price-amount { font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; transition: color 0.4s ease; }
+        .price-amount { font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; transition: color 0.8s ease; }
         .price-change-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-        .price-change { color: #10b981; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 4px; transition: color 0.4s ease; }
+        .price-change { color: #10b981; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 4px; transition: color 0.8s ease; }
         .price-change.negative { color: #ef4444; }
         .price-change i { font-size: 14px; }
         .price-date { color: rgba(165, 180, 252, 0.4); font-size: 13px; margin-bottom: 12px; }
@@ -58,27 +53,82 @@
         .timeframe-btn:hover { background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.3); }
         .timeframe-btn.active { background: #6366f1; border-color: #6366f1; color: white; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); }
 
-        /* ===== MARKET STATS (Bagong Section) ===== */
+        /* ===== PREMIUM MARKET STATS ===== */
         .stats-section { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both; }
         .stats-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
         .stats-header h3 { color: #ffffff; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .stats-header h3 i { color: #818cf8; font-size: 15px; }
-        .live-indicator { display: flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 10px; border-radius: 20px; font-size: 11px; color: #10b981; font-weight: 700; }
+        .stats-header h3 i { color: #818cf8; font-size: 15px; animation: iconFloat 3s infinite ease-in-out; }
+        @keyframes iconFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+        .live-indicator { display: flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); padding: 4px 10px; border-radius: 20px; font-size: 11px; color: #10b981; font-weight: 700; letter-spacing: 0.5px; }
         .live-dot { width: 6px; height: 6px; background: #10b981; border-radius: 50%; animation: livePulse 1.5s infinite; }
         @keyframes livePulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.5); } 50% { opacity: 0.5; box-shadow: 0 0 0 5px rgba(16,185,129,0); } }
 
         .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .stat-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 16px; padding: 16px; transition: all 0.3s; position: relative; overflow: hidden; }
-        .stat-card:hover { background: rgba(99, 102, 241, 0.08); border-color: rgba(99, 102, 241, 0.25); transform: translateY(-3px); }
-        .stat-card::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent); animation: shimmer 3s infinite; }
-        @keyframes shimmer { 0% { left: -100%; } 60%,100% { left: 150%; } }
-        .sc-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; margin-bottom: 10px; }
-        .sc-icon.up { background: rgba(16, 185, 129, 0.12); color: #10b981; }
-        .sc-icon.down { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
-        .sc-icon.vol { background: rgba(99, 102, 241, 0.12); color: #818cf8; }
-        .sc-icon.cap { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
-        .sc-label { color: rgba(165, 180, 252, 0.45); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
-        .sc-value { color: #ffffff; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; transition: color 0.4s ease; }
+        .stat-card {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 18px;
+            padding: 16px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+            animation: cardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .stat-card:nth-child(1) { animation-delay: 0.45s; }
+        .stat-card:nth-child(2) { animation-delay: 0.5s; }
+        .stat-card:nth-child(3) { animation-delay: 0.55s; }
+        .stat-card:nth-child(4) { animation-delay: 0.6s; }
+        @keyframes cardEntrance { from { opacity: 0; transform: translateY(15px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent, #6366f1), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .stat-card:hover::before { opacity: 1; }
+        .stat-card:nth-child(1) { --accent: #10b981; }
+        .stat-card:nth-child(2) { --accent: #ef4444; }
+        .stat-card:nth-child(3) { --accent: #818cf8; }
+        .stat-card:nth-child(4) { --accent: #f59e0b; }
+
+        .stat-card:hover {
+            background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+            border-color: rgba(255, 255, 255, 0.12);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, var(--accent, #6366f1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+        .stat-card:hover::after { opacity: 0.05; }
+
+        .sc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; position: relative; z-index: 1; }
+        .sc-icon { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 14px; position: relative; }
+        .sc-icon::before { content: ''; position: absolute; inset: 0; border-radius: 12px; background: inherit; filter: blur(8px); opacity: 0.5; z-index: -1; }
+        .sc-icon.up { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .sc-icon.down { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .sc-icon.vol { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+        .sc-icon.cap { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .sc-icon i { animation: iconPulse 2s infinite ease-in-out; }
+        @keyframes iconPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .sc-sparkline { width: 50px; height: 24px; }
+        .sc-sparkline svg { width: 100%; height: 100%; }
+
+        .sc-label { color: rgba(165, 180, 252, 0.45); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; position: relative; z-index: 1; }
+        .sc-value { color: #ffffff; font-size: 18px; font-weight: 800; letter-spacing: -0.3px; transition: color 0.8s ease; position: relative; z-index: 1; font-variant-numeric: tabular-nums; }
 
         /* Bottom Navigation */
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10, 14, 39, 0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99, 102, 241, 0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
@@ -150,7 +200,7 @@
                 </div>
             </div>
 
-            <!-- ===== MARKET STATS (Pumalit sa Transactions) ===== -->
+            <!-- ===== PREMIUM MARKET STATS ===== -->
             <div class="stats-section">
                 <div class="stats-header">
                     <h3><i class="fas fa-chart-simple"></i> Market Stats</h3>
@@ -158,22 +208,34 @@
                 </div>
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <div class="sc-icon up"><i class="fas fa-arrow-trend-up"></i></div>
+                        <div class="sc-top">
+                            <div class="sc-icon up"><i class="fas fa-arrow-trend-up"></i></div>
+                            <div class="sc-sparkline" id="sparkHigh"></div>
+                        </div>
                         <div class="sc-label">24h High</div>
                         <div class="sc-value" id="statHigh">$571.20</div>
                     </div>
                     <div class="stat-card">
-                        <div class="sc-icon down"><i class="fas fa-arrow-trend-down"></i></div>
+                        <div class="sc-top">
+                            <div class="sc-icon down"><i class="fas fa-arrow-trend-down"></i></div>
+                            <div class="sc-sparkline" id="sparkLow"></div>
+                        </div>
                         <div class="sc-label">24h Low</div>
                         <div class="sc-value" id="statLow">$552.10</div>
                     </div>
                     <div class="stat-card">
-                        <div class="sc-icon vol"><i class="fas fa-chart-bar"></i></div>
+                        <div class="sc-top">
+                            <div class="sc-icon vol"><i class="fas fa-chart-bar"></i></div>
+                            <div class="sc-sparkline" id="sparkVol"></div>
+                        </div>
                         <div class="sc-label">24h Volume</div>
                         <div class="sc-value" id="statVol">$1.24B</div>
                     </div>
                     <div class="stat-card">
-                        <div class="sc-icon cap"><i class="fas fa-coins"></i></div>
+                        <div class="sc-top">
+                            <div class="sc-icon cap"><i class="fas fa-coins"></i></div>
+                            <div class="sc-sparkline" id="sparkCap"></div>
+                        </div>
                         <div class="sc-label">Market Cap</div>
                         <div class="sc-value" id="statCap">$82.31B</div>
                     </div>
@@ -200,6 +262,14 @@
         let volume = 1.24e9;
         const BNB_SUPPLY = 146e6;
 
+        // Smooth interpolation targets
+        let targetPrice = bnbPrice;
+        let targetAmount = bnbAmount;
+        let targetChange = bnbChange;
+        let targetHigh = high24;
+        let targetLow = low24;
+        let targetVolume = volume;
+
         function fmtMoney(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
         function fmtBig(n) {
             if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
@@ -207,20 +277,17 @@
             return fmtMoney(n);
         }
 
-        function flash(el, up) {
-            el.classList.remove('flash-up', 'flash-down');
-            void el.offsetWidth;
-            el.classList.add(up ? 'flash-up' : 'flash-down');
-        }
+        // ===== SMOOTH INTERPOLATION (lerp) =====
+        function lerp(a, b, t) { return a + (b - a) * t; }
 
-        // ===== DYNAMIC DATE (On-time, Dec 6 ngayon) =====
+        // ===== DYNAMIC DATE =====
         function updateDate() {
             const d = new Date();
             const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
             document.getElementById('priceDate').textContent = months[d.getMonth()] + ' ' + d.getDate();
         }
         updateDate();
-        setInterval(updateDate, 60000); // re-check every minute
+        setInterval(updateDate, 60000);
 
         // ===== RENDER =====
         function render() {
@@ -247,26 +314,102 @@
             document.getElementById('statLow').textContent = fmtMoney(low24);
             document.getElementById('statVol').textContent = fmtBig(volume);
             document.getElementById('statCap').textContent = fmtBig(bnbPrice * BNB_SUPPLY);
+
+            // Update sparklines
+            updateSparklines();
         }
 
-        // ===== LIVE TICK (gumagalaw ang numbers) =====
-        function liveTick() {
-            const oldPrice = bnbPrice;
-            const drift = (Math.random() - 0.5) * 3.2;
-            bnbPrice = Math.max(555, Math.min(575, bnbPrice + drift));
-            bnbAmount += (Math.random() - 0.5) * 0.0006;
-            bnbChange = Math.max(-6, Math.min(15, bnbChange + (Math.random() - 0.5) * 0.8));
-            if (bnbPrice > high24) high24 = bnbPrice;
-            if (bnbPrice < low24) low24 = bnbPrice;
-            volume *= (1 + (Math.random() - 0.5) * 0.008);
+        // ===== SMOOTH TICK (gradual interpolation) =====
+        function smoothTick() {
+            // Generate new targets with small random drift
+            const priceDrift = (Math.random() - 0.5) * 1.5;
+            targetPrice = Math.max(555, Math.min(575, targetPrice + priceDrift));
+            targetAmount += (Math.random() - 0.5) * 0.0002;
+            targetChange = Math.max(-6, Math.min(15, targetChange + (Math.random() - 0.5) * 0.3));
+            if (targetPrice > targetHigh) targetHigh = targetPrice;
+            if (targetPrice < targetLow) targetLow = targetPrice;
+            targetVolume *= (1 + (Math.random() - 0.5) * 0.003);
+        }
+
+        // Animation loop for smooth interpolation
+        function animationLoop() {
+            const t = 0.08; // interpolation factor (lower = smoother)
+            bnbPrice = lerp(bnbPrice, targetPrice, t);
+            bnbAmount = lerp(bnbAmount, targetAmount, t);
+            bnbChange = lerp(bnbChange, targetChange, t);
+            high24 = lerp(high24, targetHigh, t);
+            low24 = lerp(low24, targetLow, t);
+            volume = lerp(volume, targetVolume, t);
 
             render();
-            flash(document.getElementById('currentPrice'), bnbPrice >= oldPrice);
-            flash(document.getElementById('bnbUsd'), bnbPrice >= oldPrice);
+            requestAnimationFrame(animationLoop);
         }
 
-        render();
-        setInterval(liveTick, 2500);
+        // Set initial targets
+        targetPrice = bnbPrice;
+        targetAmount = bnbAmount;
+        targetChange = bnbChange;
+        targetHigh = high24;
+        targetLow = low24;
+        targetVolume = volume;
+
+        // Start smooth animation
+        requestAnimationFrame(animationLoop);
+
+        // Generate new targets every 3 seconds
+        setInterval(smoothTick, 3000);
+
+        // ===== SPARKLINES =====
+        const sparkData = { high: [], low: [], vol: [], cap: [] };
+
+        function generateSparkData(arr, base, volatility) {
+            let v = base;
+            for (let i = 0; i < 20; i++) {
+                v += (Math.random() - 0.5) * volatility;
+                arr.push(v);
+            }
+        }
+
+        generateSparkData(sparkData.high, 571, 3);
+        generateSparkData(sparkData.low, 552, 3);
+        generateSparkData(sparkData.vol, 1.24, 0.05);
+        generateSparkData(sparkData.cap, 82, 1);
+
+        function drawSparkline(containerId, data, color) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const range = max - min || 1;
+            const w = 50, h = 24;
+            const points = data.map((v, i) => {
+                const x = (i / (data.length - 1)) * w;
+                const y = h - ((v - min) / range) * h;
+                return `${x},${y}`;
+            }).join(' ');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 50 24" preserveAspectRatio="none">
+                    <polyline points="${points}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            `;
+        }
+
+        function updateSparklines() {
+            // Add new data points
+            sparkData.high.push(high24); sparkData.high.shift();
+            sparkData.low.push(low24); sparkData.low.shift();
+            sparkData.vol.push(volume / 1e9); sparkData.vol.shift();
+            sparkData.cap.push((bnbPrice * BNB_SUPPLY) / 1e9); sparkData.cap.shift();
+
+            drawSparkline('sparkHigh', sparkData.high, '#10b981');
+            drawSparkline('sparkLow', sparkData.low, '#ef4444');
+            drawSparkline('sparkVol', sparkData.vol, '#818cf8');
+            drawSparkline('sparkCap', sparkData.cap, '#f59e0b');
+        }
+
+        // Initial sparklines
+        updateSparklines();
 
         // ===== CHART =====
         let chartData = [];
