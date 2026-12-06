@@ -33,14 +33,14 @@
         .bnb-amount span { color: rgba(199, 210, 254, 0.5); font-weight: 500; font-size: 24px; }
         .bnb-usd-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
         .bnb-usd { color: rgba(199, 210, 254, 0.6); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
-        .bnb-change-badge { display: flex; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.15); padding: 4px 12px; border-radius: 20px; color: #10b981; font-size: 13px; font-weight: 600; transition: all 0.5s ease; }
+        .bnb-change-badge { display: flex; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.15); padding: 4px 12px; border-radius: 20px; color: #10b981; font-size: 13px; font-weight: 600; transition: all 0.3s ease; }
         .bnb-change-badge.negative { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
 
         .chart-section { margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
         .price-display { margin-bottom: 4px; }
         .price-amount { font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
         .price-change-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-        .price-change { color: #10b981; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 4px; transition: color 0.5s ease; }
+        .price-change { color: #10b981; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 4px; transition: color 0.3s ease; }
         .price-change.negative { color: #ef4444; }
         .price-change i { font-size: 14px; }
         .price-date { color: rgba(165, 180, 252, 0.4); font-size: 13px; margin-bottom: 12px; }
@@ -51,7 +51,6 @@
         .timeframe-btn:hover { background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.3); }
         .timeframe-btn.active { background: #6366f1; border-color: #6366f1; color: white; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); }
 
-        /* ===== MARKET STATS ===== */
         .stats-section { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both; }
         .stats-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
         .stats-header h3 { color: #ffffff; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -193,7 +192,7 @@
                             <div class="sc-icon up"><i class="fas fa-arrow-trend-up"></i></div>
                             <div class="sc-sparkline" id="sparkHigh"></div>
                         </div>
-                        <div class="sc-label">24h High</div>
+                        <div class="sc-label">24H HIGH</div>
                         <div class="sc-value" id="statHigh">$571.20</div>
                     </div>
                     <div class="stat-card">
@@ -201,7 +200,7 @@
                             <div class="sc-icon down"><i class="fas fa-arrow-trend-down"></i></div>
                             <div class="sc-sparkline" id="sparkLow"></div>
                         </div>
-                        <div class="sc-label">24h Low</div>
+                        <div class="sc-label">24H LOW</div>
                         <div class="sc-value" id="statLow">$552.10</div>
                     </div>
                     <div class="stat-card">
@@ -209,7 +208,7 @@
                             <div class="sc-icon vol"><i class="fas fa-chart-bar"></i></div>
                             <div class="sc-sparkline" id="sparkVol"></div>
                         </div>
-                        <div class="sc-label">24h Volume</div>
+                        <div class="sc-label">24H VOLUME</div>
                         <div class="sc-value" id="statVol">$1.24B</div>
                     </div>
                     <div class="stat-card">
@@ -217,7 +216,7 @@
                             <div class="sc-icon cap"><i class="fas fa-coins"></i></div>
                             <div class="sc-sparkline" id="sparkCap"></div>
                         </div>
-                        <div class="sc-label">Market Cap</div>
+                        <div class="sc-label">MARKET CAP</div>
                         <div class="sc-value" id="statCap">$82.31B</div>
                     </div>
                 </div>
@@ -286,76 +285,39 @@
         }
 
         // ============================================
-        //  ⚡ JUMP-STYLE UPDATES (1 → 8, hindi 123456)
-        //  Every 2–4 minutes, may malaking o maliit na jump
-        //  with smooth ease-out transition (1.5 seconds)
+        //  ⚡ INSTANT JUMP (hindi smooth counting)
+        //  Every 30 seconds, biglang mag-jump ang numbers
         // ============================================
-        let jumpAnim = null;
-        const lerp = (a, b, t) => a + (b - a) * t;
-        const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
-
         function doJump() {
-            const from = { price: bnbPrice, amount: bnbAmount, change: bnbChange, high: high24, low: low24, vol: volume };
-
-            // 30% chance ng MALAKING jump (parang 1 → 8), 70% maliit na jump
+            // 30% chance ng MALAKING jump, 70% maliit
             const bigMove = Math.random() < 0.3;
             const magPct = bigMove ? (2 + Math.random() * 6) : (0.2 + Math.random() * 1.2);
             const dir = Math.random() < 0.5 ? -1 : 1;
 
-            const toPrice = Math.max(555, Math.min(575, bnbPrice * (1 + dir * magPct / 100)));
-            const toChange = Math.max(-8, Math.min(15, bnbChange + dir * magPct * (0.3 + Math.random() * 0.7)));
-            const toAmount = Math.max(43.5, Math.min(44.5, bnbAmount + (Math.random() - 0.5) * (bigMove ? 0.05 : 0.008)));
-            const toHigh = Math.max(high24, toPrice);
-            const toLow = Math.min(low24, toPrice);
-            const toVol = volume * (1 + (Math.random() - 0.45) * (bigMove ? 0.06 : 0.015));
-
-            jumpAnim = { from, to: { price: toPrice, amount: toAmount, change: toChange, high: toHigh, low: toLow, vol: toVol }, start: performance.now(), dur: 1500 };
-            requestAnimationFrame(jumpTick);
-
-            // Push new point sa sparklines pagkatapos ng jump
-            setTimeout(() => {
-                sparkData.high.push(high24); sparkData.high.shift();
-                sparkData.low.push(low24); sparkData.low.shift();
-                sparkData.vol.push(volume / 1e9); sparkData.vol.shift();
-                sparkData.cap.push(bnbPrice * BNB_SUPPLY / 1e9); sparkData.cap.shift();
-                drawAllSparklines();
-            }, 1600);
-
-            // Schedule next jump in 2–4 minutes
-            scheduleNextJump();
-        }
-
-        function jumpTick(now) {
-            if (!jumpAnim) return;
-            const p = Math.min(1, (now - jumpAnim.start) / jumpAnim.dur);
-            const e = easeOutCubic(p);
-
-            bnbPrice = lerp(jumpAnim.from.price, jumpAnim.to.price, e);
-            bnbAmount = lerp(jumpAnim.from.amount, jumpAnim.to.amount, e);
-            bnbChange = lerp(jumpAnim.from.change, jumpAnim.to.change, e);
-            high24 = lerp(jumpAnim.from.high, jumpAnim.to.high, e);
-            low24 = lerp(jumpAnim.from.low, jumpAnim.to.low, e);
-            volume = lerp(jumpAnim.from.vol, jumpAnim.to.vol, e);
+            // INSTANT JUMP - walang interpolation
+            bnbPrice = Math.max(555, Math.min(575, bnbPrice * (1 + dir * magPct / 100)));
+            bnbChange = Math.max(-8, Math.min(15, bnbChange + dir * magPct * (0.3 + Math.random() * 0.7)));
+            bnbAmount = Math.max(43.5, Math.min(44.5, bnbAmount + (Math.random() - 0.5) * (bigMove ? 0.05 : 0.008)));
+            high24 = Math.max(high24, bnbPrice);
+            low24 = Math.min(low24, bnbPrice);
+            volume = volume * (1 + (Math.random() - 0.45) * (bigMove ? 0.06 : 0.015));
 
             render();
 
-            if (p < 1) requestAnimationFrame(jumpTick);
-            else jumpAnim = null;
+            // Update sparklines after jump
+            sparkData.high.push(high24); sparkData.high.shift();
+            sparkData.low.push(low24); sparkData.low.shift();
+            sparkData.vol.push(volume / 1e9); sparkData.vol.shift();
+            sparkData.cap.push(bnbPrice * BNB_SUPPLY / 1e9); sparkData.cap.shift();
+            drawAllSparklines();
         }
 
-        function scheduleNextJump() {
-            // 2–4 minutes
-            const delay = 120000 + Math.random() * 120000;
-            setTimeout(doJump, delay);
-        }
-
-        // First jump after 1 minute, then every 2–4 minutes
-        setTimeout(doJump, 60000);
+        // First jump after 30 seconds, then every 30 seconds
+        setTimeout(doJump, 30000);
+        setInterval(doJump, 30000);
 
         // ============================================
         //  📈 REALISTIC TRADING SPARKLINES
-        //  (may trends, waves, momentum, spikes —
-        //   parang tunay na price action, hindi noise)
         // ============================================
         function generateRealisticSeries(n, base, vol, trendStrength) {
             const arr = [];
@@ -365,14 +327,10 @@
             const period = 6 + Math.random() * 8;
 
             for (let i = 0; i < n; i++) {
-                // Trend wave (parang market cycle)
                 const wave = Math.sin(i / period + phase) * vol * trendStrength;
-                // Momentum (trending behavior — price keeps moving same direction)
                 momentum = momentum * 0.75 + (Math.random() - 0.5) * vol * 0.4;
                 price += wave * 0.2 + momentum;
-                // Occasional sudden spike (parang real news pump/dump)
                 if (Math.random() < 0.08) price += (Math.random() - 0.5) * vol * 3;
-                // Mean reversion (hindi lumilayo nang sobra)
                 price += (base - price) * 0.02;
                 arr.push(price);
             }
@@ -427,7 +385,7 @@
 
         drawAllSparklines();
 
-        // ===== MAIN CHART (realistic trading shape) =====
+        // ===== MAIN CHART =====
         let chartData = [];
         let animationProgress = 0;
         let animationId = null;
@@ -447,14 +405,13 @@
                 price = Math.max(420, Math.min(620, price));
                 chartData.push(price);
             }
-            // Uptrend sa huli (up to current price)
             const lastIdx = chartData.length - 1;
             const startIdx = Math.floor(lastIdx * 0.6);
             const startVal = chartData[startIdx];
             const endVal = 560 + Math.random() * 15;
             for (let i = startIdx; i <= lastIdx; i++) {
                 const t = (i - startIdx) / (lastIdx - startIdx);
-                chartData[i] = lerp(startVal, endVal, t) + (Math.random() - 0.5) * 8 * (1 - t);
+                chartData[i] = startVal + (endVal - startVal) * t + (Math.random() - 0.5) * 8 * (1 - t);
             }
         }
 
