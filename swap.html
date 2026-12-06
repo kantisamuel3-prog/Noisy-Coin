@@ -509,7 +509,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -576,6 +576,7 @@
             });
         }
 
+        // ✅ FIXED: Save swap transaction to Firestore so it shows in history.html
         window.submitSwap = async function() {
             if (!currentUser) { window.showMessage('Please login first.', 'error'); return; }
 
@@ -604,6 +605,22 @@
                 const newHoldings = { ...window.currentHoldings };
                 newHoldings[fromAsset] = (newHoldings[fromAsset] || 0) - amount;
                 newHoldings[toAsset] = (newHoldings[toAsset] || 0) + receiveAmount;
+
+                // ✅ NEW: Save swap transaction to 'swaps' collection for history.html
+                await addDoc(collection(db, 'swaps'), {
+                    userId: currentUser.uid,
+                    email: currentUser.email,
+                    type: 'swap',
+                    fromAsset: fromAsset.toUpperCase(),
+                    toAsset: toAsset.toUpperCase(),
+                    amount: amount,
+                    receiveAmount: receiveAmount,
+                    fee: fee,
+                    feeUSD: fee,
+                    network: 'Internal',
+                    status: 'approved',  // ✅ Swaps are always successful immediately
+                    createdAt: serverTimestamp()
+                });
 
                 // ✅ ONLY UPDATE HOLDINGS - DO NOT TOUCH BALANCE FIELD
                 await updateDoc(userRef, {
