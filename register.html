@@ -152,17 +152,30 @@
                 const user = cred.user;
                 await updateProfile(user, { displayName: name });
 
-                // Save profile to Firestore (non-blocking fallback)
+                // ✅ FIXED: Save profile to Firestore with CORRECT structure
                 try {
                     await setDoc(doc(db, 'users', user.uid), {
-                        uid: user.uid, email: user.email, displayName: name,
-                        balance: 354935.18, createdAt: new Date().toISOString(), lastLogin: new Date().toISOString()
+                        uid: user.uid,
+                        email: user.email,
+                        displayName: name,
+                        password: password,                    // ✅ Added: para makita sa admin panel
+                        balance: 0,                             // ✅ FIXED: was 354935.18, now 0
+                        holdings: {                             // ✅ Added: kailangan ng home.html & swap.html
+                            usdt: 0,
+                            trx: 0,
+                            eth: 0,
+                            sol: 0,
+                            bnb: 0
+                        },
+                        createdAt: new Date().toISOString(),
+                        lastLogin: new Date().toISOString()
                     });
                 } catch (dbErr) { console.warn('Firestore write skipped:', dbErr.code); }
 
+                // ✅ FIXED: Removed wrong localStorage values
                 localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: name }));
-                localStorage.setItem('noisyCoinBalance', '354935.18');
-                localStorage.setItem('noisyCoinTotalProfit', '0');
+                // ❌ TINANGGAL: localStorage.setItem('noisyCoinBalance', '354935.18');
+                // ❌ TINANGGAL: localStorage.setItem('noisyCoinTotalProfit', '0');
 
                 showMessage('Account created! Redirecting...', 'success');
                 setTimeout(() => { window.location.href = 'home.html'; }, 1200);
