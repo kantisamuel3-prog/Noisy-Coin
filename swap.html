@@ -24,26 +24,68 @@
         .back-btn:hover { color: #818cf8; transform: translateX(-3px); }
         .header h1 { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
         .header-spacer { width: 40px; }
-        .balance-card { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(99,102,241,0.12)); border: 1px solid rgba(16,185,129,0.25); border-radius: 20px; padding: 20px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; overflow: hidden; }
-        .balance-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(16,185,129,0.15), transparent); border-radius: 50%; animation: balanceGlow 4s infinite ease-in-out; }
+
+        /* Balance Card - Same as home */
+        .balance-card {
+            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+            border: 1px solid rgba(99,102,241,0.25);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 18px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+            position: relative;
+            overflow: hidden;
+        }
+        .balance-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(139,92,246,0.2), transparent); border-radius: 50%; animation: balanceGlow 4s infinite ease-in-out; }
         @keyframes balanceGlow { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.3); opacity: 1; } }
         .balance-card .bc-label { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 500; position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }
-        .balance-card .bc-label i { color: #10b981; }
-        .balance-card .bc-amount { color: #fff; font-size: 28px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; position: relative; z-index: 1; }
+        .balance-card .bc-label .usd-tag { background: rgba(99,102,241,0.3); padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; }
+        .balance-card .bc-amount { color: #fff; font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; position: relative; z-index: 1; }
         .balance-card .bc-note { color: rgba(165,180,252,0.5); font-size: 11px; margin-top: 6px; position: relative; z-index: 1; }
+
+        /* Asset Selector */
         .section-title { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
         .section-title i { color: #818cf8; font-size: 11px; }
         .asset-selector { display: flex; gap: 8px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
         .asset-selector::-webkit-scrollbar { display: none; }
-        .asset-option { flex: 0 0 auto; padding: 12px 14px; background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: all 0.3s; min-width: 72px; }
+        .asset-option {
+            flex: 0 0 auto;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1.5px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 72px;
+        }
         .asset-option:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.3); transform: translateY(-2px); }
         .asset-option.active { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.5); box-shadow: 0 4px 20px rgba(99,102,241,0.2); }
         .asset-option img { width: 32px; height: 32px; border-radius: 50%; transition: all 0.3s; }
         .asset-option.active img { transform: scale(1.1); }
         .asset-option .ao-name { color: #fff; font-size: 12px; font-weight: 700; }
         .asset-option .ao-sub { color: rgba(165,180,252,0.5); font-size: 9px; }
-        .swap-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 20px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
-        .swap-box { background: rgba(0,0,0,0.3); border: 1.5px solid rgba(99,102,241,0.2); border-radius: 16px; padding: 16px; margin-bottom: 12px; transition: all 0.3s; }
+
+        /* Swap Card */
+        .swap-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+        }
+        .swap-box {
+            background: rgba(0,0,0,0.3);
+            border: 1.5px solid rgba(99,102,241,0.2);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
         .swap-box:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
         .swap-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .swap-box-label { color: rgba(165,180,252,0.6); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -51,17 +93,61 @@
         .swap-box-balance span { color: #818cf8; font-weight: 600; cursor: pointer; }
         .swap-box-balance span:hover { color: #a5b4fc; }
         .swap-input-row { display: flex; align-items: center; gap: 10px; }
-        .swap-input { flex: 1; background: transparent; border: none; color: #fff; font-size: 22px; font-weight: 700; font-family: 'Inter', sans-serif; outline: none; min-width: 0; }
+        .swap-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            min-width: 0;
+        }
         .swap-input::placeholder { color: rgba(165,180,252,0.3); }
-        .asset-selector-btn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3); border-radius: 12px; cursor: pointer; transition: all 0.3s; white-space: nowrap; }
+        .asset-selector-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(99,102,241,0.15);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
         .asset-selector-btn:hover { background: rgba(99,102,241,0.25); }
         .asset-selector-btn img { width: 24px; height: 24px; border-radius: 50%; }
         .asset-selector-btn .asb-name { color: #fff; font-size: 13px; font-weight: 700; }
         .asset-selector-btn i { color: #818cf8; font-size: 10px; }
+
+        /* Swap Arrow */
         .swap-arrow-wrap { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 2; }
-        .swap-arrow-btn { width: 44px; height: 44px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: 4px solid #0d1137; border-radius: 12px; color: #fff; font-size: 16px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .swap-arrow-btn {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: 4px solid #0d1137;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
         .swap-arrow-btn:hover { transform: rotate(180deg); background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
-        .fee-breakdown { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+
+        /* Fee Breakdown */
+        .fee-breakdown {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both;
+        }
         .fee-breakdown .fb-title { color: rgba(199,210,254,0.7); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
         .fee-breakdown .fb-title i { color: #818cf8; }
         .fee-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
@@ -72,12 +158,37 @@
         .fee-row.total { padding-top: 12px; margin-top: 4px; }
         .fee-row.total .fr-label { color: #fff; font-size: 13px; font-weight: 600; }
         .fee-row.total .fr-value { color: #10b981; font-size: 16px; font-weight: 800; }
-        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #10b981, #059669); border: none; border-radius: 14px; color: #fff; font-size: 15px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 25px rgba(16,185,129,0.35); animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(16,185,129,0.35);
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
         .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(16,185,129,0.5); }
         .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Message */
         .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 10px; }
         .message.show { display: flex; }
         .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
+        .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
+
+        /* Asset Modal */
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 1000; display: none; justify-content: center; align-items: flex-end; opacity: 0; transition: opacity 0.3s; }
         .modal-overlay.active { display: flex; opacity: 1; }
         .modal-content { width: 100%; max-width: 430px; background: linear-gradient(180deg, #12164a 0%, #0d1137 100%); border-radius: 24px 24px 0 0; padding: 24px 20px 40px; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); max-height: 70vh; overflow-y: auto; border-top: 1px solid rgba(99,102,241,0.3); }
@@ -93,6 +204,8 @@
         .modal-asset-item .mai-name { color: #fff; font-size: 14px; font-weight: 600; }
         .modal-asset-item .mai-chain { color: rgba(165,180,252,0.5); font-size: 11px; }
         .modal-asset-item .mai-balance { color: #818cf8; font-size: 13px; font-weight: 700; }
+
+        /* Success Overlay */
         .success-overlay { position: fixed; inset: 0; background: rgba(10,14,39,0.95); backdrop-filter: blur(10px); z-index: 1000; display: none; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 30px; }
         .success-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
         .success-icon { width: 100px; height: 100px; border-radius: 50%; background: rgba(16,185,129,0.15); border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; font-size: 44px; color: #10b981; animation: successPop 0.5s cubic-bezier(0.16,1,0.3,1); }
@@ -101,6 +214,7 @@
         .success-overlay p { color: rgba(165,180,252,0.7); font-size: 14px; text-align: center; line-height: 1.5; }
         .success-overlay .back-home { padding: 14px 32px; background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.4); border-radius: 12px; color: #818cf8; text-decoration: none; font-weight: 700; font-size: 14px; transition: all 0.3s; margin-top: 10px; }
         .success-overlay .back-home:hover { background: rgba(99,102,241,0.3); }
+
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
         .nav-item:hover { background: rgba(99,102,241,0.1); }
@@ -120,15 +234,18 @@
                 <div class="header-spacer"></div>
             </div>
 
+            <!-- Balance Card - SAME as home.html -->
             <div class="balance-card">
-                <div class="bc-label"><i class="fas fa-wallet"></i> Available Balance</div>
+                <div class="bc-label"><i class="fas fa-wallet"></i> Available Balance <span class="usd-tag">USD</span></div>
                 <div class="bc-amount" id="availBalance">$0.00</div>
                 <div class="bc-note">Swap fee: 1% per transaction</div>
             </div>
 
+            <!-- Asset Selector -->
             <div class="section-title"><i class="fas fa-coins"></i> Select Asset to Swap</div>
             <div class="asset-selector" id="assetSelector"></div>
 
+            <!-- Swap Card -->
             <div class="swap-card">
                 <div class="swap-box">
                     <div class="swap-box-header">
@@ -165,6 +282,7 @@
                 </div>
             </div>
 
+            <!-- Fee Breakdown -->
             <div class="fee-breakdown" id="feeBreakdown" style="display:none;">
                 <div class="fb-title"><i class="fas fa-receipt"></i> Swap Summary</div>
                 <div class="fee-row">
@@ -215,7 +333,7 @@
         <a href="home.html" class="back-home">Back to Home</a>
     </div>
 
-    <!-- Classic script: UI logic (runs first, defines globals) -->
+    <!-- Classic script: UI logic -->
     <script>
         const SWAP_ASSETS = [
             { key: 'usdt', name: 'USDT', symbol: 'USDT', chain: 'Tron Network (TRC20)', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', price: 1.0001 },
@@ -225,7 +343,6 @@
             { key: 'bnb', name: 'BNB', symbol: 'BNB', chain: 'BNB Smart Chain', logo: 'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png', price: 562.87 }
         ];
 
-        // Shared state on window so module script can read/write it
         window.SWAP_ASSETS = SWAP_ASSETS;
         window.assetPrices = {};
         SWAP_ASSETS.forEach(a => { window.assetPrices[a.key] = a.price; });
@@ -234,7 +351,6 @@
         window.selectedFrom = 'usdt';
         window.selectedTo = 'trx';
 
-        // Pre-select from URL (?from=sol etc.)
         const urlParams = new URLSearchParams(window.location.search);
         const preFrom = urlParams.get('from');
         if (preFrom && SWAP_ASSETS.find(a => a.key === preFrom)) {
@@ -298,14 +414,12 @@
                 toInput.value = '';
                 return;
             }
-
             const fromPrice = window.assetPrices[window.selectedFrom];
             const toPrice = window.assetPrices[window.selectedTo];
             const amountUSD = amount * fromPrice;
             const fee = amountUSD * 0.01;
             const receiveUSD = amountUSD - fee;
             const receiveAmount = receiveUSD / toPrice;
-
             document.getElementById('fbSend').textContent = amount.toFixed(4) + ' ' + window.selectedFrom.toUpperCase();
             document.getElementById('fbFee').textContent = '-$' + fee.toFixed(2);
             document.getElementById('fbRate').textContent = '1 ' + window.selectedFrom.toUpperCase() + ' = ' + (fromPrice / toPrice).toFixed(4) + ' ' + window.selectedTo.toUpperCase();
@@ -341,10 +455,10 @@
                 item.className = 'modal-asset-item' + (isSelected ? ' selected' : '');
                 item.onclick = () => {
                     if (modalTarget === 'from') {
-                        if (asset.key === window.selectedTo) { showMessage('Cannot select same asset.', 'error'); return; }
+                        if (asset.key === window.selectedTo) { window.showMessage('Cannot select same asset.', 'error'); return; }
                         window.selectedFrom = asset.key;
                     } else {
-                        if (asset.key === window.selectedFrom) { showMessage('Cannot select same asset.', 'error'); return; }
+                        if (asset.key === window.selectedFrom) { window.showMessage('Cannot select same asset.', 'error'); return; }
                         window.selectedTo = asset.key;
                     }
                     modal.classList.remove('active');
@@ -378,17 +492,15 @@
             if (typeof window.submitSwap === 'function') {
                 window.submitSwap();
             } else {
-                window.showMessage('Connecting to wallet... please wait.', 'error');
+                window.showMessage('Connecting... please wait.', 'error');
             }
         };
 
-        // Expose refreshers so module script can call them after data loads
         window.refreshSwapUI = function() {
             renderAssetSelector();
             updateAssetDisplay();
         };
 
-        // Initial render
         renderAssetSelector();
         updateAssetDisplay();
     </script>
@@ -397,7 +509,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -413,6 +525,14 @@
         const db = getFirestore(app);
 
         let currentUser = null;
+
+        // ✅ SAME PRICES AS HOME.HTML
+        const PRICES = { usdt: 1.0001, trx: 0.3002, eth: 3245.62, sol: 142.58, bnb: 562.87 };
+
+        // ✅ SAME COMPUTE FUNCTION AS HOME.HTML
+        function computeBalance(h) {
+            return (h.usdt * PRICES.usdt) + (h.trx * PRICES.trx) + (h.eth * PRICES.eth) + (h.sol * PRICES.sol) + (h.bnb * PRICES.bnb);
+        }
 
         onAuthStateChanged(auth, (user) => {
             if (!user) {
@@ -433,15 +553,24 @@
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
-                    window.currentBalance = parseFloat(data.balance) || 0;
+                    const h = data.holdings || {};
+
+                    // ✅ SAME HOLDINGS READING AS HOME.HTML
                     window.currentHoldings = {
-                        usdt: parseFloat(data.holdings?.usdt) || 0,
-                        trx: parseFloat(data.holdings?.trx) || 0,
-                        eth: parseFloat(data.holdings?.eth) || 0,
-                        sol: parseFloat(data.holdings?.sol) || 0,
-                        bnb: parseFloat(data.holdings?.bnb) || 0
+                        usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
+                        trx: parseFloat(h.trx ?? h.TRX ?? 0),
+                        eth: parseFloat(h.eth ?? h.ETH ?? 0),
+                        sol: parseFloat(h.sol ?? h.SOL ?? 0),
+                        bnb: parseFloat(h.bnb ?? h.BNB ?? 0)
                     };
+
+                    // ✅ BALANCE = COMPUTED FROM HOLDINGS (SAME AS HOME)
+                    window.currentBalance = computeBalance(window.currentHoldings);
+
                     document.getElementById('availBalance').textContent = '$' + window.currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                    console.log('📊 Swap - Holdings:', window.currentHoldings, '→ Balance: $' + window.currentBalance.toFixed(2));
+
                     if (typeof window.refreshSwapUI === 'function') window.refreshSwapUI();
                 }
             });
@@ -460,8 +589,8 @@
             const fromHolding = window.currentHoldings[fromAsset] || 0;
             if (amount > fromHolding) { return window.showMessage('Insufficient ' + fromAsset.toUpperCase() + ' balance.', 'error'); }
 
-            const fromPrice = window.assetPrices[fromAsset];
-            const toPrice = window.assetPrices[toAsset];
+            const fromPrice = PRICES[fromAsset];
+            const toPrice = PRICES[toAsset];
             const amountUSD = amount * fromPrice;
             const fee = amountUSD * 0.01;
             const receiveAmount = (amountUSD - fee) / toPrice;
@@ -476,8 +605,8 @@
                 newHoldings[fromAsset] = (newHoldings[fromAsset] || 0) - amount;
                 newHoldings[toAsset] = (newHoldings[toAsset] || 0) + receiveAmount;
 
+                // ✅ ONLY UPDATE HOLDINGS - DO NOT TOUCH BALANCE FIELD
                 await updateDoc(userRef, {
-                    balance: increment(-fee),
                     holdings: newHoldings
                 });
 
