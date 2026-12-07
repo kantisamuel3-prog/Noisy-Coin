@@ -149,7 +149,6 @@
         .nm-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
         .nm-btn:active { transform: translateY(0) scale(0.98); }
 
-        /* ===== FIXED BOTTOM NAV (same as home/history/nft) ===== */
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10, 14, 39, 0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99, 102, 241, 0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
         .nav-item:hover { background: rgba(99, 102, 241, 0.1); }
@@ -191,7 +190,6 @@
             </div>
 
             <div class="stats-grid">
-                <!-- ⭐ BNB Balance Card (live) -->
                 <div class="stat-card">
                     <div class="stat-header">
                         <div class="stat-label">BNB Balance</div>
@@ -200,7 +198,6 @@
                     <div class="stat-value" id="bnbValue">$0.00</div>
                     <div class="stat-change positive" id="bnbChange"><i class="fas fa-coins"></i> 0.0000 BNB</div>
                 </div>
-                <!-- ⭐ Loss Card -->
                 <div class="stat-card">
                     <div class="stat-header">
                         <div class="stat-label">Loss</div>
@@ -296,7 +293,7 @@
         </div>
     </div>
 
-    <!-- ===== FIREBASE MODULE (BNB Live + Real-Time Update) ===== -->
+    <!-- ===== FIREBASE MODULE ===== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -317,7 +314,6 @@
 
         const BNB_PRICE = 562.87;
         window.BNB_PRICE = BNB_PRICE;
-        window._db = db;
 
         function setBnb(usd, bnbAmount) {
             window.bnbUsdValue = usd;
@@ -334,7 +330,6 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
-        // ⭐ Add profit to BNB (green candle) — real-time
         window.addProfitToBnb = async function(profitUsd) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -347,14 +342,12 @@
                 if (!snap.exists()) return false;
                 const h = snap.data().holdings || {};
                 const currentBnb = parseFloat(h.bnb ?? h.BNB ?? 0);
-                const bnbToAdd = profitUsd / BNB_PRICE;
-                const newBnb = currentBnb + bnbToAdd;
+                const newBnb = currentBnb + (profitUsd / BNB_PRICE);
                 await updateDoc(ref, { holdings: { ...h, bnb: newBnb } });
                 return true;
             } catch (e) { console.error('addProfitToBnb:', e); return false; }
         };
 
-        // ⭐ Deduct loss from BNB (red candle) — real-time
         window.deductLossFromBnb = async function(lossUsd) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -367,8 +360,7 @@
                 if (!snap.exists()) return false;
                 const h = snap.data().holdings || {};
                 const currentBnb = parseFloat(h.bnb ?? h.BNB ?? 0);
-                const bnbToDeduct = lossUsd / BNB_PRICE;
-                const newBnb = Math.max(0, currentBnb - bnbToDeduct);
+                const newBnb = Math.max(0, currentBnb - (lossUsd / BNB_PRICE));
                 await updateDoc(ref, { holdings: { ...h, bnb: newBnb } });
                 return true;
             } catch (e) { console.error('deductLossFromBnb:', e); return false; }
@@ -430,20 +422,22 @@
         let sessionTimeLeft = SESSION_DURATION, sessionActive = false;
         let sessionStartTime = 0;
 
+        // ⭐ GUARANTEED SESSION OUTCOME (0.20% - 1.90% NET)
+        let sessionStartBnb = 0;      // BNB USD value at session start
+        let targetPct = 0;            // random 0.002 - 0.019
+        let targetNetUsd = 0;         // sessionStartBnb * targetPct
+        let netApplied = 0;           // actual net added to BNB so far
+        let curBnbEstimate = 0;       // running estimate of BNB USD
+
         let candles = [];
         const MAX_CANDLES = 200;
         let currentPrice = 600;
-        let sessionProfit = 0, loss = 0;
+        let sessionProfit = 0, loss = 0;   // display accumulators
         let sessionEnded = false;
 
         function getBnbUsd() {
             if (typeof window.bnbUsdValue === 'number') return window.bnbUsdValue;
             const cached = parseFloat(localStorage.getItem('noisyCoinBnbUsd'));
-            return isNaN(cached) ? 0 : cached;
-        }
-        function getBnbAmount() {
-            if (typeof window.bnbAmountValue === 'number') return window.bnbAmountValue;
-            const cached = parseFloat(localStorage.getItem('noisyCoinBnbAmount'));
             return isNaN(cached) ? 0 : cached;
         }
 
@@ -490,7 +484,7 @@
             wasAtRightEdge = false;
         }
 
-        // ==================== TRADING (REAL-TIME BNB UPDATE) ====================
+        // ==================== TRADING (GUARANTEED NET OUTCOME) ====================
         function tickPrice() {
             const last = candles[candles.length - 1];
             let drift;
@@ -502,28 +496,34 @@
             last.low = Math.min(last.low, currentPrice);
         }
 
-        // ⭐ KEY CHANGE: Real-time BNB update on every candle close
+        // ⭐ Per-candle: green adds, red deducts — BUT net is capped & floored
         async function closeCandle() {
             const last = candles[candles.length - 1];
             const diff = last.close - last.open;
-            const currentBnbUsd = getBnbUsd();
 
             if (diff >= 0) {
-                // GREEN candle → profit (0.20% to 1.90% of BNB balance)
-                const profitPercent = 0.002 + Math.random() * 0.017; // 0.20% to 1.90%
-                const earnedProfit = currentBnbUsd * profitPercent;
-                sessionProfit += earnedProfit;
-                flashElement('bnbValue', 'green');
-                // ⭐ AUTO-ADD to BNB immediately
-                await window.addProfitToBnb(earnedProfit);
+                // GREEN → win. Cap so cumulative net never exceeds targetNetUsd
+                let win = sessionStartBnb * (0.001 + Math.random() * 0.005); // 0.10%-0.60% per candle
+                const remaining = targetNetUsd - netApplied;
+                win = Math.min(win, Math.max(0, remaining));
+                if (win > 0.00001) {
+                    await window.addProfitToBnb(win);
+                    netApplied += win;
+                    curBnbEstimate += win;
+                    sessionProfit += win;
+                    flashElement('bnbValue', 'green');
+                }
             } else {
-                // RED candle → loss (deduct from BNB)
-                const lossPercent = 0.001 + Math.random() * 0.009;
-                const earnedLoss = currentBnbUsd * lossPercent;
-                loss += earnedLoss;
-                flashElement('lossValue', 'red');
-                // ⭐ AUTO-DEDUCT from BNB immediately
-                await window.deductLossFromBnb(earnedLoss);
+                // RED → loss. Can only give back what's above the floor (startBnb)
+                const room = Math.max(0, curBnbEstimate - sessionStartBnb);
+                let lossAmt = sessionStartBnb * (0.0008 + Math.random() * 0.004); // 0.08%-0.48% per candle
+                lossAmt = Math.min(lossAmt, room);
+                if (lossAmt > 0.00001) {
+                    await window.deductLossFromBnb(lossAmt);
+                    curBnbEstimate -= lossAmt;
+                    loss += lossAmt;
+                    flashElement('lossValue', 'red');
+                }
             }
             updateStats();
             const oldMaxPan = maxPan();
@@ -566,13 +566,28 @@
             document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
         }
 
-        // ⭐ NO CLAIM — session just ends, profits already in BNB
-        function endSession() {
+        // ⭐ END: settle to EXACT target (guarantees 0.20%-1.90% net)
+        async function endSession() {
             sessionActive = false;
             isTradingMode = false;
             proMode = false;
             stopTrading();
             sessionEnded = true;
+
+            // Final settlement: bring net to exactly targetNetUsd
+            const delta = targetNetUsd - netApplied;
+            if (delta > 0.00001) {
+                await window.addProfitToBnb(delta);
+                netApplied += delta;
+                curBnbEstimate += delta;
+                sessionProfit += delta;
+            } else if (delta < -0.00001) {
+                const d = -delta;
+                await window.deductLossFromBnb(d);
+                netApplied -= d;
+                curBnbEstimate -= d;
+                loss += d;
+            }
             saveSession();
 
             const btn = document.getElementById('signalBtn');
@@ -586,57 +601,24 @@
             input.disabled = false;
             input.value = '';
 
-            // Show result modal
-            if (sessionProfit > 0 && loss > 0) {
-                const net = sessionProfit - loss;
-                showModal({
-                    type: net >= 0 ? 'success' : 'warning',
-                    icon: net >= 0 ? 'fa-chart-line' : 'fa-chart-line-down',
-                    title: net >= 0 ? 'Session Complete! 🎉' : 'Session Ended',
-                    msg: net >= 0
-                        ? 'Profits were automatically added to your BNB balance in real-time!'
-                        : 'Some losses were deducted from your BNB during the session.',
-                    details: {
-                        yourBnb: '+$' + sessionProfit.toFixed(2) + ' profit',
-                        yourClass: 'good',
-                        required: '-$' + loss.toFixed(2) + ' loss'
-                    },
-                    btnText: 'OK', tip: null
-                });
-                document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'Total Profit Added';
-                document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'Total Loss Deducted';
-            } else if (sessionProfit > 0) {
-                showModal({
-                    type: 'success', icon: 'fa-coins',
-                    title: 'Session Complete! 🎉',
-                    msg: 'All profits were automatically added to your BNB balance!',
-                    details: { yourBnb: '+$' + sessionProfit.toFixed(2), yourClass: 'good', required: '0.00% loss' },
-                    btnText: 'OK', tip: null
-                });
-                document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'Profit Added';
-                document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'Total Loss';
-            } else if (loss > 0) {
-                showModal({
-                    type: 'warning', icon: 'fa-arrow-trend-down',
-                    title: 'Session Ended',
-                    msg: 'Losses were deducted from your BNB balance during the session.',
-                    details: { yourBnb: '-$' + loss.toFixed(2), yourClass: 'bad', required: '0.00% profit' },
-                    btnText: 'OK', tip: null
-                });
-                document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'Total Loss';
-                document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'Total Profit';
-            } else {
-                showModal({
-                    type: 'warning', icon: 'fa-face-frown',
-                    title: 'Session Ended',
-                    msg: 'No significant movement this session. Try again!',
-                    btnText: 'OK', tip: null
-                });
-            }
+            const finalPct = (targetNetUsd / sessionStartBnb) * 100;
+            showModal({
+                type: 'success', icon: 'fa-coins',
+                title: 'Session Complete! 🎉',
+                msg: 'Your guaranteed net profit was added to your BNB balance. No losses this session!',
+                details: {
+                    yourBnb: '+$' + targetNetUsd.toFixed(2) + ' (' + finalPct.toFixed(2) + '%)',
+                    yourClass: 'good',
+                    required: '-$' + loss.toFixed(2) + ' (recovered)'
+                },
+                btnText: 'Awesome!', tip: null
+            });
+            document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'Net Profit Added';
+            document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'Session Losses';
 
-            // Reset after delay
             setTimeout(() => {
                 sessionProfit = 0; loss = 0;
+                netApplied = 0;
                 updateStats();
                 badge.textContent = 'READY';
                 badge.className = 'mode-badge weak';
@@ -684,6 +666,13 @@
                 badge.className = 'mode-badge weak';
             }
 
+            // ⭐ LOCK IN GUARANTEED OUTCOME: 0.20% - 1.90% of start BNB
+            sessionStartBnb = bnbUsd;
+            curBnbEstimate = bnbUsd;
+            targetPct = 0.002 + Math.random() * 0.017;   // 0.20% to 1.90%
+            targetNetUsd = sessionStartBnb * targetPct;
+            netApplied = 0;
+
             isTradingMode = true;
             sessionEnded = false;
             btn.disabled = true;
@@ -711,7 +700,6 @@
         function updateRightEdgeStatus() { const m = maxPan(); wasAtRightEdge = (panX >= m - 2); }
 
         function updateStats() {
-            // BNB card updates live via Firebase listener
             document.getElementById('lossValue').textContent = '$' + loss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const total = sessionProfit + loss || 1;
             document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-down"></i> -' + ((loss / total) * 100).toFixed(1) + '%';
@@ -731,6 +719,7 @@
                 localStorage.setItem(SESSION_KEY, JSON.stringify({
                     active: sessionActive, ended: sessionEnded, proMode,
                     startTime: sessionStartTime, duration: SESSION_DURATION,
+                    startBnb: sessionStartBnb, targetPct, targetNetUsd, netApplied, curBnbEstimate,
                     profit: sessionProfit, loss,
                     candles: candles.slice(-120).map(c => ({ open: c.open, close: c.close, high: c.high, low: c.low }))
                 }));
@@ -750,17 +739,15 @@
                 candles.push(nc);
                 if (candles.length > MAX_CANDLES) candles.shift();
                 currentPrice = nc.close;
-                const currentBnbUsd = getBnbUsd();
                 if (move >= 0) {
-                    const profitPercent = 0.002 + Math.random() * 0.017;
-                    const earnedProfit = currentBnbUsd * profitPercent;
-                    sessionProfit += earnedProfit;
-                    window.addProfitToBnb(earnedProfit);
+                    let win = sessionStartBnb * (0.001 + Math.random() * 0.005);
+                    win = Math.min(win, Math.max(0, targetNetUsd - netApplied));
+                    if (win > 0.00001) { sessionProfit += win; netApplied += win; curBnbEstimate += win; }
                 } else {
-                    const lossPercent = 0.001 + Math.random() * 0.009;
-                    const earnedLoss = currentBnbUsd * lossPercent;
-                    loss += earnedLoss;
-                    window.deductLossFromBnb(earnedLoss);
+                    const room = Math.max(0, curBnbEstimate - sessionStartBnb);
+                    let lossAmt = sessionStartBnb * (0.0008 + Math.random() * 0.004);
+                    lossAmt = Math.min(lossAmt, room);
+                    if (lossAmt > 0.00001) { loss += lossAmt; curBnbEstimate -= lossAmt; }
                 }
             }
             updateStats();
@@ -776,6 +763,11 @@
                     currentPrice = candles[candles.length - 1].close;
                 }
                 proMode = !!s.proMode;
+                sessionStartBnb = s.startBnb || 0;
+                targetPct = s.targetPct || 0;
+                targetNetUsd = s.targetNetUsd || 0;
+                netApplied = s.netApplied || 0;
+                curBnbEstimate = s.curBnbEstimate || sessionStartBnb;
                 sessionProfit = s.profit || 0;
                 loss = s.loss || 0;
                 const elapsed = (Date.now() - s.startTime) / 1000;
