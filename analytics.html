@@ -128,7 +128,7 @@
             <div class="header">
                 <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
                 <h1>Analytics</h1>
-                <button class="period-btn">7 Days</button>
+                <button class="period-btn">Trading System</button>
             </div>
 
             <div class="signal-section">
@@ -236,10 +236,57 @@
         </div>
     </div>
 
+    <!-- ===== BNB CHECKER (HIDDEN - para sa guard pa rin) ===== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
+            authDomain: "noisy-coin.firebaseapp.com",
+            projectId: "noisy-coin",
+            storageBucket: "noisy-coin.firebasestorage.app",
+            messagingSenderId: "299286233481",
+            appId: "1:299286233481:web:5054d09ff128fe29d06158"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const BNB_PRICE = 562.87;   // same reference price as home.html
+
+        // ✅ Just store the value — walang visible indicator na
+        function setBnb(usd) {
+            window.bnbUsdValue = usd;
+            localStorage.setItem('noisyCoinBnbUsd', String(usd));
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            let uid = null;
+            if (user) uid = user.uid;
+            else {
+                const stored = localStorage.getItem('noisyCoinUser');
+                if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
+            }
+            if (!uid) { setBnb(0); return; }
+
+            onSnapshot(doc(db, 'users', uid), (snap) => {
+                if (!snap.exists()) { setBnb(0); return; }
+                const d = snap.data();
+                const h = d.holdings || {};
+                const bnb = parseFloat(h.bnb ?? h.BNB ?? 0);
+                setBnb(bnb * BNB_PRICE);
+            });
+        });
+    </script>
+
     <script>
         // ==================== STATE ====================
         const VALID_SIGNAL_CODE = 'NOISY2024';
         const SESSION_DURATION = 120;
+        const MIN_BNB_USD = 50;  // ⭐ Hidden requirement — $50+ BNB needed
 
         let isTradingMode = false, proMode = false;
         let tickTimer = null, closeTimer = null, sessionTimer = null;
@@ -254,6 +301,13 @@
         // ⭐ Get home balance for profit calculation
         function getHomeBalance() {
             return parseFloat(localStorage.getItem('noisyCoinBalance')) || 354935.18;
+        }
+
+        // ⭐ Get BNB USD value (from Firebase module or localStorage fallback)
+        function getBnbUsd() {
+            if (typeof window.bnbUsdValue === 'number') return window.bnbUsdValue;
+            const cached = parseFloat(localStorage.getItem('noisyCoinBnbUsd'));
+            return isNaN(cached) ? 0 : cached;
         }
 
         // BTC/USD nasa $59,990 - $60,000 range
@@ -451,6 +505,26 @@
         // ==================== EXECUTE ====================
         function executeSignal() {
             if (sessionActive) return;
+
+            // ⭐⭐⭐ HIDDEN BNB REQUIREMENT CHECK — $50+ needed ⭐⭐⭐
+            const bnbUsd = getBnbUsd();
+            if (bnbUsd < MIN_BNB_USD) {
+                const badge = document.getElementById('modeBadge');
+                const prevText = badge.textContent;
+                const prevClass = badge.className;
+                badge.textContent = 'BNB REQUIRED';
+                badge.className = 'mode-badge ended';
+
+                alert('⚠️ Insufficient BNB!\n\nYou need at least $50 worth of BNB in your wallet to execute signal codes.\n\nYour BNB: $' + bnbUsd.toFixed(2) + '\nRequired: $50.00\n\n💡 Tip: Swap your USDT to BNB on the Swap page, or ask admin to credit your BNB holdings.');
+
+                setTimeout(() => {
+                    if (!sessionActive) {
+                        badge.textContent = prevText;
+                        badge.className = prevClass;
+                    }
+                }, 2500);
+                return;
+            }
 
             const input = document.getElementById('signalInput');
             const btn = document.getElementById('signalBtn');
