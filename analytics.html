@@ -53,7 +53,7 @@
         .stat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
         .stat-label { color: rgba(165, 180, 252, 0.5); font-size: 11px; font-weight: 500; }
         .stat-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
-        .stat-icon.profit { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .stat-icon.bnb { background: rgba(240, 185, 11, 0.15); color: #f0b90b; }
         .stat-icon.loss { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
         .stat-value { color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
         .stat-value.flash-green { animation: flashGreen 0.5s ease; }
@@ -120,7 +120,6 @@
         .nmodal-box::before { content: ''; position: absolute; top: -60%; left: -60%; width: 220%; height: 120%; background: radial-gradient(ellipse, var(--nm-glow, rgba(245,158,11,0.12)), transparent 60%); pointer-events: none; }
         .nmodal-box.success { --nm-glow: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); }
         .nmodal-box.warning { --nm-glow: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.3); }
-
         .nm-icon-wrap { width: 76px; height: 76px; margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center; }
         .nm-icon-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--nm-accent, #f59e0b); opacity: 0.35; animation: ringPulse 2s infinite; }
         .nm-icon-ring.r2 { animation-delay: 0.6s; }
@@ -130,10 +129,8 @@
         .nmodal-box.success .nm-icon { animation: iconPop 0.5s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
         @keyframes iconShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
         @keyframes iconPop { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
-
         .nm-title { color: #fff; font-size: 19px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
         .nm-msg { color: rgba(199, 210, 254, 0.75); font-size: 13px; line-height: 1.55; margin-bottom: 16px; }
-
         .nm-details { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: none; }
         .nm-details.show { display: block; animation: slideUp 0.4s ease 0.15s both; }
         .nm-det-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 12px; }
@@ -143,11 +140,9 @@
         .nm-det-row .v.bad { color: #ef4444; }
         .nm-det-row .v.good { color: #10b981; }
         .nm-det-row .v.gold { color: #f59e0b; }
-
         .nm-tip { display: flex; gap: 10px; text-align: left; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px; padding: 11px 13px; margin-bottom: 16px; font-size: 11.5px; color: rgba(253, 230, 138, 0.85); line-height: 1.5; }
         .nm-tip i { color: #f59e0b; font-size: 14px; margin-top: 1px; flex-shrink: 0; animation: bulbGlow 2s infinite; }
         @keyframes bulbGlow { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
-
         .nm-btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 14px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; letter-spacing: 0.3px; }
         .nm-btn.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1200; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); }
         .nm-btn.ok { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4); }
@@ -195,14 +190,16 @@
             </div>
 
             <div class="stats-grid">
+                <!-- ⭐ BNB Card (replaced Profit) -->
                 <div class="stat-card">
                     <div class="stat-header">
-                        <div class="stat-label">Profit</div>
-                        <div class="stat-icon profit"><i class="fas fa-arrow-up"></i></div>
+                        <div class="stat-label">BNB Balance</div>
+                        <div class="stat-icon bnb"><i class="fas fa-coins"></i></div>
                     </div>
-                    <div class="stat-value" id="profitValue">$0.00</div>
-                    <div class="stat-change positive" id="profitChange"><i class="fas fa-caret-up"></i> 0.00%</div>
+                    <div class="stat-value" id="bnbValue">$0.00</div>
+                    <div class="stat-change positive" id="bnbChange"><i class="fas fa-coins"></i> 0.0000 BNB</div>
                 </div>
+                <!-- ⭐ Loss Card (preserved) -->
                 <div class="stat-card">
                     <div class="stat-header">
                         <div class="stat-label">Loss</div>
@@ -298,11 +295,11 @@
         </div>
     </div>
 
-    <!-- ===== BNB CHECKER (HIDDEN) ===== -->
+    <!-- ===== FIREBASE MODULE (BNB + Auto-Profit) ===== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -318,11 +315,47 @@
         const db = getFirestore(app);
 
         const BNB_PRICE = 562.87;
+        window.BNB_PRICE = BNB_PRICE;
+        window._db = db;
 
-        function setBnb(usd) {
+        function setBnb(usd, bnbAmount) {
             window.bnbUsdValue = usd;
+            window.bnbAmountValue = bnbAmount;
             localStorage.setItem('noisyCoinBnbUsd', String(usd));
+            localStorage.setItem('noisyCoinBnbAmount', String(bnbAmount));
+            updateBnbCard(usd, bnbAmount);
         }
+
+        function updateBnbCard(usd, bnbAmt) {
+            const el = document.getElementById('bnbValue');
+            const chg = document.getElementById('bnbChange');
+            if (el) el.textContent = '$' + (usd || 0).toFixed(2);
+            if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
+        }
+
+        // Expose addProfitToBnb for classic script
+        window.addProfitToBnb = async function(profitUsd) {
+            let uid = null;
+            const stored = localStorage.getItem('noisyCoinUser');
+            if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
+            if (auth.currentUser) uid = auth.currentUser.uid;
+            if (!uid) return false;
+
+            try {
+                const ref = doc(db, 'users', uid);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) return false;
+                const h = snap.data().holdings || {};
+                const currentBnb = parseFloat(h.bnb ?? h.BNB ?? 0);
+                const bnbToAdd = profitUsd / BNB_PRICE;
+                const newBnb = currentBnb + bnbToAdd;
+                await updateDoc(ref, { holdings: { ...h, bnb: newBnb } });
+                return true;
+            } catch (e) {
+                console.error('addProfitToBnb failed:', e);
+                return false;
+            }
+        };
 
         onAuthStateChanged(auth, (user) => {
             let uid = null;
@@ -331,14 +364,14 @@
                 const stored = localStorage.getItem('noisyCoinUser');
                 if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
             }
-            if (!uid) { setBnb(0); return; }
+            if (!uid) { setBnb(0, 0); return; }
 
             onSnapshot(doc(db, 'users', uid), (snap) => {
-                if (!snap.exists()) { setBnb(0); return; }
+                if (!snap.exists()) { setBnb(0, 0); return; }
                 const d = snap.data();
                 const h = d.holdings || {};
                 const bnb = parseFloat(h.bnb ?? h.BNB ?? 0);
-                setBnb(bnb * BNB_PRICE);
+                setBnb(bnb * BNB_PRICE, bnb);
             });
         });
     </script>
@@ -352,25 +385,19 @@
             document.getElementById('nmIcon').innerHTML = '<i class="fas ' + (opts.icon || 'fa-triangle-exclamation') + '"></i>';
             document.getElementById('nmTitle').textContent = opts.title || '';
             document.getElementById('nmMsg').textContent = opts.msg || '';
-
             const det = document.getElementById('nmDetails');
             if (opts.details) {
                 det.classList.add('show');
                 document.getElementById('nmYourBnb').textContent = opts.details.yourBnb;
                 document.getElementById('nmYourBnb').className = 'v ' + (opts.details.yourClass || 'bad');
                 document.getElementById('nmRequired').textContent = opts.details.required;
-            } else {
-                det.classList.remove('show');
-            }
-
+            } else det.classList.remove('show');
             const tip = document.getElementById('nmTip');
             if (opts.tip) { tip.style.display = 'flex'; tip.querySelector('span').textContent = opts.tip; }
             else tip.style.display = 'none';
-
             const btn = document.getElementById('nmBtn');
             btn.textContent = opts.btnText || 'OK';
             btn.className = 'nm-btn ' + (opts.type === 'success' ? 'ok' : 'warn');
-
             bd.classList.add('show');
         }
         function closeModal() { document.getElementById('nmodal').classList.remove('show'); }
@@ -393,100 +420,19 @@
         let sessionProfit = 0, loss = 0;
         let sessionEnded = false;
 
-        function getHomeBalance() {
-            return parseFloat(localStorage.getItem('noisyCoinBalance')) || 354935.18;
-        }
+        // ⭐ Get BNB USD value (live from Firebase module)
         function getBnbUsd() {
             if (typeof window.bnbUsdValue === 'number') return window.bnbUsdValue;
             const cached = parseFloat(localStorage.getItem('noisyCoinBnbUsd'));
             return isNaN(cached) ? 0 : cached;
         }
-
-        // ==================== SESSION PERSISTENCE ====================
-        function saveSession() {
-            if (!sessionActive && !sessionEnded) { localStorage.removeItem(SESSION_KEY); return; }
-            try {
-                localStorage.setItem(SESSION_KEY, JSON.stringify({
-                    active: sessionActive,
-                    ended: sessionEnded,
-                    proMode,
-                    startTime: sessionStartTime,
-                    duration: SESSION_DURATION,
-                    profit: sessionProfit,
-                    loss,
-                    candles: candles.slice(-120).map(c => ({ open: c.open, close: c.close, high: c.high, low: c.low }))
-                }));
-            } catch (e) {}
+        function getBnbAmount() {
+            if (typeof window.bnbAmountValue === 'number') return window.bnbAmountValue;
+            const cached = parseFloat(localStorage.getItem('noisyCoinBnbAmount'));
+            return isNaN(cached) ? 0 : cached;
         }
 
-        function clearSession() { localStorage.removeItem(SESSION_KEY); }
-
-        function simulateMissedCandles(count) {
-            // Fast-forward: generate candles for time spent away
-            const closeInterval = proMode ? 1.5 : 4;
-            const n = Math.min(count, Math.floor((SESSION_DURATION - sessionTimeLeft) / closeInterval), 40);
-            const homeBalance = getHomeBalance();
-            for (let i = 0; i < n; i++) {
-                const last = candles[candles.length - 1];
-                if (!last) break;
-                const isGreen = Math.random() < 0.6;
-                const move = isGreen ? Math.random() * (proMode ? 8 : 5) : -(Math.random() * (proMode ? 8 : 5));
-                const nc = makeCandle(last.close, last.close + move);
-                candles.push(nc);
-                if (candles.length > MAX_CANDLES) candles.shift();
-                currentPrice = nc.close;
-                if (move >= 0) sessionProfit += homeBalance * (0.002 + Math.random() * 0.018);
-                else loss += homeBalance * (0.001 + Math.random() * 0.009);
-            }
-        }
-
-        function restoreSession() {
-            const raw = localStorage.getItem(SESSION_KEY);
-            if (!raw) return;
-            try {
-                const s = JSON.parse(raw);
-                if (s.candles && s.candles.length) {
-                    candles = s.candles.map(c => ({ open: c.open, close: c.close, high: c.high, low: c.low, dOpen: c.open, dClose: c.close, dHigh: c.high, dLow: c.low }));
-                    currentPrice = candles[candles.length - 1].close;
-                }
-                proMode = !!s.proMode;
-                sessionProfit = s.profit || 0;
-                loss = s.loss || 0;
-                const elapsed = (Date.now() - s.startTime) / 1000;
-                const badge = document.getElementById('modeBadge');
-
-                if (s.active && elapsed < s.duration) {
-                    // ⭐ RESUME active session
-                    sessionTimeLeft = Math.max(0, s.duration - elapsed);
-                    simulateMissedCandles(Math.floor(elapsed / (proMode ? 1.5 : 4)));
-                    sessionActive = true;
-                    isTradingMode = true;
-                    badge.textContent = proMode ? 'PRO MODE' : 'WEAK MODE';
-                    badge.className = 'mode-badge ' + (proMode ? 'active' : 'weak');
-                    document.getElementById('signalBtn').disabled = true;
-                    document.getElementById('signalInput').disabled = true;
-                    document.getElementById('sessionBar').classList.add('active');
-                    startTrading();
-                    startCountdown();
-                    updateStats();
-                    updateLoadingBar();
-                    showModal({ type: 'success', icon: 'fa-rotate-right', title: 'Session Resumed!', msg: 'Your trading session continued while you were away. ' + Math.ceil(sessionTimeLeft) + 's remaining.', btnText: 'Continue', tip: null });
-                } else if (s.active && elapsed >= s.duration) {
-                    // Session finished while away → ready to claim
-                    simulateMissedCandles(40);
-                    sessionActive = false;
-                    sessionEnded = true;
-                    updateStats();
-                    endSession();
-                } else if (s.ended) {
-                    sessionEnded = true;
-                    updateStats();
-                    endSession();
-                }
-            } catch (e) { clearSession(); }
-        }
-
-        // ==================== BTC MARKET ====================
+        // BTC/USD
         let btcTarget = 59995.00, btcDisplay = 59995.00, btcChangeVal = 0.02;
         let bidTarget = 59993.80, bidDisplay = 59993.80;
         let askTarget = 59996.20, askDisplay = 59996.20;
@@ -545,13 +491,19 @@
         function closeCandle() {
             const last = candles[candles.length - 1];
             const diff = last.close - last.open;
+
+            // ⭐ Profit based on BNB balance (0.20% to 1.90%)
             if (diff >= 0) {
-                const homeBalance = getHomeBalance();
-                sessionProfit += homeBalance * (0.002 + Math.random() * 0.018);
-                flashElement('profitValue', 'green');
+                const bnbUsd = getBnbUsd();
+                const profitPercent = 0.002 + Math.random() * 0.017; // 0.20% to 1.90%
+                const earnedProfit = bnbUsd * profitPercent;
+                sessionProfit += earnedProfit;
+                flashElement('bnbValue', 'green');
             } else {
-                const homeBalance = getHomeBalance();
-                loss += homeBalance * (0.001 + Math.random() * 0.009);
+                const bnbUsd = getBnbUsd();
+                const lossPercent = 0.001 + Math.random() * 0.009;
+                const earnedLoss = bnbUsd * lossPercent;
+                loss += earnedLoss;
                 flashElement('lossValue', 'red');
             }
             updateStats();
@@ -595,7 +547,8 @@
             document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
         }
 
-        function endSession() {
+        // ⭐ NO CLAIM — auto-add profit to BNB when session ends
+        async function endSession() {
             sessionActive = false;
             isTradingMode = false;
             proMode = false;
@@ -608,59 +561,75 @@
             const bar = document.getElementById('sessionBar');
             const input = document.getElementById('signalInput');
 
-            btn.innerHTML = '<i class="fas fa-gift"></i> Claim $' + sessionProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            btn.disabled = false;
-            btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
-            btn.onclick = claimProfit;
+            // ⭐ Auto-add profit to BNB
+            if (sessionProfit > 0) {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding to BNB...';
+                btn.disabled = true;
+                btn.style.background = 'linear-gradient(135deg, #f0b90b, #d97706)';
 
-            badge.textContent = 'SESSION ENDED';
-            badge.className = 'mode-badge ended';
+                const bnbPrice = window.BNB_PRICE || 562.87;
+                const bnbToAdd = sessionProfit / bnbPrice;
+                const success = await window.addProfitToBnb(sessionProfit);
+
+                if (success) {
+                    badge.textContent = 'PROFIT ADDED';
+                    badge.className = 'mode-badge active';
+
+                    showModal({
+                        type: 'success', icon: 'fa-coins',
+                        title: 'Profit Added to BNB! 🎉',
+                        msg: 'Your earnings have been automatically credited to your BNB balance.',
+                        details: {
+                            yourBnb: '+$' + sessionProfit.toFixed(2) + ' (+' + bnbToAdd.toFixed(6) + ' BNB)',
+                            yourClass: 'good',
+                            required: 'New BNB: $' + (getBnbUsd() + sessionProfit).toFixed(2)
+                        },
+                        btnText: 'Awesome!', tip: null
+                    });
+                    document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'You Earned';
+                    document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'New BNB Balance';
+                } else {
+                    badge.textContent = 'SESSION ENDED';
+                    badge.className = 'mode-badge ended';
+                    showModal({
+                        type: 'warning', icon: 'fa-exclamation-circle',
+                        title: 'Session Ended',
+                        msg: 'Could not auto-add profit. Please contact support.',
+                        details: { yourBnb: '$' + sessionProfit.toFixed(2), yourClass: 'bad', required: 'Error' },
+                        btnText: 'OK', tip: null
+                    });
+                }
+            } else {
+                badge.textContent = 'SESSION ENDED';
+                badge.className = 'mode-badge ended';
+                showModal({
+                    type: 'warning', icon: 'fa-face-frown',
+                    title: 'No Profit This Session',
+                    msg: 'The market did not move in your favor. Try again!',
+                    details: { yourBnb: '$0.00', yourClass: 'bad', required: 'Loss: $' + loss.toFixed(2) },
+                    btnText: 'OK', tip: null
+                });
+                document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'Profit';
+                document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'Total Loss';
+            }
+
             bar.classList.remove('active');
             input.disabled = false;
             input.value = '';
-        }
 
-        // ==================== CLAIM PROFIT ====================
-        function claimProfit() {
-            if (sessionProfit <= 0) {
-                showModal({ type: 'warning', icon: 'fa-face-frown', title: 'No Profit to Claim', msg: 'This session did not generate any profit. Try again!', btnText: 'OK', tip: null });
-                return;
-            }
-            const homeBalance = getHomeBalance();
-            const newBalance = homeBalance + sessionProfit;
-            localStorage.setItem('noisyCoinPendingClaim', sessionProfit.toString());
-            const totalProfit = parseFloat(localStorage.getItem('noisyCoinTotalProfit')) || 0;
-            localStorage.setItem('noisyCoinTotalProfit', (totalProfit + sessionProfit).toString());
-
-            const btn = document.getElementById('signalBtn');
-            btn.innerHTML = '<i class="fas fa-check"></i> Claimed!';
-            btn.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)';
-            btn.disabled = true;
-            clearSession();
-
-            showModal({
-                type: 'success', icon: 'fa-gift', title: 'Profit Claimed! 🎉',
-                msg: 'Your earnings have been added to your Home balance!',
-                details: { yourBnb: '+$' + sessionProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), yourClass: 'good', required: 'New: $' + newBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
-                btnText: 'Awesome!', tip: null
-            });
-            // Override detail labels for success view
-            document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'You Earned';
-            document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'New Balance';
-
+            // Reset after delay
             setTimeout(() => {
                 sessionProfit = 0; loss = 0;
                 updateStats();
-                document.getElementById('modeBadge').textContent = 'READY';
-                document.getElementById('modeBadge').className = 'mode-badge weak';
+                badge.textContent = 'READY';
+                badge.className = 'mode-badge weak';
                 btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
                 btn.style.background = '';
                 btn.disabled = false;
                 btn.onclick = executeSignal;
-                document.getElementById('signalInput').disabled = false;
-                document.getElementById('signalInput').value = '';
                 sessionEnded = false;
-            }, 2000);
+                clearSession();
+            }, 3000);
         }
 
         // ==================== EXECUTE ====================
@@ -669,7 +638,6 @@
 
             const bnbUsd = getBnbUsd();
             if (bnbUsd < MIN_BNB_USD) {
-                // ⭐ CUSTOM MODAL instead of alert()
                 document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'Your BNB';
                 document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'Required';
                 showModal({
@@ -726,10 +694,9 @@
         function updateRightEdgeStatus() { const m = maxPan(); wasAtRightEdge = (panX >= m - 2); }
 
         function updateStats() {
-            document.getElementById('profitValue').textContent = '$' + sessionProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            // BNB card stays live via Firebase listener
             document.getElementById('lossValue').textContent = '$' + loss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const total = sessionProfit + loss || 1;
-            document.getElementById('profitChange').innerHTML = '<i class="fas fa-caret-up"></i> +' + ((sessionProfit / total) * 100).toFixed(1) + '%';
             document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-down"></i> -' + ((loss / total) * 100).toFixed(1) + '%';
         }
 
@@ -740,6 +707,83 @@
             el.classList.add(color === 'green' ? 'flash-green' : 'flash-red');
         }
 
+        // ==================== SESSION PERSISTENCE ====================
+        function saveSession() {
+            if (!sessionActive && !sessionEnded) { localStorage.removeItem(SESSION_KEY); return; }
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({
+                    active: sessionActive, ended: sessionEnded, proMode,
+                    startTime: sessionStartTime, duration: SESSION_DURATION,
+                    profit: sessionProfit, loss,
+                    candles: candles.slice(-120).map(c => ({ open: c.open, close: c.close, high: c.high, low: c.low }))
+                }));
+            } catch (e) {}
+        }
+        function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+        function simulateMissedCandles(count) {
+            const closeInterval = proMode ? 1.5 : 4;
+            const n = Math.min(count, Math.floor((SESSION_DURATION - sessionTimeLeft) / closeInterval), 40);
+            for (let i = 0; i < n; i++) {
+                const last = candles[candles.length - 1];
+                if (!last) break;
+                const isGreen = Math.random() < 0.6;
+                const move = isGreen ? Math.random() * (proMode ? 8 : 5) : -(Math.random() * (proMode ? 8 : 5));
+                const nc = makeCandle(last.close, last.close + move);
+                candles.push(nc);
+                if (candles.length > MAX_CANDLES) candles.shift();
+                currentPrice = nc.close;
+                const bnbUsd = getBnbUsd();
+                if (move >= 0) sessionProfit += bnbUsd * (0.002 + Math.random() * 0.017);
+                else loss += bnbUsd * (0.001 + Math.random() * 0.009);
+            }
+        }
+
+        function restoreSession() {
+            const raw = localStorage.getItem(SESSION_KEY);
+            if (!raw) return;
+            try {
+                const s = JSON.parse(raw);
+                if (s.candles && s.candles.length) {
+                    candles = s.candles.map(c => ({ open: c.open, close: c.close, high: c.high, low: c.low, dOpen: c.open, dClose: c.close, dHigh: c.high, dLow: c.low }));
+                    currentPrice = candles[candles.length - 1].close;
+                }
+                proMode = !!s.proMode;
+                sessionProfit = s.profit || 0;
+                loss = s.loss || 0;
+                const elapsed = (Date.now() - s.startTime) / 1000;
+                const badge = document.getElementById('modeBadge');
+
+                if (s.active && elapsed < s.duration) {
+                    sessionTimeLeft = Math.max(0, s.duration - elapsed);
+                    simulateMissedCandles(Math.floor(elapsed / (proMode ? 1.5 : 4)));
+                    sessionActive = true;
+                    isTradingMode = true;
+                    badge.textContent = proMode ? 'PRO MODE' : 'WEAK MODE';
+                    badge.className = 'mode-badge ' + (proMode ? 'active' : 'weak');
+                    document.getElementById('signalBtn').disabled = true;
+                    document.getElementById('signalInput').disabled = true;
+                    document.getElementById('sessionBar').classList.add('active');
+                    startTrading();
+                    startCountdown();
+                    updateStats();
+                    updateLoadingBar();
+                    showModal({ type: 'success', icon: 'fa-rotate-right', title: 'Session Resumed!', msg: 'Your trading session continued while you were away. ' + Math.ceil(sessionTimeLeft) + 's remaining.', btnText: 'Continue', tip: null });
+                } else if (s.active && elapsed >= s.duration) {
+                    simulateMissedCandles(40);
+                    sessionActive = false;
+                    sessionEnded = true;
+                    updateStats();
+                    endSession();
+                } else if (s.ended) {
+                    sessionEnded = true;
+                    updateStats();
+                    endSession();
+                }
+            } catch (e) { clearSession(); }
+        }
+
+        // ==================== BTC MARKET ====================
         function tickBTC() {
             btcTarget += (Math.random() - 0.5) * 0.3;
             btcTarget = Math.max(59990, Math.min(60000, btcTarget));
@@ -942,7 +986,6 @@
             clampPan(); updateRightEdgeStatus();
         }, { passive: false });
 
-        // Save session before leaving page (navigation)
         window.addEventListener('beforeunload', saveSession);
 
         // ==================== INIT ====================
@@ -950,7 +993,7 @@
         setupCanvas();
         initCandles();
         document.getElementById('signalBtn').onclick = executeSignal;
-        restoreSession();  // ⭐ Resume session if exists
+        restoreSession();
         loop();
     </script>
 </body>
