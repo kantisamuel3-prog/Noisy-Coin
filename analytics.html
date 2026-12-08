@@ -310,7 +310,6 @@
         const BNB_PRICE = 562.87;
         window.BNB_PRICE = BNB_PRICE;
 
-        // ⭐ Flag: kung may active session, huwag i-reset ang BNB kahit mag-logout
         function hasActiveSession() {
             try {
                 const raw = localStorage.getItem('noisyCoinTradingSession');
@@ -389,7 +388,6 @@
                 if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
             }
             if (!uid) {
-                // ⭐ Kung may active session, huwag i-reset — gamitin ang last known values
                 if (hasActiveSession()) {
                     const cachedUsd = parseFloat(localStorage.getItem('noisyCoinBnbUsd')) || 0;
                     const cachedBnb = parseFloat(localStorage.getItem('noisyCoinBnbAmount')) || 0;
@@ -496,7 +494,6 @@
             document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-down"></i> -' + pct.toFixed(2) + '%';
         }
 
-        // ⭐ LIVE BNB COUNT-UP
         function renderLiveBnb() {
             if (sessionActive && predeterminedProfitBnb > 0) {
                 window.__bnbAnimating = true;
@@ -617,7 +614,6 @@
             document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
         }
 
-        // ⭐ END SESSION — USD values sa modal
         async function endSession() {
             sessionActive = false;
             isTradingMode = false;
@@ -626,10 +622,11 @@
             sessionEnded = true;
             window.__bnbAnimating = false;
 
-            const finalProfitBnb = predeterminedProfitBnb;
-            const finalProfitUsd = finalProfitBnb * window.BNB_PRICE;
-            const initialBalanceUsd = bnbAtSessionStart * window.BNB_PRICE;
-            const newBalanceUsd = (bnbAtSessionStart + finalProfitBnb) * window.BNB_PRICE;
+            const finalProfitBnb = predeterminedProfitBnb || 0;
+            const bnbPrice = window.BNB_PRICE || 562.87;
+            const finalProfitUsd = finalProfitBnb * bnbPrice;
+            const initialBalanceUsd = bnbAtSessionStart * bnbPrice;
+            const newBalanceUsd = (bnbAtSessionStart + finalProfitBnb) * bnbPrice;
 
             if (finalProfitBnb > 0 && typeof window.addProfitToBnb === 'function') {
                 await window.addProfitToBnb(finalProfitBnb);
@@ -660,7 +657,6 @@
 
             flashElement('bnbValue', 'green');
 
-            // ⭐ MODAL: USD BALANCE (hindi BNB)
             showModal({
                 type: 'success',
                 icon: 'fa-circle-check',
@@ -795,7 +791,7 @@
             updateLossDisplay();
         }
 
-        // ⭐ AUTO-RESUME — walang modal, patuloy agad ang session
+        // ⭐ FIXED RESTORE: i-adjust ang sessionStartTime para hindi magka-issue sa elapsed time
         function restoreSession() {
             const raw = localStorage.getItem(SESSION_KEY);
             if (!raw) return;
@@ -816,8 +812,11 @@
                 const badge = document.getElementById('modeBadge');
 
                 if (s.active && elapsed < s.duration) {
-                    // ⭐ AUTO-RESUME — walang modal, patuloy agad
+                    // ⭐ FIX: I-adjust ang sessionStartTime based sa natirang time
+                    // Para kapag nag-save ulit, hindi magka-issue ang elapsed time calculation
                     sessionTimeLeft = Math.max(0, s.duration - elapsed);
+                    sessionStartTime = Date.now() - (sessionTimeLeft * 1000);
+                    
                     simulateMissedCandles(Math.floor(elapsed / (proMode ? 1.5 : 4)));
                     sessionActive = true;
                     isTradingMode = true;
@@ -829,15 +828,12 @@
                     startTrading();
                     startCountdown();
                     updateLoadingBar();
-                    // ⭐ WALANG MODAL — patuloy agad ang trading
                 } else if (s.active && elapsed >= s.duration) {
-                    // Session natapos na habang wala sa page
                     simulateMissedCandles(40);
                     sessionActive = false;
                     sessionEnded = true;
                     endSession();
                 } else if (s.ended) {
-                    // Display ended state na lang
                     sessionEnded = true;
                     badge.textContent = 'SESSION ENDED';
                     badge.className = 'mode-badge ended';
