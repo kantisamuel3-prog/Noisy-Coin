@@ -188,7 +188,6 @@
                 </div>
             </div>
 
-            <!-- ⭐ Session Profit card TINANGGAL — BNB Balance na lang ang live-upgrade, plus Session Loss -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-header">
@@ -198,6 +197,7 @@
                     <div class="stat-value" id="bnbValue">$0.00</div>
                     <div class="stat-change positive" id="bnbChange"><i class="fas fa-coins"></i> 0.0000 BNB</div>
                 </div>
+                <!-- ⭐ SESSION LOSS — gumagana na! Nagda-dagdag kapag red candle (design only) -->
                 <div class="stat-card">
                     <div class="stat-header">
                         <div class="stat-label">Session Loss</div>
@@ -274,7 +274,6 @@
         </div>
     </div>
 
-    <!-- ⭐ MODAL: dynamic rows (Profit / Previous / New Balance + Confirm) -->
     <div class="nmodal-backdrop" id="nmodal">
         <div class="nmodal-box" id="nmodalBox">
             <div class="nm-icon-wrap">
@@ -397,7 +396,6 @@
     <script>
         let pendingReset = null;
 
-        // ⭐ showModal — dynamic rows version
         function showModal(opts) {
             const bd = document.getElementById('nmodal');
             const box = document.getElementById('nmodalBox');
@@ -449,6 +447,9 @@
         let predeterminedProfitBnb = 0;
         let bnbAtSessionStart = 0;
 
+        // ⭐ FAKE SESSION LOSS (design only — hindi talaga bawasan ang BNB)
+        let sessionLoss = 0;
+
         let candles = [];
         const MAX_CANDLES = 200;
         let currentPrice = 600;
@@ -474,6 +475,14 @@
             predeterminedProfitBnb = bnbBal * (predeterminedPercent / 100);
             bnbAtSessionStart = bnbBal;
             console.log('[System] Pre-decided:', predeterminedPercent + '% =', predeterminedProfitBnb.toFixed(6), 'BNB');
+        }
+
+        // ⭐ UPDATE SESSION LOSS DISPLAY (design only)
+        function updateLossDisplay() {
+            document.getElementById('lossValue').textContent = '$' + sessionLoss.toFixed(2);
+            const bnbUsd = getBnbUsd() || 1;
+            const pct = (sessionLoss / bnbUsd) * 100;
+            document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-down"></i> -' + pct.toFixed(2) + '%';
         }
 
         // ⭐ LIVE BNB COUNT-UP — BNB Balance card dahan-dahang tumataas habang nag-rurun ang session
@@ -534,7 +543,7 @@
             wasAtRightEdge = false;
         }
 
-        // ⭐ VISUAL ONLY — candles animate, walang per-candle profit/loss
+        // ⭐ VISUAL ONLY — candles animate, walang per-candle profit/loss sa balance
         function tickPrice() {
             const last = candles[candles.length - 1];
             let drift;
@@ -557,6 +566,15 @@
             candles.push(nc);
             if (candles.length > MAX_CANDLES) candles.shift();
             if (atRightEdge) panX = maxPan();
+
+            // ⭐ RED CANDLE → magdagdag ng FAKE loss sa Session Loss card (design only!)
+            if (sessionActive && last.close < last.open) {
+                const bnbUsd = getBnbUsd();
+                const lossPct = 0.0001 + Math.random() * 0.0007; // 0.01%–0.08% per red candle
+                sessionLoss += bnbUsd * lossPct;
+                flashElement('lossValue', 'red');
+                updateLossDisplay();
+            }
             saveSession();
         }
 
@@ -602,7 +620,7 @@
             const finalProfitBnb = predeterminedProfitBnb;
             const newBnbBalance = bnbAtSessionStart + finalProfitBnb;
 
-            // ⭐ ADD PROFIT TO FIREBASE (silent)
+            // ⭐ ADD PROFIT TO FIREBASE (silent) — ang FAKE loss ay HINDI idid deduct!
             if (finalProfitBnb > 0 && typeof window.addProfitToBnb === 'function') {
                 await window.addProfitToBnb(finalProfitBnb);
             }
@@ -633,7 +651,7 @@
 
             flashElement('bnbValue', 'green');
 
-            // ⭐ NEW MODAL: Profit + Previous Balance + New Balance + Confirm
+            // ⭐ MODAL: Profit + Previous Balance + New Balance + Confirm
             showModal({
                 type: 'success',
                 icon: 'fa-circle-check',
@@ -647,10 +665,12 @@
                 btnText: 'Confirm',
                 tip: null,
                 onConfirm: function() {
-                    // Reset UI only after Confirm
+                    // Reset UI only after Confirm — kasama na ang fake loss display
                     predeterminedPercent = 0;
                     predeterminedProfitBnb = 0;
                     bnbAtSessionStart = 0;
+                    sessionLoss = 0;
+                    updateLossDisplay();
                     sessionEnded = false;
                     badge.textContent = 'READY';
                     badge.className = 'mode-badge weak';
@@ -700,8 +720,10 @@
                 badge.className = 'mode-badge weak';
             }
 
-            // ⭐ PRE-DECIDE PROFIT SILENTLY
+            // ⭐ PRE-DECIDE PROFIT SILENTLY + reset fake loss
             decideProfitPercent();
+            sessionLoss = 0;
+            updateLossDisplay();
 
             isTradingMode = true;
             sessionEnded = false;
@@ -739,6 +761,7 @@
                     predeterminedPercent: predeterminedPercent,
                     predeterminedProfitBnb: predeterminedProfitBnb,
                     bnbAtSessionStart: bnbAtSessionStart,
+                    sessionLoss: sessionLoss,
                     candles: candles.slice(-120).map(c => ({ open: c.open, close: c.close, high: c.high, low: c.low }))
                 }));
             } catch (e) {}
@@ -757,7 +780,13 @@
                 candles.push(nc);
                 if (candles.length > MAX_CANDLES) candles.shift();
                 currentPrice = nc.close;
+                // ⭐ FAKE loss sa missed red candles din (design only)
+                if (!isGreen) {
+                    const bnbUsd = getBnbUsd();
+                    sessionLoss += bnbUsd * (0.0001 + Math.random() * 0.0007);
+                }
             }
+            updateLossDisplay();
         }
 
         function restoreSession() {
@@ -773,6 +802,8 @@
                 predeterminedPercent = s.predeterminedPercent || 0;
                 predeterminedProfitBnb = s.predeterminedProfitBnb || 0;
                 bnbAtSessionStart = s.bnbAtSessionStart || 0;
+                sessionLoss = s.sessionLoss || 0;
+                updateLossDisplay();
 
                 const elapsed = (Date.now() - s.startTime) / 1000;
                 const badge = document.getElementById('modeBadge');
@@ -1009,6 +1040,7 @@
         window.addEventListener('resize', setupCanvas);
         setupCanvas();
         initCandles();
+        updateLossDisplay();
         document.getElementById('signalBtn').onclick = executeSignal;
         restoreSession();
         loop();
