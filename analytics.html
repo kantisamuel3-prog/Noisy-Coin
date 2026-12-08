@@ -36,14 +36,6 @@
         .signal-btn { padding: 12px 20px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 10px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; white-space: nowrap; letter-spacing: 0.5px; }
         .signal-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4); }
         .signal-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; background: rgba(99, 102, 241, 0.3); }
-
-        /* ⭐ PREDICTED PROFIT DISPLAY */
-        .predicted-profit { display: none; margin-top: 10px; padding: 10px 14px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px; text-align: center; }
-        .predicted-profit.show { display: block; animation: slideUp 0.4s ease both; }
-        .predicted-profit .pp-label { color: rgba(16, 185, 129, 0.7); font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-        .predicted-profit .pp-value { color: #10b981; font-size: 22px; font-weight: 800; margin-top: 2px; }
-        .predicted-profit .pp-detail { color: rgba(165, 180, 252, 0.5); font-size: 11px; margin-top: 4px; }
-
         .session-bar { display: none; margin-top: 12px; }
         .session-bar.active { display: block; }
         .session-bar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -185,14 +177,6 @@
                     <input type="text" class="signal-input" id="signalInput" placeholder="Enter signal code..." autocomplete="off">
                     <button class="signal-btn" id="signalBtn" onclick="executeSignal()"><i class="fas fa-bolt"></i> Execute</button>
                 </div>
-
-                <!-- ⭐ PREDICTED PROFIT - shows the pre-decided % -->
-                <div class="predicted-profit" id="predictedProfit">
-                    <div class="pp-label">Pre-Decided Profit</div>
-                    <div class="pp-value" id="ppPercent">0.20%</div>
-                    <div class="pp-detail" id="ppDetail">≈ +0.14 BNB on 70.00 BNB balance</div>
-                </div>
-
                 <div class="session-bar" id="sessionBar">
                     <div class="session-bar-header">
                         <div class="session-bar-label"><i class="fas fa-circle-notch"></i> SESSION ACTIVE</div>
@@ -218,8 +202,8 @@
                         <div class="stat-label">Session Profit</div>
                         <div class="stat-icon loss" style="background:rgba(16,185,129,0.15);color:#10b981"><i class="fas fa-arrow-up"></i></div>
                     </div>
-                    <div class="stat-value" id="lossValue">$0.00</div>
-                    <div class="stat-change positive" id="lossChange"><i class="fas fa-caret-up"></i> 0.00%</div>
+                    <div class="stat-value" id="profitDisplay">$0.00</div>
+                    <div class="stat-change positive" id="profitChange"><i class="fas fa-caret-up"></i> 0.00%</div>
                 </div>
             </div>
 
@@ -344,7 +328,7 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
-        // ⭐ ADD EXACT PROFIT TO BNB IN FIREBASE
+        // ⭐ ADD EXACT PRE-DECIDED PROFIT TO BNB IN FIREBASE
         window.addProfitToBnb = async function(profitBnbAmount) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -359,12 +343,12 @@
                 const currentBnb = parseFloat(h.bnb ?? h.BNB ?? 0);
                 const newBnb = currentBnb + profitBnbAmount;
                 await updateDoc(ref, { holdings: { ...h, bnb: newBnb } });
-                console.log('Firebase updated: BNB', currentBnb, '→', newBnb, '(+' + profitBnbAmount.toFixed(6) + ')');
+                console.log('[Firebase] BNB updated:', currentBnb.toFixed(6), '→', newBnb.toFixed(6), '(+' + profitBnbAmount.toFixed(6) + ')');
                 return true;
-            } catch (e) { console.error('Firebase addProfit error:', e); return false; }
+            } catch (e) { console.error('[Firebase] addProfit error:', e); return false; }
         };
 
-        // ⭐ LOG SIGNAL RESULT TO FIREBASE (for tracking)
+        // ⭐ LOG SIGNAL RESULT TO FIREBASE (makikita mo dito sa Firestore)
         window.logSignalResult = async function(result) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -386,10 +370,10 @@
                     bnbAfter: result.bnbAfter,
                     sessionDuration: result.duration || 120
                 });
-                // Keep last 50 logs
                 const trimmed = logs.slice(-50);
                 await updateDoc(ref, { signalLogs: trimmed });
-            } catch (e) { console.error('Firebase log error:', e); }
+                console.log('[Firebase] Signal logged to signalLogs:', result);
+            } catch (e) { console.error('[Firebase] logSignal error:', e); }
         };
 
         onAuthStateChanged(auth, (user) => {
@@ -441,7 +425,7 @@
         const MIN_BNB_USD = 50;
         const SESSION_KEY = 'noisyCoinTradingSession';
 
-        // ⭐ PRE-DECIDED PROFIT PERCENTAGES (the system decides before session starts)
+        // ⭐ PRE-DECIDED PROFIT PERCENTAGES (hidden from user, only in Firebase)
         const PROFIT_PERCENTAGES = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50, 0.60, 0.75, 1.00, 1.50, 2.00];
 
         let isTradingMode = false, proMode = false;
@@ -449,10 +433,10 @@
         let sessionTimeLeft = SESSION_DURATION, sessionActive = false;
         let sessionStartTime = 0;
 
-        // ⭐ PRE-DECIDED VALUES (set when signal is executed)
-        let predeterminedPercent = 0;       // e.g. 0.20 means 0.20%
-        let predeterminedProfitBnb = 0;     // e.g. 0.14 BNB
-        let bnbAtSessionStart = 0;          // BNB balance when session started
+        // ⭐ PRE-DECIDED VALUES (silent, not shown to user)
+        let predeterminedPercent = 0;
+        let predeterminedProfitBnb = 0;
+        let bnbAtSessionStart = 0;
 
         let candles = [];
         const MAX_CANDLES = 200;
@@ -473,34 +457,15 @@
             return isNaN(cached) ? 0 : cached;
         }
 
-        // ⭐ DECIDE PROFIT PERCENTAGE — called when signal is executed
+        // ⭐ DECIDE PROFIT PERCENTAGE — silent, no UI display
         function decideProfitPercent() {
-            // Pick a random percentage from the list
             const idx = Math.floor(Math.random() * PROFIT_PERCENTAGES.length);
             predeterminedPercent = PROFIT_PERCENTAGES[idx];
-
-            // Calculate exact BNB profit
             const bnbBal = getBnbAmount();
             predeterminedProfitBnb = bnbBal * (predeterminedPercent / 100);
-
-            // Store BNB at session start for logging
             bnbAtSessionStart = bnbBal;
-
-            // Show the predicted profit UI
-            showPredictedProfit();
-        }
-
-        function showPredictedProfit() {
-            const pp = document.getElementById('predictedProfit');
-            const ppPct = document.getElementById('ppPercent');
-            const ppDet = document.getElementById('ppDetail');
-            pp.classList.add('show');
-            ppPct.textContent = '+' + predeterminedPercent.toFixed(2) + '%';
-            ppDet.textContent = '≈ +' + predeterminedProfitBnb.toFixed(6) + ' BNB on ' + bnbAtSessionStart.toFixed(4) + ' BNB balance';
-        }
-
-        function hidePredictedProfit() {
-            document.getElementById('predictedProfit').classList.remove('show');
+            // NO UI update — purely silent, only Firebase will show it
+            console.log('[System] Pre-decided profit:', predeterminedPercent + '%', '=', predeterminedProfitBnb.toFixed(6), 'BNB');
         }
 
         let btcTarget = 59995.00, btcDisplay = 59995.00, btcChangeVal = 0.02;
@@ -545,8 +510,7 @@
             wasAtRightEdge = false;
         }
 
-        // ⭐ VISUAL ONLY — candles move but NO real profit/loss per candle
-        // The actual profit is predetermined and applied at session end
+        // ⭐ VISUAL ONLY — candles animate but NO profit calculation per candle
         function tickPrice() {
             const last = candles[candles.length - 1];
             let drift;
@@ -562,7 +526,7 @@
         }
 
         async function closeCandle() {
-            // Visual candle close — NO profit/loss calculation here
+            // Visual candle close only — no profit/loss here
             const last = candles[candles.length - 1];
             const oldMaxPan = maxPan();
             const atRightEdge = (panX >= oldMaxPan - 2);
@@ -608,7 +572,7 @@
             document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
         }
 
-        // ⭐ END SESSION — apply the PRE-DECIDED profit to Firebase
+        // ⭐ END SESSION — apply PRE-DECIDED profit to Firebase (hidden from user UI)
         async function endSession() {
             sessionActive = false;
             isTradingMode = false;
@@ -616,21 +580,19 @@
             stopTrading();
             sessionEnded = true;
 
-            // Calculate final exact profit
             const finalProfitBnb = predeterminedProfitBnb;
             const finalProfitUsd = finalProfitBnb * window.BNB_PRICE;
             const newBnbBalance = bnbAtSessionStart + finalProfitBnb;
 
-            // Update stats display
             sessionProfit = finalProfitUsd;
             updateStats();
 
-            // ⭐ ADD PROFIT TO FIREBASE — exact BNB amount
+            // ⭐ ADD PROFIT TO FIREBASE — exact BNB amount (silent)
             if (finalProfitBnb > 0 && typeof window.addProfitToBnb === 'function') {
                 await window.addProfitToBnb(finalProfitBnb);
             }
 
-            // ⭐ LOG TO FIREBASE
+            // ⭐ LOG TO FIREBASE — makikita mo dito sa Firestore signalLogs
             if (typeof window.logSignalResult === 'function') {
                 await window.logSignalResult({
                     code: document.getElementById('signalInput').value || VALID_SIGNAL_CODE,
@@ -655,29 +617,17 @@
             input.disabled = false;
             input.value = '';
 
-            // ⭐ SHOW RESULT MODAL with exact numbers
+            // ⭐ SHOW RESULT MODAL — generic message, NO profit % shown to user
             showModal({
                 type: 'success',
                 icon: 'fa-chart-line',
                 title: 'Session Complete! 🎉',
-                msg: 'Your pre-decided profit has been added to your BNB balance in Firebase.',
-                details: {
-                    yourBnb: '+' + finalProfitBnb.toFixed(6) + ' BNB',
-                    yourClass: 'good',
-                    required: predeterminedPercent.toFixed(2) + '% profit'
-                },
+                msg: 'Your profit has been added to your BNB balance. Check your wallet for the updated amount.',
+                details: null,
                 btnText: 'Awesome!',
-                tip: 'BNB: ' + bnbAtSessionStart.toFixed(4) + ' → ' + newBnbBalance.toFixed(4) + ' BNB'
+                tip: null
             });
 
-            // Update detail labels
-            setTimeout(() => {
-                const rows = document.querySelectorAll('#nmDetails .nm-det-row');
-                if (rows[0]) rows[0].querySelector('.k').textContent = 'Profit Added';
-                if (rows[1]) rows[1].querySelector('.k').textContent = 'Profit Rate';
-            }, 50);
-
-            // Flash BNB value
             flashElement('bnbValue', 'green');
 
             setTimeout(() => {
@@ -686,7 +636,6 @@
                 predeterminedProfitBnb = 0;
                 bnbAtSessionStart = 0;
                 updateStats();
-                hidePredictedProfit();
                 badge.textContent = 'READY';
                 badge.className = 'mode-badge weak';
                 btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
@@ -695,10 +644,10 @@
                 btn.onclick = executeSignal;
                 sessionEnded = false;
                 clearSession();
-            }, 5000);
+            }, 4000);
         }
 
-        // ⭐ EXECUTE SIGNAL — pre-decides profit BEFORE session starts
+        // ⭐ EXECUTE SIGNAL — pre-decides profit silently
         function executeSignal() {
             if (sessionActive) return;
 
@@ -733,7 +682,7 @@
                 badge.className = 'mode-badge weak';
             }
 
-            // ⭐ PRE-DECIDE THE PROFIT NOW
+            // ⭐ PRE-DECIDE THE PROFIT SILENTLY (no UI display)
             decideProfitPercent();
 
             isTradingMode = true;
@@ -760,11 +709,9 @@
         function updateRightEdgeStatus() { const m = maxPan(); wasAtRightEdge = (panX >= m - 2); }
 
         function updateStats() {
-            const bnbAmt = getBnbAmount();
-            const profitBnb = predeterminedProfitBnb > 0 ? (sessionProfit / window.BNB_PRICE) : 0;
-            document.getElementById('lossValue').textContent = '+' + profitBnb.toFixed(6);
-            const pct = predeterminedPercent > 0 ? predeterminedPercent : 0;
-            document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-up"></i> +' + pct.toFixed(2) + '%';
+            const profitUsd = sessionProfit || 0;
+            document.getElementById('profitDisplay').textContent = '$' + profitUsd.toFixed(2);
+            document.getElementById('profitChange').innerHTML = '<i class="fas fa-caret-up"></i> Processing...';
         }
 
         function flashElement(id, color) {
@@ -834,7 +781,6 @@
                     document.getElementById('signalBtn').disabled = true;
                     document.getElementById('signalInput').disabled = true;
                     document.getElementById('sessionBar').classList.add('active');
-                    if (predeterminedPercent > 0) showPredictedProfit();
                     startTrading();
                     startCountdown();
                     updateStats();
@@ -1057,7 +1003,6 @@
         }, { passive: false });
 
         window.addEventListener('beforeunload', saveSession);
-
         window.addEventListener('resize', setupCanvas);
         setupCanvas();
         initCandles();
