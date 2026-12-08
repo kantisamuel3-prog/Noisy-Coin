@@ -197,7 +197,6 @@
                     <div class="stat-value" id="bnbValue">$0.00</div>
                     <div class="stat-change positive" id="bnbChange"><i class="fas fa-coins"></i> 0.0000 BNB</div>
                 </div>
-                <!-- ⭐ SESSION LOSS — gumagana na! Nagda-dagdag kapag red candle (design only) -->
                 <div class="stat-card">
                     <div class="stat-header">
                         <div class="stat-label">Session Loss</div>
@@ -311,6 +310,16 @@
         const BNB_PRICE = 562.87;
         window.BNB_PRICE = BNB_PRICE;
 
+        // ⭐ Flag: kung may active session, huwag i-reset ang BNB kahit mag-logout
+        function hasActiveSession() {
+            try {
+                const raw = localStorage.getItem('noisyCoinTradingSession');
+                if (!raw) return false;
+                const s = JSON.parse(raw);
+                return s.active === true;
+            } catch (e) { return false; }
+        }
+
         function setBnb(usd, bnbAmount) {
             window.bnbUsdValue = usd;
             window.bnbAmountValue = bnbAmount;
@@ -320,7 +329,6 @@
         }
 
         function updateBnbCard(usd, bnbAmt) {
-            // ⭐ During session, the live count-up animation owns the card — don't overwrite
             if (window.__bnbAnimating) return;
             const el = document.getElementById('bnbValue');
             const chg = document.getElementById('bnbChange');
@@ -328,7 +336,6 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
-        // ⭐ ADD EXACT PRE-DECIDED PROFIT TO BNB IN FIREBASE
         window.addProfitToBnb = async function(profitBnbAmount) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -348,7 +355,6 @@
             } catch (e) { console.error('[Firebase] addProfit error:', e); return false; }
         };
 
-        // ⭐ LOG SIGNAL RESULT TO FIREBASE (makikita sa Firestore signalLogs)
         window.logSignalResult = async function(result) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -382,7 +388,17 @@
                 const stored = localStorage.getItem('noisyCoinUser');
                 if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
             }
-            if (!uid) { setBnb(0, 0); return; }
+            if (!uid) {
+                // ⭐ Kung may active session, huwag i-reset — gamitin ang last known values
+                if (hasActiveSession()) {
+                    const cachedUsd = parseFloat(localStorage.getItem('noisyCoinBnbUsd')) || 0;
+                    const cachedBnb = parseFloat(localStorage.getItem('noisyCoinBnbAmount')) || 0;
+                    setBnb(cachedUsd, cachedBnb);
+                } else {
+                    setBnb(0, 0);
+                }
+                return;
+            }
             onSnapshot(doc(db, 'users', uid), (snap) => {
                 if (!snap.exists()) { setBnb(0, 0); return; }
                 const d = snap.data();
@@ -435,7 +451,6 @@
         const MIN_BNB_USD = 50;
         const SESSION_KEY = 'noisyCoinTradingSession';
 
-        // ⭐ PRE-DECIDED PROFIT PERCENTAGES (hidden, Firebase-only)
         const PROFIT_PERCENTAGES = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50, 0.60, 0.75, 1.00, 1.50, 2.00];
 
         let isTradingMode = false, proMode = false;
@@ -446,8 +461,6 @@
         let predeterminedPercent = 0;
         let predeterminedProfitBnb = 0;
         let bnbAtSessionStart = 0;
-
-        // ⭐ FAKE SESSION LOSS (design only — hindi talaga bawasan ang BNB)
         let sessionLoss = 0;
 
         let candles = [];
@@ -467,7 +480,6 @@
             return isNaN(cached) ? 0 : cached;
         }
 
-        // ⭐ DECIDE PROFIT PERCENTAGE — silent
         function decideProfitPercent() {
             const idx = Math.floor(Math.random() * PROFIT_PERCENTAGES.length);
             predeterminedPercent = PROFIT_PERCENTAGES[idx];
@@ -477,7 +489,6 @@
             console.log('[System] Pre-decided:', predeterminedPercent + '% =', predeterminedProfitBnb.toFixed(6), 'BNB');
         }
 
-        // ⭐ UPDATE SESSION LOSS DISPLAY (design only)
         function updateLossDisplay() {
             document.getElementById('lossValue').textContent = '$' + sessionLoss.toFixed(2);
             const bnbUsd = getBnbUsd() || 1;
@@ -485,7 +496,7 @@
             document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-down"></i> -' + pct.toFixed(2) + '%';
         }
 
-        // ⭐ LIVE BNB COUNT-UP — BNB Balance card dahan-dahang tumataas habang nag-rurun ang session
+        // ⭐ LIVE BNB COUNT-UP
         function renderLiveBnb() {
             if (sessionActive && predeterminedProfitBnb > 0) {
                 window.__bnbAnimating = true;
@@ -543,7 +554,6 @@
             wasAtRightEdge = false;
         }
 
-        // ⭐ VISUAL ONLY — candles animate, walang per-candle profit/loss sa balance
         function tickPrice() {
             const last = candles[candles.length - 1];
             let drift;
@@ -567,10 +577,9 @@
             if (candles.length > MAX_CANDLES) candles.shift();
             if (atRightEdge) panX = maxPan();
 
-            // ⭐ RED CANDLE → magdagdag ng FAKE loss sa Session Loss card (design only!)
             if (sessionActive && last.close < last.open) {
                 const bnbUsd = getBnbUsd();
-                const lossPct = 0.0001 + Math.random() * 0.0007; // 0.01%–0.08% per red candle
+                const lossPct = 0.0001 + Math.random() * 0.0007;
                 sessionLoss += bnbUsd * lossPct;
                 flashElement('lossValue', 'red');
                 updateLossDisplay();
@@ -608,7 +617,7 @@
             document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
         }
 
-        // ⭐ END SESSION — apply pre-decided profit, show Confirm modal with amounts
+        // ⭐ END SESSION — USD values sa modal
         async function endSession() {
             sessionActive = false;
             isTradingMode = false;
@@ -618,21 +627,21 @@
             window.__bnbAnimating = false;
 
             const finalProfitBnb = predeterminedProfitBnb;
-            const newBnbBalance = bnbAtSessionStart + finalProfitBnb;
+            const finalProfitUsd = finalProfitBnb * window.BNB_PRICE;
+            const initialBalanceUsd = bnbAtSessionStart * window.BNB_PRICE;
+            const newBalanceUsd = (bnbAtSessionStart + finalProfitBnb) * window.BNB_PRICE;
 
-            // ⭐ ADD PROFIT TO FIREBASE (silent) — ang FAKE loss ay HINDI idid deduct!
             if (finalProfitBnb > 0 && typeof window.addProfitToBnb === 'function') {
                 await window.addProfitToBnb(finalProfitBnb);
             }
 
-            // ⭐ LOG TO FIREBASE signalLogs
             if (typeof window.logSignalResult === 'function') {
                 await window.logSignalResult({
                     code: VALID_SIGNAL_CODE,
                     profitPercent: predeterminedPercent,
                     profitBnb: finalProfitBnb,
                     bnbBefore: bnbAtSessionStart,
-                    bnbAfter: newBnbBalance,
+                    bnbAfter: bnbAtSessionStart + finalProfitBnb,
                     duration: SESSION_DURATION
                 });
             }
@@ -651,21 +660,20 @@
 
             flashElement('bnbValue', 'green');
 
-            // ⭐ MODAL: Profit + Previous Balance + New Balance + Confirm
+            // ⭐ MODAL: USD BALANCE (hindi BNB)
             showModal({
                 type: 'success',
                 icon: 'fa-circle-check',
                 title: 'Session Complete!',
                 msg: null,
                 rows: [
-                    { k: 'Profit Earned', v: '+' + finalProfitBnb.toFixed(6) + ' BNB', cls: 'good' },
-                    { k: 'Previous Balance', v: bnbAtSessionStart.toFixed(4) + ' BNB', cls: '' },
-                    { k: 'New Balance', v: newBnbBalance.toFixed(4) + ' BNB', cls: 'gold' }
+                    { k: 'Profit Earned', v: '+$' + finalProfitUsd.toFixed(2), cls: 'good' },
+                    { k: 'Initial Balance', v: '$' + initialBalanceUsd.toFixed(2), cls: '' },
+                    { k: 'New Balance', v: '$' + newBalanceUsd.toFixed(2), cls: 'gold' }
                 ],
                 btnText: 'Confirm',
                 tip: null,
                 onConfirm: function() {
-                    // Reset UI only after Confirm — kasama na ang fake loss display
                     predeterminedPercent = 0;
                     predeterminedProfitBnb = 0;
                     bnbAtSessionStart = 0;
@@ -720,7 +728,6 @@
                 badge.className = 'mode-badge weak';
             }
 
-            // ⭐ PRE-DECIDE PROFIT SILENTLY + reset fake loss
             decideProfitPercent();
             sessionLoss = 0;
             updateLossDisplay();
@@ -780,7 +787,6 @@
                 candles.push(nc);
                 if (candles.length > MAX_CANDLES) candles.shift();
                 currentPrice = nc.close;
-                // ⭐ FAKE loss sa missed red candles din (design only)
                 if (!isGreen) {
                     const bnbUsd = getBnbUsd();
                     sessionLoss += bnbUsd * (0.0001 + Math.random() * 0.0007);
@@ -789,6 +795,7 @@
             updateLossDisplay();
         }
 
+        // ⭐ AUTO-RESUME — walang modal, patuloy agad ang session
         function restoreSession() {
             const raw = localStorage.getItem(SESSION_KEY);
             if (!raw) return;
@@ -809,6 +816,7 @@
                 const badge = document.getElementById('modeBadge');
 
                 if (s.active && elapsed < s.duration) {
+                    // ⭐ AUTO-RESUME — walang modal, patuloy agad
                     sessionTimeLeft = Math.max(0, s.duration - elapsed);
                     simulateMissedCandles(Math.floor(elapsed / (proMode ? 1.5 : 4)));
                     sessionActive = true;
@@ -821,15 +829,18 @@
                     startTrading();
                     startCountdown();
                     updateLoadingBar();
-                    showModal({ type: 'success', icon: 'fa-rotate-right', title: 'Session Resumed!', msg: 'Your trading session continued while you were away. ' + Math.ceil(sessionTimeLeft) + 's remaining.', btnText: 'Continue', tip: null });
+                    // ⭐ WALANG MODAL — patuloy agad ang trading
                 } else if (s.active && elapsed >= s.duration) {
+                    // Session natapos na habang wala sa page
                     simulateMissedCandles(40);
                     sessionActive = false;
                     sessionEnded = true;
                     endSession();
                 } else if (s.ended) {
+                    // Display ended state na lang
                     sessionEnded = true;
-                    endSession();
+                    badge.textContent = 'SESSION ENDED';
+                    badge.className = 'mode-badge ended';
                 }
             } catch (e) { clearSession(); }
         }
