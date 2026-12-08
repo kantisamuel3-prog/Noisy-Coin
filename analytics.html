@@ -27,6 +27,7 @@
         .mode-badge.active { background: rgba(16, 185, 129, 0.15); color: #10b981; animation: pulseBadge 2s infinite; }
         .mode-badge.weak { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
         .mode-badge.ended { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
+        .mode-badge.invalid { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
         @keyframes pulseBadge { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } }
         .signal-input-row { display: flex; gap: 8px; }
         .signal-input { flex: 1; padding: 12px 14px; background: rgba(0, 0, 0, 0.3); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 10px; color: #ffffff; font-size: 13px; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 1px; transition: all 0.3s; outline: none; }
@@ -292,7 +293,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -335,6 +336,27 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
+        // ⭐ VALIDATE SIGNAL CODE FROM FIRESTORE
+        // Firestore structure: signalCodes/{code} → { code: "7YHSADAWE", active: true }
+        window.validateSignalCode = async function(code) {
+            try {
+                const ref = doc(db, 'signalCodes', code);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) {
+                    return { valid: false, reason: 'Invalid code' };
+                }
+                const data = snap.data();
+                if (data.active !== true) {
+                    return { valid: false, reason: 'Code is not active' };
+                }
+                return { valid: true };
+            } catch (e) {
+                console.error('[Firebase] validateSignalCode error:', e);
+                return { valid: false, reason: 'Validation error' };
+            }
+        };
+
+        // ⭐ ADD PROFIT TO BNB
         window.addProfitToBnb = async function(profitBnbAmount) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -354,7 +376,8 @@
             } catch (e) { console.error('[Firebase] addProfit error:', e); return false; }
         };
 
-        window.logSignalResult = async function(result) {
+        // ⭐ SINGLE SAVE — OVERWRITE previous signal result (hindi append)
+        window.saveSignalResult = async function(result) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
             if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
@@ -362,22 +385,10 @@
             if (!uid) return;
             try {
                 const ref = doc(db, 'users', uid);
-                const snap = await getDoc(ref);
-                if (!snap.exists()) return;
-                const d = snap.data();
-                const logs = d.signalLogs || [];
-                logs.push({
-                    timestamp: Date.now(),
-                    signalCode: result.code || '',
-                    profitPercent: result.profitPercent,
-                    profitBnb: result.profitBnb,
-                    bnbBefore: result.bnbBefore,
-                    bnbAfter: result.bnbAfter,
-                    sessionDuration: result.duration || 120
-                });
-                await updateDoc(ref, { signalLogs: logs.slice(-50) });
-                console.log('[Firebase] Signal logged:', result);
-            } catch (e) { console.error('[Firebase] logSignal error:', e); }
+                // OVERWRITE — single field, palitan yung dati
+                await updateDoc(ref, { lastSignalResult: result });
+                console.log('[Firebase] Signal result saved (overwritten):', result);
+            } catch (e) { console.error('[Firebase] saveSignalResult error:', e); }
         };
 
         onAuthStateChanged(auth, (user) => {
@@ -444,12 +455,13 @@
         }
         document.getElementById('nmodal').addEventListener('click', (e) => { if (e.target.id === 'nmodal') closeModal(); });
 
-        const VALID_SIGNAL_CODE = 'NOISY2024';
         const SESSION_DURATION = 120;
         const MIN_BNB_USD = 50;
         const SESSION_KEY = 'noisyCoinTradingSession';
 
-        const PROFIT_PERCENTAGES = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50, 0.60, 0.75, 1.00, 1.50, 2.00];
+        // ⭐ RANDOM PROFIT BETWEEN 0.20% AND 2.00%
+        const MIN_PROFIT_PERCENT = 0.20;
+        const MAX_PROFIT_PERCENT = 2.00;
 
         let isTradingMode = false, proMode = false;
         let tickTimer = null, closeTimer = null, sessionTimer = null, saveTimer = null;
@@ -457,8 +469,10 @@
         let sessionStartTime = 0;
 
         let predeterminedPercent = 0;
+        let predeterminedProfitUsd = 0;
         let predeterminedProfitBnb = 0;
         let bnbAtSessionStart = 0;
+        let bnbUsdAtSessionStart = 0;
         let sessionLoss = 0;
 
         let candles = [];
@@ -478,13 +492,25 @@
             return isNaN(cached) ? 0 : cached;
         }
 
+        // ⭐ DECIDE RANDOM PROFIT PERCENT (0.20% to 2.00%) + CALCULATE BASED ON BALANCE
         function decideProfitPercent() {
-            const idx = Math.floor(Math.random() * PROFIT_PERCENTAGES.length);
-            predeterminedPercent = PROFIT_PERCENTAGES[idx];
-            const bnbBal = getBnbAmount();
-            predeterminedProfitBnb = bnbBal * (predeterminedPercent / 100);
-            bnbAtSessionStart = bnbBal;
-            console.log('[System] Pre-decided:', predeterminedPercent + '% =', predeterminedProfitBnb.toFixed(6), 'BNB');
+            // Random between 0.20 and 2.00
+            const rawPercent = MIN_PROFIT_PERCENT + Math.random() * (MAX_PROFIT_PERCENT - MIN_PROFIT_PERCENT);
+            predeterminedPercent = Math.round(rawPercent * 100) / 100; // round to 2 decimals
+
+            // Get current balance in USD
+            bnbUsdAtSessionStart = getBnbUsd();
+            bnbAtSessionStart = getBnbAmount();
+
+            // Profit USD = Balance USD × (percent / 100)
+            // Example: $130 × 1.08% = $1.404
+            predeterminedProfitUsd = bnbUsdAtSessionStart * (predeterminedPercent / 100);
+
+            // Convert to BNB for balance update
+            const bnbPrice = window.BNB_PRICE || 562.87;
+            predeterminedProfitBnb = predeterminedProfitUsd / bnbPrice;
+
+            console.log('[System] Pre-decided:', predeterminedPercent + '% | Balance: $' + bnbUsdAtSessionStart.toFixed(2) + ' | Profit: $' + predeterminedProfitUsd.toFixed(4) + ' | BNB: +' + predeterminedProfitBnb.toFixed(6));
         }
 
         function updateLossDisplay() {
@@ -495,14 +521,15 @@
         }
 
         function renderLiveBnb() {
-            if (sessionActive && predeterminedProfitBnb > 0) {
+            if (sessionActive && predeterminedProfitUsd > 0) {
                 window.__bnbAnimating = true;
                 const elapsed = SESSION_DURATION - sessionTimeLeft;
                 const ratio = Math.min(elapsed / SESSION_DURATION, 1);
+                const liveUsd = bnbUsdAtSessionStart + predeterminedProfitUsd * ratio;
                 const liveBnb = bnbAtSessionStart + predeterminedProfitBnb * ratio;
                 const el = document.getElementById('bnbValue');
                 const chg = document.getElementById('bnbChange');
-                el.textContent = '$' + (liveBnb * (window.BNB_PRICE || 562.87)).toFixed(2);
+                el.textContent = '$' + liveUsd.toFixed(2);
                 chg.innerHTML = '<i class="fas fa-coins"></i> ' + liveBnb.toFixed(4) + ' BNB';
             } else {
                 window.__bnbAnimating = false;
@@ -614,6 +641,7 @@
             document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
         }
 
+        // ⭐ END SESSION — SINGLE SAVE (OVERWRITE) + RANDOM PROFIT
         async function endSession() {
             sessionActive = false;
             isTradingMode = false;
@@ -622,24 +650,26 @@
             sessionEnded = true;
             window.__bnbAnimating = false;
 
+            const finalProfitUsd = predeterminedProfitUsd || 0;
             const finalProfitBnb = predeterminedProfitBnb || 0;
-            const bnbPrice = window.BNB_PRICE || 562.87;
-            const finalProfitUsd = finalProfitBnb * bnbPrice;
-            const initialBalanceUsd = bnbAtSessionStart * bnbPrice;
-            const newBalanceUsd = (bnbAtSessionStart + finalProfitBnb) * bnbPrice;
+            const initialBalanceUsd = bnbUsdAtSessionStart;
+            const newBalanceUsd = bnbUsdAtSessionStart + finalProfitUsd;
 
+            // Add profit to BNB balance in Firebase
             if (finalProfitBnb > 0 && typeof window.addProfitToBnb === 'function') {
                 await window.addProfitToBnb(finalProfitBnb);
             }
 
-            if (typeof window.logSignalResult === 'function') {
-                await window.logSignalResult({
-                    code: VALID_SIGNAL_CODE,
+            // ⭐ SINGLE SAVE — OVERWRITE previous result (hindi append)
+            if (typeof window.saveSignalResult === 'function') {
+                await window.saveSignalResult({
+                    timestamp: Date.now(),
                     profitPercent: predeterminedPercent,
+                    profitUsd: finalProfitUsd,
                     profitBnb: finalProfitBnb,
-                    bnbBefore: bnbAtSessionStart,
-                    bnbAfter: bnbAtSessionStart + finalProfitBnb,
-                    duration: SESSION_DURATION
+                    initialBalanceUsd: initialBalanceUsd,
+                    newBalanceUsd: newBalanceUsd,
+                    sessionDuration: SESSION_DURATION
                 });
             }
 
@@ -663,7 +693,8 @@
                 title: 'Session Complete!',
                 msg: null,
                 rows: [
-                    { k: 'Profit Earned', v: '+$' + finalProfitUsd.toFixed(2), cls: 'good' },
+                    { k: 'Profit Rate', v: predeterminedPercent.toFixed(2) + '%', cls: 'good' },
+                    { k: 'Profit Earned', v: '+$' + finalProfitUsd.toFixed(4), cls: 'good' },
                     { k: 'Initial Balance', v: '$' + initialBalanceUsd.toFixed(2), cls: '' },
                     { k: 'New Balance', v: '$' + newBalanceUsd.toFixed(2), cls: 'gold' }
                 ],
@@ -671,8 +702,10 @@
                 tip: null,
                 onConfirm: function() {
                     predeterminedPercent = 0;
+                    predeterminedProfitUsd = 0;
                     predeterminedProfitBnb = 0;
                     bnbAtSessionStart = 0;
+                    bnbUsdAtSessionStart = 0;
                     sessionLoss = 0;
                     updateLossDisplay();
                     sessionEnded = false;
@@ -689,17 +722,69 @@
             });
         }
 
-        function executeSignal() {
+        // ⭐ EXECUTE SIGNAL — VALIDATE FROM FIRESTORE FIRST
+        async function executeSignal() {
             if (sessionActive) return;
 
+            const input = document.getElementById('signalInput');
+            const btn = document.getElementById('signalBtn');
+            const badge = document.getElementById('modeBadge');
+            const code = input.value.trim();
+
+            if (!code) {
+                showModal({
+                    type: 'warning', icon: 'fa-key',
+                    title: 'Enter Signal Code',
+                    msg: 'Please enter a valid signal code to start trading.',
+                    btnText: 'OK'
+                });
+                return;
+            }
+
+            // ⭐ DISABLE BUTTON WHILE VALIDATING
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Validating...';
+
+            // ⭐ CHECK FIRESTORE: signalCodes/{code} → { active: true }
+            let validation;
+            if (typeof window.validateSignalCode === 'function') {
+                validation = await window.validateSignalCode(code);
+            } else {
+                validation = { valid: false, reason: 'Firebase not ready' };
+            }
+
+            if (!validation.valid) {
+                // INVALID CODE — show error, do NOT start session
+                badge.textContent = 'INVALID';
+                badge.className = 'mode-badge invalid';
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
+
+                showModal({
+                    type: 'warning', icon: 'fa-circle-xmark',
+                    title: 'Invalid Signal Code',
+                    msg: 'This code is not valid or not active. Please check your signal code and try again.',
+                    rows: [
+                        { k: 'Code Entered', v: code, cls: 'bad' },
+                        { k: 'Status', v: validation.reason || 'Not found', cls: 'bad' }
+                    ],
+                    btnText: 'OK',
+                    tip: 'Contact admin to get a valid signal code.'
+                });
+                return;
+            }
+
+            // ⭐ VALID CODE — proceed
             const bnbUsd = getBnbUsd();
             if (bnbUsd < MIN_BNB_USD) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
                 showModal({
                     type: 'warning', icon: 'fa-triangle-exclamation',
                     title: 'Insufficient BNB!',
                     msg: 'You need at least $50 worth of BNB in your wallet to execute signal codes.',
                     rows: [
-                        { k: 'Your BNB', v: '$' + bnbUsd.toFixed(2), cls: 'bad' },
+                        { k: 'Your Balance', v: '$' + bnbUsd.toFixed(2), cls: 'bad' },
                         { k: 'Required', v: '$50.00', cls: 'gold' }
                     ],
                     btnText: 'OK',
@@ -708,31 +793,20 @@
                 return;
             }
 
-            const input = document.getElementById('signalInput');
-            const btn = document.getElementById('signalBtn');
-            const badge = document.getElementById('modeBadge');
-            const bar = document.getElementById('sessionBar');
-            const code = input.value.trim().toUpperCase();
-
-            if (code === VALID_SIGNAL_CODE) {
-                proMode = true;
-                badge.textContent = 'PRO MODE';
-                badge.className = 'mode-badge active';
-            } else {
-                proMode = false;
-                badge.textContent = 'WEAK MODE';
-                badge.className = 'mode-badge weak';
-            }
-
+            // Decide random profit (0.20% to 2.00%)
             decideProfitPercent();
             sessionLoss = 0;
             updateLossDisplay();
+
+            proMode = predeterminedPercent >= 1.0; // Pro mode if 1% or higher
+            badge.textContent = proMode ? 'PRO MODE' : 'ACTIVE';
+            badge.className = 'mode-badge active';
 
             isTradingMode = true;
             sessionEnded = false;
             btn.disabled = true;
             input.disabled = true;
-            bar.classList.add('active');
+            document.getElementById('sessionBar').classList.add('active');
 
             sessionStartTime = Date.now();
             sessionTimeLeft = SESSION_DURATION;
@@ -755,7 +829,6 @@
             el.classList.add(color === 'green' ? 'flash-green' : 'flash-red');
         }
 
-        // ⭐ FIXED: Save remainingTime + lastSavedAt instead of relying on startTime
         function saveSession() {
             if (!sessionActive && !sessionEnded) { localStorage.removeItem(SESSION_KEY); return; }
             try {
@@ -766,8 +839,10 @@
                     lastSavedAt: Date.now(),
                     duration: SESSION_DURATION,
                     predeterminedPercent: predeterminedPercent,
+                    predeterminedProfitUsd: predeterminedProfitUsd,
                     predeterminedProfitBnb: predeterminedProfitBnb,
                     bnbAtSessionStart: bnbAtSessionStart,
+                    bnbUsdAtSessionStart: bnbUsdAtSessionStart,
                     sessionLoss: sessionLoss,
                     candles: candles.slice(-120).map(c => ({ open: c.open, close: c.close, high: c.high, low: c.low }))
                 }));
@@ -795,7 +870,6 @@
             updateLossDisplay();
         }
 
-        // ⭐ FIXED RESTORE: Use remainingTime + lastSavedAt instead of startTime
         function restoreSession() {
             const raw = localStorage.getItem(SESSION_KEY);
             if (!raw) return;
@@ -807,15 +881,16 @@
                 }
                 proMode = !!s.proMode;
                 predeterminedPercent = s.predeterminedPercent || 0;
+                predeterminedProfitUsd = s.predeterminedProfitUsd || 0;
                 predeterminedProfitBnb = s.predeterminedProfitBnb || 0;
                 bnbAtSessionStart = s.bnbAtSessionStart || 0;
+                bnbUsdAtSessionStart = s.bnbUsdAtSessionStart || 0;
                 sessionLoss = s.sessionLoss || 0;
                 updateLossDisplay();
 
                 const badge = document.getElementById('modeBadge');
 
                 if (s.active) {
-                    // ⭐ NEW LOGIC: Compute remaining from lastSavedAt
                     const savedRemaining = s.remainingTime !== undefined ? s.remainingTime : s.duration;
                     const lastSavedAt = s.lastSavedAt || s.startTime;
                     const timeSinceSave = (Date.now() - lastSavedAt) / 1000;
@@ -823,12 +898,11 @@
                     const elapsed = s.duration - sessionTimeLeft;
 
                     if (sessionTimeLeft > 0) {
-                        // Continue session
                         simulateMissedCandles(Math.floor(elapsed / (proMode ? 1.5 : 4)));
                         sessionActive = true;
                         isTradingMode = true;
-                        badge.textContent = proMode ? 'PRO MODE' : 'WEAK MODE';
-                        badge.className = 'mode-badge ' + (proMode ? 'active' : 'weak');
+                        badge.textContent = proMode ? 'PRO MODE' : 'ACTIVE';
+                        badge.className = 'mode-badge active';
                         document.getElementById('signalBtn').disabled = true;
                         document.getElementById('signalInput').disabled = true;
                         document.getElementById('sessionBar').classList.add('active');
@@ -836,7 +910,6 @@
                         startCountdown();
                         updateLoadingBar();
                     } else {
-                        // Session ended while away
                         simulateMissedCandles(40);
                         sessionActive = false;
                         sessionEnded = true;
