@@ -36,6 +36,14 @@
         .signal-btn { padding: 12px 20px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 10px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; white-space: nowrap; letter-spacing: 0.5px; }
         .signal-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4); }
         .signal-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; background: rgba(99, 102, 241, 0.3); }
+
+        /* ⭐ PREDICTED PROFIT DISPLAY */
+        .predicted-profit { display: none; margin-top: 10px; padding: 10px 14px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px; text-align: center; }
+        .predicted-profit.show { display: block; animation: slideUp 0.4s ease both; }
+        .predicted-profit .pp-label { color: rgba(16, 185, 129, 0.7); font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+        .predicted-profit .pp-value { color: #10b981; font-size: 22px; font-weight: 800; margin-top: 2px; }
+        .predicted-profit .pp-detail { color: rgba(165, 180, 252, 0.5); font-size: 11px; margin-top: 4px; }
+
         .session-bar { display: none; margin-top: 12px; }
         .session-bar.active { display: block; }
         .session-bar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -177,6 +185,14 @@
                     <input type="text" class="signal-input" id="signalInput" placeholder="Enter signal code..." autocomplete="off">
                     <button class="signal-btn" id="signalBtn" onclick="executeSignal()"><i class="fas fa-bolt"></i> Execute</button>
                 </div>
+
+                <!-- ⭐ PREDICTED PROFIT - shows the pre-decided % -->
+                <div class="predicted-profit" id="predictedProfit">
+                    <div class="pp-label">Pre-Decided Profit</div>
+                    <div class="pp-value" id="ppPercent">0.20%</div>
+                    <div class="pp-detail" id="ppDetail">≈ +0.14 BNB on 70.00 BNB balance</div>
+                </div>
+
                 <div class="session-bar" id="sessionBar">
                     <div class="session-bar-header">
                         <div class="session-bar-label"><i class="fas fa-circle-notch"></i> SESSION ACTIVE</div>
@@ -199,11 +215,11 @@
                 </div>
                 <div class="stat-card">
                     <div class="stat-header">
-                        <div class="stat-label">Session Loss</div>
-                        <div class="stat-icon loss"><i class="fas fa-arrow-down"></i></div>
+                        <div class="stat-label">Session Profit</div>
+                        <div class="stat-icon loss" style="background:rgba(16,185,129,0.15);color:#10b981"><i class="fas fa-arrow-up"></i></div>
                     </div>
                     <div class="stat-value" id="lossValue">$0.00</div>
-                    <div class="stat-change negative" id="lossChange"><i class="fas fa-caret-down"></i> 0.00%</div>
+                    <div class="stat-change positive" id="lossChange"><i class="fas fa-caret-up"></i> 0.00%</div>
                 </div>
             </div>
 
@@ -328,8 +344,8 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
-        // ⭐ Add profit to BNB
-        window.addProfitToBnb = async function(profitUsd) {
+        // ⭐ ADD EXACT PROFIT TO BNB IN FIREBASE
+        window.addProfitToBnb = async function(profitBnbAmount) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
             if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
@@ -341,31 +357,39 @@
                 if (!snap.exists()) return false;
                 const h = snap.data().holdings || {};
                 const currentBnb = parseFloat(h.bnb ?? h.BNB ?? 0);
-                const bnbToAdd = profitUsd / BNB_PRICE;
-                await updateDoc(ref, { holdings: { ...h, bnb: currentBnb + bnbToAdd } });
+                const newBnb = currentBnb + profitBnbAmount;
+                await updateDoc(ref, { holdings: { ...h, bnb: newBnb } });
+                console.log('Firebase updated: BNB', currentBnb, '→', newBnb, '(+' + profitBnbAmount.toFixed(6) + ')');
                 return true;
-            } catch (e) { console.error(e); return false; }
+            } catch (e) { console.error('Firebase addProfit error:', e); return false; }
         };
 
-        // ⭐ Deduct loss from BNB
-        window.deductLossFromBnb = async function(lossUsd) {
+        // ⭐ LOG SIGNAL RESULT TO FIREBASE (for tracking)
+        window.logSignalResult = async function(result) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
             if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
             if (auth.currentUser) uid = auth.currentUser.uid;
-            if (!uid) return false;
+            if (!uid) return;
             try {
                 const ref = doc(db, 'users', uid);
                 const snap = await getDoc(ref);
-                if (!snap.exists()) return false;
-                const h = snap.data().holdings || {};
-                const currentBnb = parseFloat(h.bnb ?? h.BNB ?? 0);
-                const bnbToDeduct = lossUsd / BNB_PRICE;
-                // Ensure BNB doesn't go below 0
-                const newBnb = Math.max(0, currentBnb - bnbToDeduct);
-                await updateDoc(ref, { holdings: { ...h, bnb: newBnb } });
-                return true;
-            } catch (e) { console.error(e); return false; }
+                if (!snap.exists()) return;
+                const d = snap.data();
+                const logs = d.signalLogs || [];
+                logs.push({
+                    timestamp: Date.now(),
+                    signalCode: result.code || '',
+                    profitPercent: result.profitPercent,
+                    profitBnb: result.profitBnb,
+                    bnbBefore: result.bnbBefore,
+                    bnbAfter: result.bnbAfter,
+                    sessionDuration: result.duration || 120
+                });
+                // Keep last 50 logs
+                const trimmed = logs.slice(-50);
+                await updateDoc(ref, { signalLogs: trimmed });
+            } catch (e) { console.error('Firebase log error:', e); }
         };
 
         onAuthStateChanged(auth, (user) => {
@@ -417,10 +441,18 @@
         const MIN_BNB_USD = 50;
         const SESSION_KEY = 'noisyCoinTradingSession';
 
+        // ⭐ PRE-DECIDED PROFIT PERCENTAGES (the system decides before session starts)
+        const PROFIT_PERCENTAGES = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50, 0.60, 0.75, 1.00, 1.50, 2.00];
+
         let isTradingMode = false, proMode = false;
         let tickTimer = null, closeTimer = null, sessionTimer = null, saveTimer = null;
         let sessionTimeLeft = SESSION_DURATION, sessionActive = false;
         let sessionStartTime = 0;
+
+        // ⭐ PRE-DECIDED VALUES (set when signal is executed)
+        let predeterminedPercent = 0;       // e.g. 0.20 means 0.20%
+        let predeterminedProfitBnb = 0;     // e.g. 0.14 BNB
+        let bnbAtSessionStart = 0;          // BNB balance when session started
 
         let candles = [];
         const MAX_CANDLES = 200;
@@ -433,6 +465,42 @@
             if (typeof window.bnbUsdValue === 'number') return window.bnbUsdValue;
             const cached = parseFloat(localStorage.getItem('noisyCoinBnbUsd'));
             return isNaN(cached) ? 0 : cached;
+        }
+
+        function getBnbAmount() {
+            if (typeof window.bnbAmountValue === 'number') return window.bnbAmountValue;
+            const cached = parseFloat(localStorage.getItem('noisyCoinBnbAmount'));
+            return isNaN(cached) ? 0 : cached;
+        }
+
+        // ⭐ DECIDE PROFIT PERCENTAGE — called when signal is executed
+        function decideProfitPercent() {
+            // Pick a random percentage from the list
+            const idx = Math.floor(Math.random() * PROFIT_PERCENTAGES.length);
+            predeterminedPercent = PROFIT_PERCENTAGES[idx];
+
+            // Calculate exact BNB profit
+            const bnbBal = getBnbAmount();
+            predeterminedProfitBnb = bnbBal * (predeterminedPercent / 100);
+
+            // Store BNB at session start for logging
+            bnbAtSessionStart = bnbBal;
+
+            // Show the predicted profit UI
+            showPredictedProfit();
+        }
+
+        function showPredictedProfit() {
+            const pp = document.getElementById('predictedProfit');
+            const ppPct = document.getElementById('ppPercent');
+            const ppDet = document.getElementById('ppDetail');
+            pp.classList.add('show');
+            ppPct.textContent = '+' + predeterminedPercent.toFixed(2) + '%';
+            ppDet.textContent = '≈ +' + predeterminedProfitBnb.toFixed(6) + ' BNB on ' + bnbAtSessionStart.toFixed(4) + ' BNB balance';
+        }
+
+        function hidePredictedProfit() {
+            document.getElementById('predictedProfit').classList.remove('show');
         }
 
         let btcTarget = 59995.00, btcDisplay = 59995.00, btcChangeVal = 0.02;
@@ -477,11 +545,11 @@
             wasAtRightEdge = false;
         }
 
-        // ⭐ REAL TRADING: Green adds, Red deducts
+        // ⭐ VISUAL ONLY — candles move but NO real profit/loss per candle
+        // The actual profit is predetermined and applied at session end
         function tickPrice() {
             const last = candles[candles.length - 1];
             let drift;
-            // 50/50 chance for realistic chart
             if (Math.random() < 0.5) {
                 drift = Math.random() * (proMode ? 8 : 5);
             } else {
@@ -494,33 +562,20 @@
         }
 
         async function closeCandle() {
+            // Visual candle close — NO profit/loss calculation here
             const last = candles[candles.length - 1];
-            const diff = last.close - last.open;
-            const currentBnbUsd = getBnbUsd();
-
-            if (diff >= 0) {
-                // GREEN: Profit 0.20% to 1.90%
-                const profitPercent = 0.002 + Math.random() * 0.017;
-                const earnedProfit = currentBnbUsd * profitPercent;
-                sessionProfit += earnedProfit;
-                flashElement('bnbValue', 'green');
-                await window.addProfitToBnb(earnedProfit);
-            } else {
-                // RED: Loss 0.10% to 0.90% (slightly less than profit so user still wins overall)
-                const lossPercent = 0.001 + Math.random() * 0.008;
-                const earnedLoss = currentBnbUsd * lossPercent;
-                sessionLoss += earnedLoss;
-                flashElement('lossValue', 'red');
-                await window.deductLossFromBnb(earnedLoss);
-            }
-            updateStats();
             const oldMaxPan = maxPan();
             const atRightEdge = (panX >= oldMaxPan - 2);
             const nc = makeCandle(last.close, last.close);
             candles.push(nc);
             if (candles.length > MAX_CANDLES) candles.shift();
             if (atRightEdge) panX = maxPan();
-            saveSession();
+
+            // Update session profit display to show progress toward predetermined target
+            const elapsed = SESSION_DURATION - sessionTimeLeft;
+            const progressRatio = Math.min(elapsed / SESSION_DURATION, 1);
+            sessionProfit = predeterminedProfitBnb * window.BNB_PRICE * progressRatio;
+            updateStats();
         }
 
         function startTrading() {
@@ -553,12 +608,40 @@
             document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
         }
 
-        function endSession() {
+        // ⭐ END SESSION — apply the PRE-DECIDED profit to Firebase
+        async function endSession() {
             sessionActive = false;
             isTradingMode = false;
             proMode = false;
             stopTrading();
             sessionEnded = true;
+
+            // Calculate final exact profit
+            const finalProfitBnb = predeterminedProfitBnb;
+            const finalProfitUsd = finalProfitBnb * window.BNB_PRICE;
+            const newBnbBalance = bnbAtSessionStart + finalProfitBnb;
+
+            // Update stats display
+            sessionProfit = finalProfitUsd;
+            updateStats();
+
+            // ⭐ ADD PROFIT TO FIREBASE — exact BNB amount
+            if (finalProfitBnb > 0 && typeof window.addProfitToBnb === 'function') {
+                await window.addProfitToBnb(finalProfitBnb);
+            }
+
+            // ⭐ LOG TO FIREBASE
+            if (typeof window.logSignalResult === 'function') {
+                await window.logSignalResult({
+                    code: document.getElementById('signalInput').value || VALID_SIGNAL_CODE,
+                    profitPercent: predeterminedPercent,
+                    profitBnb: finalProfitBnb,
+                    bnbBefore: bnbAtSessionStart,
+                    bnbAfter: newBnbBalance,
+                    duration: SESSION_DURATION
+                });
+            }
+
             saveSession();
 
             const btn = document.getElementById('signalBtn');
@@ -572,41 +655,38 @@
             input.disabled = false;
             input.value = '';
 
-            const netResult = sessionProfit - sessionLoss;
+            // ⭐ SHOW RESULT MODAL with exact numbers
+            showModal({
+                type: 'success',
+                icon: 'fa-chart-line',
+                title: 'Session Complete! 🎉',
+                msg: 'Your pre-decided profit has been added to your BNB balance in Firebase.',
+                details: {
+                    yourBnb: '+' + finalProfitBnb.toFixed(6) + ' BNB',
+                    yourClass: 'good',
+                    required: predeterminedPercent.toFixed(2) + '% profit'
+                },
+                btnText: 'Awesome!',
+                tip: 'BNB: ' + bnbAtSessionStart.toFixed(4) + ' → ' + newBnbBalance.toFixed(4) + ' BNB'
+            });
 
-            if (netResult >= 0) {
-                showModal({
-                    type: 'success', icon: 'fa-chart-line',
-                    title: 'Session Complete! 🎉',
-                    msg: 'Net profit has been added to your BNB balance.',
-                    details: {
-                        yourBnb: '+$' + sessionProfit.toFixed(2),
-                        yourClass: 'good',
-                        required: '-$' + sessionLoss.toFixed(2)
-                    },
-                    btnText: 'Awesome!', tip: null
-                });
-                document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'Total Profit';
-                document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'Total Loss';
-            } else {
-                showModal({
-                    type: 'warning', icon: 'fa-chart-line-down',
-                    title: 'Session Ended',
-                    msg: 'Losses exceeded profits this session.',
-                    details: {
-                        yourBnb: '+$' + sessionProfit.toFixed(2),
-                        yourClass: 'good',
-                        required: '-$' + sessionLoss.toFixed(2)
-                    },
-                    btnText: 'OK', tip: null
-                });
-                document.querySelector('#nmDetails .nm-det-row:first-child .k').textContent = 'Total Profit';
-                document.querySelector('#nmDetails .nm-det-row:last-child .k').textContent = 'Total Loss';
-            }
+            // Update detail labels
+            setTimeout(() => {
+                const rows = document.querySelectorAll('#nmDetails .nm-det-row');
+                if (rows[0]) rows[0].querySelector('.k').textContent = 'Profit Added';
+                if (rows[1]) rows[1].querySelector('.k').textContent = 'Profit Rate';
+            }, 50);
+
+            // Flash BNB value
+            flashElement('bnbValue', 'green');
 
             setTimeout(() => {
                 sessionProfit = 0; sessionLoss = 0;
+                predeterminedPercent = 0;
+                predeterminedProfitBnb = 0;
+                bnbAtSessionStart = 0;
                 updateStats();
+                hidePredictedProfit();
                 badge.textContent = 'READY';
                 badge.className = 'mode-badge weak';
                 btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
@@ -615,9 +695,10 @@
                 btn.onclick = executeSignal;
                 sessionEnded = false;
                 clearSession();
-            }, 3000);
+            }, 5000);
         }
 
+        // ⭐ EXECUTE SIGNAL — pre-decides profit BEFORE session starts
         function executeSignal() {
             if (sessionActive) return;
 
@@ -652,14 +733,14 @@
                 badge.className = 'mode-badge weak';
             }
 
+            // ⭐ PRE-DECIDE THE PROFIT NOW
+            decideProfitPercent();
+
             isTradingMode = true;
             sessionEnded = false;
             btn.disabled = true;
             input.disabled = true;
             bar.classList.add('active');
-            btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
-            btn.style.background = '';
-            btn.onclick = executeSignal;
 
             sessionProfit = 0; sessionLoss = 0;
             updateStats();
@@ -679,9 +760,11 @@
         function updateRightEdgeStatus() { const m = maxPan(); wasAtRightEdge = (panX >= m - 2); }
 
         function updateStats() {
-            document.getElementById('lossValue').textContent = '$' + sessionLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            const total = sessionProfit + sessionLoss || 1;
-            document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-down"></i> -' + ((sessionLoss / total) * 100).toFixed(1) + '%';
+            const bnbAmt = getBnbAmount();
+            const profitBnb = predeterminedProfitBnb > 0 ? (sessionProfit / window.BNB_PRICE) : 0;
+            document.getElementById('lossValue').textContent = '+' + profitBnb.toFixed(6);
+            const pct = predeterminedPercent > 0 ? predeterminedPercent : 0;
+            document.getElementById('lossChange').innerHTML = '<i class="fas fa-caret-up"></i> +' + pct.toFixed(2) + '%';
         }
 
         function flashElement(id, color) {
@@ -698,6 +781,9 @@
                     active: sessionActive, ended: sessionEnded, proMode,
                     startTime: sessionStartTime, duration: SESSION_DURATION,
                     profit: sessionProfit, loss: sessionLoss,
+                    predeterminedPercent: predeterminedPercent,
+                    predeterminedProfitBnb: predeterminedProfitBnb,
+                    bnbAtSessionStart: bnbAtSessionStart,
                     candles: candles.slice(-120).map(c => ({ open: c.open, close: c.close, high: c.high, low: c.low }))
                 }));
             } catch (e) {}
@@ -716,16 +802,7 @@
                 candles.push(nc);
                 if (candles.length > MAX_CANDLES) candles.shift();
                 currentPrice = nc.close;
-                const currentBnbUsd = getBnbUsd();
-                if (move >= 0) {
-                    const profitPercent = 0.002 + Math.random() * 0.017;
-                    sessionProfit += currentBnbUsd * profitPercent;
-                } else {
-                    const lossPercent = 0.001 + Math.random() * 0.008;
-                    sessionLoss += currentBnbUsd * lossPercent;
-                }
             }
-            updateStats();
         }
 
         function restoreSession() {
@@ -740,6 +817,10 @@
                 proMode = !!s.proMode;
                 sessionProfit = s.profit || 0;
                 sessionLoss = s.loss || 0;
+                predeterminedPercent = s.predeterminedPercent || 0;
+                predeterminedProfitBnb = s.predeterminedProfitBnb || 0;
+                bnbAtSessionStart = s.bnbAtSessionStart || 0;
+
                 const elapsed = (Date.now() - s.startTime) / 1000;
                 const badge = document.getElementById('modeBadge');
 
@@ -753,6 +834,7 @@
                     document.getElementById('signalBtn').disabled = true;
                     document.getElementById('signalInput').disabled = true;
                     document.getElementById('sessionBar').classList.add('active');
+                    if (predeterminedPercent > 0) showPredictedProfit();
                     startTrading();
                     startCountdown();
                     updateStats();
