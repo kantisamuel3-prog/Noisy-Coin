@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Noisy Coin — Smart Crypto Trading</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --primary:#6366f1; --primary-light:#818cf8; --primary-dark:#4f46e5;
+  --accent:#a855f7; --accent-light:#c084fc;
+  --success:#10b981; --danger:#ef4444;
+  --bg:#0a0e27; --card:rgba(255,255,255,0.04); --line:rgba(99,102,241,0.18);
+  --muted:rgba(165,180,252,0.55);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:#050820;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;color:#fff}
+
+.app-frame{position:relative;width:100%;max-width:430px;min-height:100dvh;background:linear-gradient(180deg,#0a0e27 0%,#0d1137 30%,#0f0f3d 65%,#0a0e27 100%);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(99,102,241,0.1),0 30px 90px rgba(0,0,0,0.7),0 0 120px rgba(99,102,241,0.06)}
+@media(min-width:480px){.app-frame{min-height:100dvh;border-radius:36px;margin:12px 0;max-height:calc(100dvh - 24px)}}
+.scroll-area{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.scroll-area::-webkit-scrollbar{display:none}
+
+/* ===== BEAUTIFUL BACKGROUND ===== */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;animation:drift 22s ease-in-out infinite}
+.orb.o1{width:320px;height:320px;background:radial-gradient(circle,#6366f1,transparent);top:-100px;left:-120px}
+.orb.o2{width:280px;height:280px;background:radial-gradient(circle,#a855f7,transparent);top:35%;right:-120px;animation-delay:-8s;animation-duration:28s}
+.orb.o3{width:240px;height:240px;background:radial-gradient(circle,#818cf8,transparent);bottom:-80px;left:20%;opacity:.2;animation-delay:-14s;animation-duration:32s}
+.orb.o4{width:180px;height:180px;background:radial-gradient(circle,#c084fc,transparent);top:60%;left:-60px;opacity:.15;animation-delay:-5s;animation-duration:24s}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,-50px) scale(1.15)}66%{transform:translate(-50px,60px) scale(.88)}}
+
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(99,102,241,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.04) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(circle at 50% 20%,#000 15%,transparent 75%)}
+
+.stars{position:absolute;inset:0}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:0;animation:twinkle linear infinite}
+@keyframes twinkle{0%,100%{opacity:0}50%{opacity:.8}}
+
+.particle{position:absolute;border-radius:50%;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0) scale(.3)}10%{opacity:.7}90%{opacity:.7}100%{opacity:0;transform:translateY(-460px) scale(1)}}
+
+.aurora{position:absolute;top:0;left:0;right:0;height:400px;background:linear-gradient(180deg,rgba(99,102,241,.08) 0%,rgba(168,85,247,.04) 50%,transparent 100%);filter:blur(40px);animation:auroraShift 8s ease-in-out infinite}
+@keyframes auroraShift{0%,100%{opacity:.6;transform:translateX(0)}50%{opacity:1;transform:translateX(20px)}}
+
+/* ===== TOPBAR ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(10,14,39,.7);backdrop-filter:blur(24px);border-bottom:1px solid rgba(99,102,241,.08);transition:all .3s}
+.topbar.shrunk{padding:11px 20px;background:rgba(10,14,39,.9)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:38px;height:38px;border-radius:12px;box-shadow:0 4px 18px rgba(99,102,241,.4)}
+.brand b{font-size:17px;font-weight:800;letter-spacing:-.4px}
+.brand b span{background:linear-gradient(135deg,var(--primary-light),var(--accent-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.top-btn{padding:9px 16px;border-radius:12px;border:1px solid rgba(99,102,241,.25);background:rgba(99,102,241,.08);color:var(--primary-light);font:600 12px 'Inter';cursor:pointer;transition:.25s;text-decoration:none;display:inline-block}
+.top-btn:hover{background:rgba(99,102,241,.18);border-color:var(--primary);transform:translateY(-1px)}
+
+/* ===== HERO ===== */
+.hero{position:relative;z-index:1;text-align:center;padding:52px 24px 42px}
+.logo-stage{position:relative;width:128px;height:128px;margin:0 auto 26px;animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.logo-ring{position:absolute;inset:-14px;border-radius:50%;border:2px dashed rgba(129,140,248,.3);animation:spin 18s linear infinite}
+.logo-ring.r2{inset:-28px;border-color:rgba(168,85,247,.18);border-style:solid;animation:spin 26s linear infinite reverse}
+.logo-ring.r3{inset:-42px;border-color:rgba(99,102,241,.1);border-style:dotted;animation:spin 34s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo-stage img{width:100%;height:100%;border-radius:50%;position:relative;z-index:2;filter:drop-shadow(0 14px 36px rgba(99,102,241,.5))}
+.logo-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.5),transparent 70%);filter:blur(18px);z-index:1;animation:glowPulse 3s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.9;transform:scale(1.15)}}
+
+.badge{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:50px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);font:600 11px 'Inter';color:var(--primary-light);margin-bottom:18px;letter-spacing:.3px}
+.badge i{animation:spin 3s linear infinite;font-size:10px}
+h1.title{font-size:32px;font-weight:900;letter-spacing:-1.4px;line-height:1.12;margin-bottom:14px}
+h1.title .grad{background:linear-gradient(120deg,var(--primary-light),#fff,var(--accent-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% auto;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.sub{font-size:14px;color:var(--muted);line-height:1.7;max-width:320px;margin:0 auto 32px}
+
+/* ===== PREMIUM BUTTONS ===== */
+.cta-row{display:flex;flex-direction:column;gap:12px;max-width:290px;margin:0 auto 32px}
+.btn{padding:16px;border:none;border-radius:16px;font:700 14px 'Inter';cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .3s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:0 10px 30px rgba(99,102,241,.4),inset 0 1px 0 rgba(255,255,255,.15)}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 50%);pointer-events:none}
+.btn-primary::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,.2) 0%,transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(99,102,241,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn-primary:hover::after{opacity:1}
+.btn-primary:active{transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.04);color:#fff;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
+.btn-ghost:hover{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.3);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+
+.stats{display:flex;justify-content:center;gap:10px}
+.stat{flex:1;max-width:120px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px 8px;opacity:0;transform:translateY(18px);transition:.65s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(10px)}
+.stat.in{opacity:1;transform:none}
+.stat:nth-child(2){transition-delay:.1s}
+.stat:nth-child(3){transition-delay:.2s}
+.stat b{display:block;font-size:18px;font-weight:800;background:linear-gradient(135deg,#fff,var(--primary-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat small{font-size:10px;color:var(--muted);font-weight:500;display:block;margin-top:2px}
+
+/* ===== SECTIONS ===== */
+.sec{position:relative;z-index:1;padding:44px 20px}
+.sec-head{text-align:center;margin-bottom:28px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:50px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.18);font:700 10px 'Inter';letter-spacing:1.2px;color:var(--primary-light);text-transform:uppercase;margin-bottom:14px}
+.sec-head h2{font-size:24px;font-weight:800;letter-spacing:-.8px;margin-bottom:10px}
+.sec-head p{font-size:13px;color:var(--muted);line-height:1.65;max-width:300px;margin:0 auto}
+
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:20px 16px;position:relative;overflow:hidden;opacity:0;transform:translateY(26px) scale(.96);transition:.6s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(10px)}
+.feat.in{opacity:1;transform:none}
+.feat:nth-child(2n){transition-delay:.08s}
+.feat:nth-child(3n){transition-delay:.16s}
+.feat:hover{border-color:rgba(99,102,241,.25);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.3),0 0 0 1px rgba(99,102,241,.1)}
+.feat .ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(168,85,247,.1));color:var(--primary-light)}
+.feat h3{font-size:14px;font-weight:700;margin-bottom:6px;letter-spacing:-.2px}
+.feat p{font-size:11.5px;color:var(--muted);line-height:1.6}
+.feat .spark{position:absolute;top:-40px;right:-40px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.12),transparent);pointer-events:none}
+
+.steps{position:relative;max-width:340px;margin:0 auto;padding-left:10px}
+.steps::before{content:'';position:absolute;left:28px;top:16px;bottom:16px;width:2px;background:linear-gradient(180deg,var(--primary),var(--accent),var(--success));opacity:.3;border-radius:2px}
+.step{display:flex;gap:18px;margin-bottom:22px;opacity:0;transform:translateX(-20px);transition:.6s}
+.step.in{opacity:1;transform:none}
+.step:nth-child(2){transition-delay:.1s}
+.step:nth-child(3){transition-delay:.2s}
+.step-num{width:42px;height:42px;min-width:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font:800 16px 'Inter';color:#fff;z-index:1;box-shadow:0 0 0 5px #0d1137,0 6px 18px rgba(99,102,241,.4)}
+.step-body{flex:1;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;transition:.3s;backdrop-filter:blur(10px)}
+.step-body:hover{border-color:rgba(99,102,241,.2);transform:translateX(4px)}
+.step-body h3{font-size:14px;font-weight:700;margin-bottom:5px;letter-spacing:-.2px}
+.step-body p{font-size:12px;color:var(--muted);line-height:1.6}
+
+.trust{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 20px;margin:0 20px 10px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,.06),rgba(168,85,247,.06));border:1px solid rgba(99,102,241,.15);font-size:12px;color:var(--primary-light);font-weight:600}
+.trust i{font-size:16px;color:var(--primary-light)}
+
+footer{position:relative;z-index:1;text-align:center;padding:28px 20px 36px;border-top:1px solid rgba(255,255,255,.04);font-size:11.5px;color:var(--muted)}
+footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app-frame">
+
+  <div class="fx">
+    <div class="aurora"></div>
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
+    <div class="grid-bg"></div>
+    <div class="stars" id="stars"></div>
+    <div id="parts"></div>
+  </div>
+
+  <div class="scroll-area" id="scrollArea">
+
+    <div class="topbar" id="topbar">
+      <a class="brand" href="#"><img src="" alt="logo" id="brandLogo"><b>Noisy<span>Coin</span></b></a>
+      <a href="login.html" class="top-btn">Log In</a>
+    </div>
+
+    <section class="hero">
+      <div class="logo-stage">
+        <div class="logo-ring"></div><div class="logo-ring r2"></div><div class="logo-ring r3"></div>
+        <div class="logo-glow"></div>
+        <img src="" alt="Noisy Coin" id="heroLogo">
+      </div>
+      <div class="badge"><i class="fas fa-bolt"></i> Smart Crypto Trading Platform</div>
+      <h1 class="title">Trade Smarter with<br><span class="grad">Noisy Coin</span></h1>
+      <p class="sub">Advanced signal codes, real-time analytics and automated profit strategies — all in one powerful platform.</p>
+      <div class="cta-row">
+        <a href="register.html" class="btn btn-primary"><i class="fas fa-user-plus"></i> Create Account</a>
+        <a href="login.html" class="btn btn-ghost"><i class="fas fa-sign-in-alt"></i> I have an account</a>
+      </div>
+      <div class="stats" id="stats">
+        <div class="stat"><b data-n="12847" data-suf="+">0</b><small>Active Traders</small></div>
+        <div class="stat"><b data-n="94" data-suf="%">0</b><small>Avg Profit Rate</small></div>
+        <div class="stat"><b data-n="45230" data-suf="+">0</b><small>Signals Executed</small></div>
+      </div>
+    </section>
+
+    <section class="sec" id="about">
+      <div class="sec-head">
+        <div class="tag"><i class="fas fa-gem"></i> Why Noisy Coin</div>
+        <h2>Built for Serious Traders</h2>
+        <p>Precision, speed and reliability — wrapped in a design that stays out of your way.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-bolt"></i></div><h3>Signal Codes</h3><p>Validated codes unlock automated 2-min trading sessions.</p></div>
+        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-chart-line"></i></div><h3>Live Analytics</h3><p>Real-time candlesticks, BTC feed & portfolio tracking.</p></div>
+        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-shield-halved"></i></div><h3>Secure Auth</h3><p>Firebase-backed login with per-user protected data.</p></div>
+        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-coins"></i></div><h3>Multi-Asset</h3><p>BNB, USDT, ETH, SOL & TRX in one unified wallet.</p></div>
+        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-percentage"></i></div><h3>Auto Profits</h3><p>Pre-decided 0.20%–2.00% returns based on balance.</p></div>
+        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-mobile-screen"></i></div><h3>Mobile First</h3><p>Smooth 60fps experience on any phone or tablet.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="how">
+      <div class="sec-head">
+        <div class="tag"><i class="fas fa-route"></i> How It Works</div>
+        <h2>Start in 3 Simple Steps</h2>
+        <p>From zero to your first signal session in under a minute.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><h3>Create Your Account</h3><p>Sign up with email & password. Instantly secured by Firebase.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h3>Fund Your Wallet</h3><p>Swap USDT → BNB. You need $50+ worth of BNB to trade.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h3>Run a Signal Code</h3><p>Enter a valid code, watch the live session, collect your profit.</p></div></div>
+      </div>
+    </section>
+
+    <div class="trust"><i class="fas fa-lock"></i> Bank-grade encryption • Powered by Google Firebase</div>
+
+    <footer>© 2026 <a href="#">Noisy Coin</a> — All rights reserved.</footer>
+  </div>
+</div>
+
+<script>
+/* ===== LOGO SVG — Modern app icon style ===== */
+const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#6366f1"/>
+<stop offset="0.5" stop-color="#8b5cf6"/>
+<stop offset="1" stop-color="#a855f7"/>
+</linearGradient>
+<radialGradient id="shine" cx="0.3" cy="0.25" r="0.7">
+<stop offset="0" stop-color="rgba(255,255,255,0.4)"/>
+<stop offset="1" stop-color="rgba(255,255,255,0)"/>
+</radialGradient>
+<linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="rgba(255,255,255,0.15)"/>
+<stop offset="1" stop-color="rgba(255,255,255,0)"/>
+</linearGradient>
+</defs>
+<rect width="128" height="128" rx="32" fill="url(#bg)"/>
+<rect width="128" height="128" rx="32" fill="url(#shine)"/>
+<circle cx="64" cy="64" r="38" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+<circle cx="64" cy="64" r="28" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text x="64" y="82" font-family="Arial Black,Arial" font-size="58" font-weight="900" fill="white" text-anchor="middle" letter-spacing="-3">N</text>
+<ellipse cx="48" cy="36" rx="20" ry="12" fill="url(#inner)" transform="rotate(-25 48 36)"/>
+</svg>`;
+const LOGO_DATA='data:image/svg+xml,'+encodeURIComponent(LOGO_SVG);
+['brandLogo','heroLogo'].forEach(id=>{const el=document.getElementById(id);if(el)el.src=LOGO_DATA;});
+
+/* Stars */
+(function(){const c=document.getElementById('stars');for(let i=0;i<40;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDuration=(2+Math.random()*4)+'s';s.style.animationDelay=(Math.random()*5)+'s';const sz=1+Math.random()*2;s.style.width=s.style.height=sz+'px';c.appendChild(s);}})();
+
+/* Particles */
+(function(){const c=document.getElementById('parts');for(let i=0;i<26;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.bottom='0';p.style.animationDuration=(9+Math.random()*13)+'s';p.style.animationDelay=(Math.random()*10)+'s';const s=2+Math.random()*2.5;p.style.width=p.style.height=s+'px';p.style.background=Math.random()>.5?'#818cf8':'#c084fc';c.appendChild(p);}})();
+
+/* Scroll */
+const area=document.getElementById('scrollArea');
+area.addEventListener('scroll',()=>document.getElementById('topbar').classList.toggle('shrunk',area.scrollTop>40));
+
+/* Scroll reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12,root:area});
+document.querySelectorAll('.feat,.step,.stat').forEach(el=>io.observe(el));
+
+/* Counters */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('b[data-n]').forEach(b=>{const t=+b.dataset.n,suf=b.dataset.suf||'',st=performance.now();(function tick(n){const pr=Math.min((n-st)/1600,1),ez=1-Math.pow(1-pr,3);b.textContent=Math.floor(t*ez).toLocaleString()+suf;if(pr<1)requestAnimationFrame(tick);})(st);});cio.disconnect();}}),{threshold:.4,root:area});
+cio.observe(document.getElementById('stats'));
+</script>
+</body>
+</html>
