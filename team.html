@@ -203,7 +203,7 @@
                 <i class="fas fa-gift"></i>
                 <div class="cb-text">
                     <h4>Earn 10% on every team deposit</h4>
-                    <p>When a member uses your code and deposits <strong>$100</strong>, you instantly earn <strong>$10</strong> added to your balance.</p>
+                    <p>When a member uses your code and deposits <strong>$100+</strong>, you instantly earn <strong>10% commission</strong> added to your balance.</p>
                 </div>
             </div>
 
@@ -217,7 +217,7 @@
                     </div>
                     <div class="step">
                         <div class="step-num">2</div>
-                        <div class="step-text"><h4>They sign up & deposit</h4><p>Your friend registers with your code and makes a deposit.</p></div>
+                        <div class="step-text"><h4>They sign up & deposit</h4><p>Your friend registers with your code and makes a deposit of $100 or more.</p></div>
                     </div>
                     <div class="step">
                         <div class="step-num">3</div>
@@ -297,7 +297,7 @@
                     <div class="empty-state">
                         <div class="es-icon"><i class="fas fa-user-plus"></i></div>
                         <h4>No team members yet</h4>
-                        <p>Your team size is <span class="hl">0</span>. Share your referral code below — when a friend deposits, you earn <span class="hl">10% commission</span> instantly! 🚀</p>
+                        <p>Your team size is <span class="hl">0</span>. Share your referral code below — when a friend deposits <span class="hl">$100+</span>, you earn <span class="hl">10% commission</span> instantly! 🚀</p>
                         <button class="invite-btn" onclick="copyCode()"><i class="fas fa-copy"></i> Copy Referral Code</button>
                     </div>`;
                 return;
@@ -308,18 +308,19 @@
                 const initials = (m.name || '?').substring(0, 2).toUpperCase();
                 const color = avatarColors[i % avatarColors.length];
                 const joined = m.joinedAt ? new Date(m.joinedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+                const isActive = (m.deposited || 0) >= 100;
                 const item = document.createElement('div');
                 item.className = 'member-item';
                 item.style.animationDelay = (i * 0.07) + 's';
                 item.innerHTML = `
                     <div class="m-avatar" style="background:${color}">${initials}</div>
                     <div class="m-info">
-                        <h4>${m.name || 'Unknown User'}</h4>
+                        <h4>${m.name || 'Unknown User'} ${isActive ? '<i class="fas fa-check-circle" style="color:#10b981;font-size:12px;margin-left:4px"></i>' : ''}</h4>
                         <p>Joined ${joined} · Deposited $${(m.deposited || 0).toFixed(2)}</p>
                     </div>
                     <div class="m-earn">
                         <span>+$${(m.commission || 0).toFixed(2)}</span>
-                        <small>commission</small>
+                        <small>${isActive ? 'active' : 'pending'}</small>
                     </div>`;
                 list.appendChild(item);
             });
@@ -374,6 +375,7 @@
                 animateValue(document.getElementById('statTeamSize'), String(members.length));
                 animateValue(document.getElementById('statCommission'), '$' + Math.floor(data.totalCommissionEarned || 0));
 
+                // ✅ FIXED: Active count now checks >= $100 (not > 0)
                 let activeCount = 0;
                 const enriched = [];
                 for (const m of members) {
@@ -383,10 +385,12 @@
                         if (mSnap.exists()) {
                             const md = mSnap.data();
                             name = md.displayName || (md.email ? md.email.split('@')[0] : name);
-                            deposited = md.totalDeposited || m.deposited || 0;
+                            // Use teamMembers deposited amount (updated by deposit.html commission logic)
+                            deposited = m.deposited || md.totalDeposited || 0;
                         }
                     } catch (e) {}
-                    if (deposited > 0) activeCount++;
+                    // ✅ Only count as active if deposited $100 or more
+                    if (deposited >= 100) activeCount++;
                     enriched.push({ ...m, name, deposited });
                 }
                 animateValue(document.getElementById('statActive'), String(activeCount));
@@ -430,8 +434,8 @@
 
         window.shareVia = function(platform) {
             const code = window._currentRefCode || document.getElementById('refCodeValue').textContent;
-            const text = `Join me on Noisy Coin! 🚀 Use my referral code: ${code} — when you deposit, I earn 10% and you get a great start! Sign up here:`;
-            const url = window.location.origin + '/login.html?ref=' + encodeURIComponent(code);
+            const text = `Join me on Noisy Coin! 🚀 Use my referral code: ${code} — when you deposit $100+, I earn 10% and you get a great start! Sign up here:`;
+            const url = window.location.origin + '/register.html?ref=' + encodeURIComponent(code);
             const links = {
                 facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`,
                 messenger: `https://m.me/?text=${encodeURIComponent(text + ' ' + url)}`,
