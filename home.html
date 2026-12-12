@@ -118,7 +118,6 @@
                 </div>
             </div>
 
-            <!-- ✅ TINANGGAL NA ANG BALANCE CHANGE ($0.00 +0.0%) -->
             <div class="balance-card">
                 <div class="balance-label">Current balance <span class="usd-tag">USD</span></div>
                 <div class="balance-amount" id="balanceAmount">$0.00</div>
@@ -134,7 +133,8 @@
                 <div class="action-btn" onclick="window.location.href='withdraw.html'"><div class="action-icon"><i class="fas fa-arrow-up"></i></div><span>Send</span></div>
                 <div class="action-btn" onclick="window.location.href='deposit.html'"><div class="action-icon"><i class="fas fa-arrow-down"></i></div><span>Receive</span></div>
                 <div class="action-btn" onclick="window.location.href='swap.html'"><div class="action-icon"><i class="fas fa-exchange-alt"></i></div><span>Swap</span></div>
-                <div class="action-btn"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
+                <!-- ✅ CHANGED: More now navigates directly to more.html -->
+                <div class="action-btn" onclick="window.location.href='more.html'"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
             </div>
 
             <div class="banner-carousel">
@@ -315,22 +315,48 @@
             };
         }
 
+        // ✅ ADDED: Auto-generate referral code so team.html works
+        function generateReferralCode(name) {
+            const prefix = (name || 'NC').replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase();
+            const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+            return `${prefix}-${random}`;
+        }
+
+        async function ensureReferralFields(uid, displayName) {
+            try {
+                const userRef = doc(db, 'users', uid);
+                const snap = await getDoc(userRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    const patch = {};
+                    if (!data.referralCode) patch.referralCode = generateReferralCode(displayName);
+                    if (!Array.isArray(data.teamMembers)) patch.teamMembers = [];
+                    if (typeof data.totalCommissionEarned !== 'number') patch.totalCommissionEarned = 0;
+                    if (Object.keys(patch).length > 0) await updateDoc(userRef, patch);
+                }
+            } catch (err) { console.warn('Referral init error:', err.code); }
+        }
+
         function watchBalance(uid) {
             const userRef = doc(db, 'users', uid);
 
-            getDoc(userRef).then((snap) => {
+            getDoc(userRef).then(async (snap) => {
                 if (!snap.exists()) {
-                    setDoc(userRef, {
+                    await setDoc(userRef, {
                         uid,
                         holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 },
+                        referralCode: generateReferralCode('User'),
+                        teamMembers: [],
+                        totalCommissionEarned: 0,
                         createdAt: new Date().toISOString()
                     });
-                    console.log('🔧 Auto-created user doc with holdings');
-                } else if (!snap.data().holdings) {
-                    updateDoc(userRef, {
-                        holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 }
-                    });
-                    console.log('🔧 Auto-healed: added holdings to existing doc');
+                    console.log('🔧 Auto-created user doc with holdings + referral');
+                } else {
+                    if (!snap.data().holdings) {
+                        await updateDoc(userRef, { holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 } });
+                        console.log('🔧 Auto-healed: added holdings to existing doc');
+                    }
+                    await ensureReferralFields(uid, snap.data().displayName || 'User');
                 }
             }).catch(err => console.warn('Heal check failed:', err.code));
 
