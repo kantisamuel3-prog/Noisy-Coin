@@ -42,6 +42,21 @@
         .strength-bar.medium { background: #f59e0b; }
         .strength-bar.strong { background: #10b981; }
         .strength-text { font-size: 11px; margin-top: 4px; color: rgba(165,180,252,0.5); }
+
+        /* ✅ NEW: Referral Code Input Styles */
+        .referral-group { position: relative; }
+        .referral-group .input-wrapper { position: relative; }
+        .referral-group .input-wrapper input { padding-right: 110px; font-family: 'Courier New', monospace; font-weight: 700; letter-spacing: 1px; font-size: 14px; }
+        .referral-group .input-wrapper input::placeholder { font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0; font-size: 13px; }
+        .referral-group .input-wrapper input.filled { border-color: rgba(251,191,36,0.5); background: rgba(251,191,36,0.05); }
+        .referral-group .input-wrapper input.filled:focus { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251,191,36,0.15); }
+        .referral-group .input-wrapper i.fa-ticket { color: rgba(251,191,36,0.5); }
+        .referral-badge { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: rgba(251,191,36,0.15); color: #fbbf24; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px; letter-spacing: 0.5px; pointer-events: none; transition: all 0.3s; }
+        .referral-badge.hidden { opacity: 0; }
+        .referral-hint { font-size: 11px; color: rgba(165,180,252,0.4); margin-top: 6px; display: flex; align-items: center; gap: 5px; }
+        .referral-hint i { color: #fbbf24; font-size: 10px; }
+        .referral-hint a { color: #a78bfa; text-decoration: none; font-weight: 500; }
+
         .terms-check { display: flex; align-items: flex-start; gap: 10px; margin: 20px 0 24px; }
         .terms-check input { display: none; }
         .terms-check .checkmark { width: 20px; height: 20px; min-width: 20px; border: 1.5px solid rgba(99,102,241,0.3); border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all 0.3s; background: rgba(255,255,255,0.03); margin-top: 1px; }
@@ -104,6 +119,21 @@
                             <button type="button" class="toggle-password" onclick="togglePassword('confirmPasswordInput','eyeIcon2')"><i class="fas fa-eye" id="eyeIcon2"></i></button>
                         </div>
                     </div>
+
+                    <!-- ✅ NEW: Referral Code Input -->
+                    <div class="input-group referral-group">
+                        <label>Referral Code <span style="color: rgba(165,180,252,0.4); font-weight: 400;">(Optional)</span></label>
+                        <div class="input-wrapper">
+                            <input type="text" id="referralInput" placeholder="Enter referral code (if any)" autocomplete="off">
+                            <i class="fas fa-ticket"></i>
+                            <span class="referral-badge hidden" id="refBadge">BONUS</span>
+                        </div>
+                        <div class="referral-hint">
+                            <i class="fas fa-gift"></i>
+                            <span>Get a welcome bonus when your referrer deposits</span>
+                        </div>
+                    </div>
+
                     <label class="terms-check"><input type="checkbox" id="termsCheck"><div class="checkmark"><i class="fas fa-check"></i></div><span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span></label>
                     <button type="submit" class="register-btn" id="registerBtn">Create Account</button>
                 </form>
@@ -115,7 +145,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -130,6 +160,30 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // ✅ NEW: Auto-fill referral code from URL (?ref=XXX)
+        const urlParams = new URLSearchParams(window.location.search);
+        const refFromUrl = urlParams.get('ref');
+        if (refFromUrl) {
+            const refInput = document.getElementById('referralInput');
+            refInput.value = refFromUrl.toUpperCase();
+            refInput.classList.add('filled');
+            document.getElementById('refBadge').classList.remove('hidden');
+        }
+
+        // ✅ NEW: Visual feedback when typing referral code
+        const refInput = document.getElementById('referralInput');
+        const refBadge = document.getElementById('refBadge');
+        refInput.addEventListener('input', () => {
+            const val = refInput.value.trim();
+            if (val.length > 0) {
+                refInput.classList.add('filled');
+                refBadge.classList.remove('hidden');
+            } else {
+                refInput.classList.remove('filled');
+                refBadge.classList.add('hidden');
+            }
+        });
+
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = document.getElementById('nameInput').value.trim();
@@ -137,6 +191,7 @@
             const password = document.getElementById('passwordInput').value;
             const confirm = document.getElementById('confirmPasswordInput').value;
             const terms = document.getElementById('termsCheck').checked;
+            const referralCode = document.getElementById('referralInput').value.trim().toUpperCase();
             const btn = document.getElementById('registerBtn');
 
             if (!name || !email || !password || !confirm) return showMessage('Please fill in all fields', 'error');
@@ -152,33 +207,58 @@
                 const user = cred.user;
                 await updateProfile(user, { displayName: name });
 
-                // ✅ FIXED: Save profile to Firestore with CORRECT structure
+                // ✅ NEW: Find referrer by referral code
+                let referredBy = null;
+                let referredByUid = null;
+                if (referralCode) {
+                    try {
+                        const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', referralCode)));
+                        if (!refSnap.empty) {
+                            referredBy = referralCode;
+                            referredByUid = refSnap.docs[0].id;
+                            console.log('🎯 Referred by:', referredBy, 'UID:', referredByUid);
+                        } else {
+                            console.log('⚠️ Referral code not found, proceeding without referral');
+                        }
+                    } catch (refErr) {
+                        console.warn('Referral lookup failed:', refErr.code);
+                    }
+                }
+
+                // ✅ Save profile to Firestore with referral fields
                 try {
                     await setDoc(doc(db, 'users', user.uid), {
                         uid: user.uid,
                         email: user.email,
                         displayName: name,
-                        password: password,                    // ✅ Added: para makita sa admin panel
-                        balance: 0,                             // ✅ FIXED: was 354935.18, now 0
-                        holdings: {                             // ✅ Added: kailangan ng home.html & swap.html
+                        password: password,
+                        balance: 0,
+                        holdings: {
                             usdt: 0,
                             trx: 0,
                             eth: 0,
                             sol: 0,
                             bnb: 0
                         },
+                        // ✅ NEW: Referral fields
+                        referralCode: generateReferralCode(name),
+                        referredBy: referredBy,
+                        referredByUid: referredByUid,
+                        teamMembers: [],
+                        totalCommissionEarned: 0,
+                        totalDeposited: 0,
                         createdAt: new Date().toISOString(),
                         lastLogin: new Date().toISOString()
                     });
                 } catch (dbErr) { console.warn('Firestore write skipped:', dbErr.code); }
 
-                // ✅ FIXED: Removed wrong localStorage values
                 localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: name }));
-                // ❌ TINANGGAL: localStorage.setItem('noisyCoinBalance', '354935.18');
-                // ❌ TINANGGAL: localStorage.setItem('noisyCoinTotalProfit', '0');
 
-                showMessage('Account created! Redirecting...', 'success');
-                setTimeout(() => { window.location.href = 'home.html'; }, 1200);
+                const successMsg = referredBy 
+                    ? `Account created! Referred by ${referredBy}. Redirecting...` 
+                    : 'Account created! Redirecting...';
+                showMessage(successMsg, 'success');
+                setTimeout(() => { window.location.href = 'home.html'; }, 1500);
             } catch (error) {
                 btn.disabled = false;
                 btn.innerHTML = 'Create Account';
@@ -191,6 +271,13 @@
                 showMessage(map[error.code] || 'Registration failed.', 'error');
             }
         });
+
+        // ✅ NEW: Generate referral code for new user
+        function generateReferralCode(name) {
+            const prefix = (name || 'NC').replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase();
+            const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+            return `${prefix}-${random}`;
+        }
 
         function showMessage(text, type) {
             const box = document.getElementById('messageBox');
