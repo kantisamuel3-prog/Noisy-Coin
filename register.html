@@ -43,7 +43,6 @@
         .strength-bar.strong { background: #10b981; }
         .strength-text { font-size: 11px; margin-top: 4px; color: rgba(165,180,252,0.5); }
 
-        /* ✅ Referral Code Styles */
         .referral-group .input-wrapper input { padding-right: 110px; font-family: 'Courier New', monospace; font-weight: 700; letter-spacing: 1px; font-size: 14px; }
         .referral-group .input-wrapper input::placeholder { font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0; font-size: 13px; }
         .referral-group .input-wrapper input.filled { border-color: rgba(251,191,36,0.5); background: rgba(251,191,36,0.05); }
@@ -77,10 +76,11 @@
         .login-section { text-align: center; margin-top: 20px; }
         .login-text { color: rgba(165,180,252,0.5); font-size: 14px; }
         .login-link { color: #a78bfa; text-decoration: none; font-weight: 600; }
-        .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 10px; }
+        .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; font-size: 13px; font-weight: 500; display: none; align-items: flex-start; gap: 10px; }
         .message.show { display: flex; }
         .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
         .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
+        .message.warning { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #f59e0b; }
         @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } }
     </style>
 </head>
@@ -126,7 +126,6 @@
                         </div>
                     </div>
 
-                    <!-- ✅ Referral Code Input -->
                     <div class="input-group referral-group">
                         <label>Referral Code <span style="color: rgba(165,180,252,0.4); font-weight: 400;">(Optional)</span></label>
                         <div class="input-wrapper">
@@ -151,7 +150,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDocs, collection, query, where, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -166,7 +165,7 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // ✅ Auto-fill referral code from URL (?ref=XXX)
+        // Auto-fill referral code from URL (?ref=XXX)
         const urlParams = new URLSearchParams(window.location.search);
         const refFromUrl = urlParams.get('ref');
         if (refFromUrl) {
@@ -176,20 +175,18 @@
             document.getElementById('refBadge').classList.remove('hidden');
         }
 
-        // ✅ Simple visual feedback when typing (no validation, no checking)
+        // Simple visual feedback when typing (NO checking while typing)
         const refInput = document.getElementById('referralInput');
         const refBadge = document.getElementById('refBadge');
         const refHint = document.getElementById('refHint');
 
         refInput.addEventListener('input', () => {
             const val = refInput.value.trim();
-            // Reset styles on every keystroke
             refInput.classList.remove('valid', 'invalid');
             refBadge.className = 'referral-badge hidden';
             refBadge.textContent = 'BONUS';
             refHint.className = 'referral-hint';
             refHint.innerHTML = '<i class="fas fa-gift"></i><span>Get a welcome bonus when your referrer deposits</span>';
-
             if (val.length > 0) {
                 refInput.classList.add('filled');
                 refBadge.classList.remove('hidden');
@@ -197,6 +194,20 @@
                 refInput.classList.remove('filled');
             }
         });
+
+        // Smart referral validator
+        async function verifyReferralCode(code) {
+            try {
+                const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', code)));
+                if (refSnap.empty) return { status: 'invalid' };
+                return { status: 'valid', referrerUid: refSnap.docs[0].id };
+            } catch (err) {
+                console.error('Referral verification error:', err.code, '|', err.message);
+                if (err.code === 'permission-denied') return { status: 'blocked' };
+                if (err.code === 'unavailable' || !navigator.onLine) return { status: 'offline' };
+                return { status: 'offline', detail: err.message };
+            }
+        }
 
         document.getElementById('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -213,42 +224,53 @@
             if (password !== confirm) return showMessage('Passwords do not match', 'error');
             if (!terms) return showMessage('Please agree to Terms of Service', 'error');
 
-            // ✅ CRITICAL: If referral code is entered, validate it NOW
-            if (referralCode && referralCode.length > 0) {
+            // Validate referral code only on submit
+            let referrerUid = null;
+            if (referralCode) {
                 btn.disabled = true;
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying code...';
 
-                try {
-                    const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', referralCode)));
+                const result = await verifyReferralCode(referralCode);
 
-                    if (refSnap.empty) {
-                        // ❌ INVALID CODE — BLOCK registration
-                        btn.disabled = false;
-                        btn.innerHTML = 'Create Account';
-                        refInput.classList.remove('valid');
-                        refInput.classList.add('invalid');
-                        refBadge.textContent = 'INVALID';
-                        refBadge.className = 'referral-badge invalid-badge';
-                        refHint.className = 'referral-hint error';
-                        refHint.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>This referral code does not exist. Please enter a valid code or leave it empty.</span>';
-                        return showMessage('Invalid referral code! Please enter a valid code or leave it empty.', 'error');
-                    }
-
-                    // ✅ VALID CODE — proceed
-                    refInput.classList.remove('invalid');
-                    refInput.classList.add('valid');
-                    refBadge.textContent = 'VALID';
-                    refBadge.className = 'referral-badge valid-badge';
-                    refHint.className = 'referral-hint success';
-                    refHint.innerHTML = '<i class="fas fa-check-circle"></i><span>Code verified! Proceeding with registration...</span>';
-                } catch (err) {
+                if (result.status === 'blocked') {
                     btn.disabled = false;
                     btn.innerHTML = 'Create Account';
-                    return showMessage('Could not verify referral code. Check your connection.', 'error');
+                    refInput.classList.remove('valid');
+                    refInput.classList.add('invalid');
+                    refBadge.textContent = 'BLOCKED';
+                    refBadge.className = 'referral-badge invalid-badge';
+                    refHint.className = 'referral-hint error';
+                    refHint.innerHTML = '<i class="fas fa-shield-halved"></i><span>Firestore rules blocked the check. Ask the admin to set "allow read: if true" for users collection.</span>';
+                    return showMessage('⚠️ Security rules blocked verification. Fix: Firebase Console → Firestore → Rules → allow read on users → Publish.', 'warning');
                 }
+                if (result.status === 'offline') {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Create Account';
+                    return showMessage('No internet connection. Please check your network and try again.', 'error');
+                }
+                if (result.status === 'invalid') {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Create Account';
+                    refInput.classList.remove('valid');
+                    refInput.classList.add('invalid');
+                    refBadge.textContent = 'INVALID';
+                    refBadge.className = 'referral-badge invalid-badge';
+                    refHint.className = 'referral-hint error';
+                    refHint.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Code "' + referralCode + '" was not found. Check for typos or leave empty.</span>';
+                    return showMessage('Invalid referral code! Please enter a valid code or leave it empty.', 'error');
+                }
+
+                // Valid
+                referrerUid = result.referrerUid;
+                refInput.classList.remove('invalid');
+                refInput.classList.add('valid');
+                refBadge.textContent = 'VALID ✓';
+                refBadge.className = 'referral-badge valid-badge';
+                refHint.className = 'referral-hint success';
+                refHint.innerHTML = '<i class="fas fa-check-circle"></i><span>Code verified! You are joining ' + referralCode + '\'s team.</span>';
             }
 
-            // ✅ All validations passed — create account
+            // Create account
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
 
@@ -257,23 +279,26 @@
                 const user = cred.user;
                 await updateProfile(user, { displayName: name });
 
-                // ✅ Find referrer (already validated above)
-                let referredBy = null;
-                let referredByUid = null;
-                if (referralCode) {
+                // ✅ NEW: Add new user to referrer's teamMembers array
+                if (referrerUid) {
                     try {
-                        const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', referralCode)));
-                        if (!refSnap.empty) {
-                            referredBy = referralCode;
-                            referredByUid = refSnap.docs[0].id;
-                            console.log('🎯 Referred by:', referredBy, 'UID:', referredByUid);
-                        }
-                    } catch (refErr) {
-                        console.warn('Referral lookup failed:', refErr.code);
+                        await updateDoc(doc(db, 'users', referrerUid), {
+                            teamMembers: arrayUnion({
+                                uid: user.uid,
+                                name: name,
+                                email: email,
+                                joinedAt: new Date().toISOString(),
+                                deposited: 0,
+                                commission: 0
+                            })
+                        });
+                        console.log('✅ Added new user to referrer\'s team:', referrerUid);
+                    } catch (teamErr) {
+                        console.warn('Failed to update referrer team:', teamErr.code);
                     }
                 }
 
-                // ✅ Save profile to Firestore
+                // Save profile to Firestore
                 try {
                     await setDoc(doc(db, 'users', user.uid), {
                         uid: user.uid,
@@ -283,8 +308,8 @@
                         balance: 0,
                         holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 },
                         referralCode: generateReferralCode(name),
-                        referredBy: referredBy,
-                        referredByUid: referredByUid,
+                        referredBy: referrerUid ? referralCode : null,
+                        referredByUid: referrerUid,
                         teamMembers: [],
                         totalCommissionEarned: 0,
                         totalDeposited: 0,
@@ -295,10 +320,9 @@
 
                 localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: name }));
 
-                const successMsg = referredBy 
-                    ? `Account created! Referred by ${referredBy}. Redirecting...` 
-                    : 'Account created! Redirecting...';
-                showMessage(successMsg, 'success');
+                showMessage(referrerUid
+                    ? `Account created! You joined team ${referralCode}. Redirecting...`
+                    : 'Account created! Redirecting...', 'success');
                 setTimeout(() => { window.location.href = 'home.html'; }, 1500);
             } catch (error) {
                 btn.disabled = false;
@@ -313,7 +337,6 @@
             }
         });
 
-        // ✅ Generate referral code for new user
         function generateReferralCode(name) {
             const prefix = (name || 'NC').replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase();
             const random = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -324,7 +347,8 @@
             const box = document.getElementById('messageBox');
             document.getElementById('messageText').textContent = text;
             box.className = 'message show ' + type;
-            box.querySelector('i').className = type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+            const iconMap = { error: 'fa-exclamation-circle', success: 'fa-check-circle', warning: 'fa-triangle-exclamation' };
+            box.querySelector('i').className = 'fas ' + (iconMap[type] || 'fa-exclamation-circle');
         }
     </script>
     <script>
