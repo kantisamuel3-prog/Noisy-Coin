@@ -471,7 +471,7 @@
                 <div class="input-group">
                     <label>Amount (USD) <span class="req">*</span></label>
                     <input type="number" id="depAmount" placeholder="e.g. 100" min="80" step="0.01">
-                    <div class="hint">Minimum deposit: $80 USD</div>
+                    <div class="hint">Minimum deposit: $80 USD · Deposits of $100+ earn your referrer 10% commission</div>
                 </div>
 
                 <div class="input-group">
@@ -499,7 +499,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc, getDocs, query, where, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -544,6 +544,83 @@
                 : 'https://assets.coingecko.com/coins/images/279/large/ethereum.png';
         };
 
+        // ✅ NEW: Referral Commission Function (10% for deposits $100+)
+        async function processReferralCommission(depositAmount, depositorUid) {
+            try {
+                // 1. Get depositor's data to find their referrer
+                const depositorSnap = await getDoc(doc(db, 'users', depositorUid));
+                if (!depositorSnap.exists()) {
+                    console.log('Depositor doc not found, skipping commission');
+                    return;
+                }
+
+                const depositorData = depositorSnap.data();
+                const referrerCode = depositorData.referredBy;
+
+                // No referrer = no commission
+                if (!referrerCode) {
+                    console.log('No referral code on depositor, skipping commission');
+                    return;
+                }
+
+                // 2. Commission only applies for $100+ deposits
+                if (depositAmount < 100) {
+                    console.log(`Deposit $${depositAmount} below $100 threshold, no commission`);
+                    return;
+                }
+
+                // 3. Find referrer by their referral code
+                const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', referrerCode)));
+                if (refSnap.empty) {
+                    console.log('Referrer not found for code:', referrerCode);
+                    return;
+                }
+
+                const referrerDoc = refSnap.docs[0];
+                const referrerData = referrerDoc.data();
+                const referrerUid = referrerDoc.id;
+
+                // 4. Calculate 10% commission
+                const commission = depositAmount * 0.10;
+
+                // 5. Add commission to referrer's USDT balance
+                const newHoldings = referrerData.holdings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
+                newHoldings.usdt = (parseFloat(newHoldings.usdt) || 0) + commission;
+
+                // 6. Update referrer's teamMembers array
+                const teamMembers = referrerData.teamMembers || [];
+                const existingIndex = teamMembers.findIndex(m => m.uid === depositorUid);
+
+                if (existingIndex >= 0) {
+                    // Update existing member record
+                    teamMembers[existingIndex].deposited = (teamMembers[existingIndex].deposited || 0) + depositAmount;
+                    teamMembers[existingIndex].commission = (teamMembers[existingIndex].commission || 0) + commission;
+                } else {
+                    // Add new member to team
+                    teamMembers.push({
+                        uid: depositorUid,
+                        name: depositorData.displayName || 'User',
+                        joinedAt: depositorData.createdAt || new Date().toISOString(),
+                        deposited: depositAmount,
+                        commission: commission
+                    });
+                }
+
+                // 7. Save updated data to referrer's Firestore doc
+                await updateDoc(doc(db, 'users', referrerUid), {
+                    holdings: newHoldings,
+                    totalCommissionEarned: (referrerData.totalCommissionEarned || 0) + commission,
+                    teamMembers: teamMembers
+                });
+
+                console.log(`✅ Commission: $${commission.toFixed(2)} added to referrer ${referrerCode} (UID: ${referrerUid})`);
+
+            } catch (err) {
+                console.error('❌ Commission processing error:', err.code, err.message);
+                // Don't block deposit submission if commission fails
+            }
+        }
+
         // Submit deposit
         window.submitDeposit = async function() {
             const amount = parseFloat(document.getElementById('depAmount').value);
@@ -572,6 +649,7 @@
                 const uid = user?.uid || 'unknown';
                 const email = user?.email || 'unknown';
 
+                // ✅ Create deposit record (existing logic - unchanged)
                 await addDoc(collection(db, 'deposits'), {
                     userId: uid,
                     userEmail: email,
@@ -582,8 +660,19 @@
                     createdAt: serverTimestamp()
                 });
 
+                // ✅ NEW: Process referral commission (10% for $100+ deposits)
+                if (uid !== 'unknown') {
+                    await processReferralCommission(amount, uid);
+                }
+
+                // ✅ Success message
+                let successMsg = '<i class="fas fa-clock"></i> Deposit submitted! Waiting for admin approval. Your balance will update automatically once approved.';
+                if (amount >= 100) {
+                    successMsg += '<br><br><i class="fas fa-gift" style="color:#fbbf24"></i> <strong style="color:#fbbf24">This deposit qualifies for 10% referrer commission!</strong>';
+                }
+
                 msg.className = 'form-message show pending';
-                msg.innerHTML = '<i class="fas fa-clock"></i> Deposit submitted! Waiting for admin approval. Your balance will update automatically once approved.';
+                msg.innerHTML = successMsg;
                 btn.innerHTML = '<i class="fas fa-check"></i> Submitted';
 
                 document.getElementById('depAmount').value = '';
