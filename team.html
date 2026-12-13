@@ -19,7 +19,6 @@
         @keyframes countPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
         @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
 
-        /* HEADER — same style as home */
         .header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; animation: slideDown 0.6s cubic-bezier(0.16,1,0.3,1); }
         .back-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(99,102,241,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.3s; text-decoration: none; flex-shrink: 0; }
         .back-btn:hover { background: rgba(99,102,241,0.15); transform: translateX(-3px); }
@@ -29,7 +28,6 @@
         .header-coin { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: 2px solid rgba(99,102,241,0.4); display: flex; align-items: center; justify-content: center; animation: refGlow 3s infinite ease-in-out; }
         .header-coin svg { width: 26px; height: 26px; animation: coinSpin 4s infinite ease-in-out; }
 
-        /* REFERRAL CODE CARD — mirrors balance-card */
         .ref-card {
             background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
             border: 1px solid rgba(99,102,241,0.25); border-radius: 20px; padding: 24px;
@@ -58,7 +56,6 @@
         .ref-hint { color: rgba(165,180,252,0.45); font-size: 11px; margin-top: 12px; position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; }
         .ref-hint i { color: #818cf8; }
 
-        /* STATS — same card style as action icons */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; }
         .stat-card {
             background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15);
@@ -73,7 +70,6 @@
         .sc-value.pulse { animation: countPulse 0.5s ease; }
         .sc-label { color: rgba(165,180,252,0.45); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* 10% BANNER — mirrors deposit-banner */
         .commission-banner {
             display: flex; align-items: center; gap: 12px;
             background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
@@ -86,7 +82,6 @@
         .cb-text p { color: rgba(165,180,252,0.6); font-size: 11px; line-height: 1.5; }
         .cb-text strong { color: #fbbf24; }
 
-        /* HOW IT WORKS */
         .how-section { margin-bottom: 24px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.35s both; }
         .section-title { color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 14px; }
         .steps { display: flex; flex-direction: column; gap: 0; }
@@ -98,7 +93,6 @@
         .step-text h4 { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
         .step-text p { color: rgba(165,180,252,0.5); font-size: 12px; line-height: 1.5; }
 
-        /* MEMBERS */
         .members-section { animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.4s both; }
         .members-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
         .members-header h2 { color: #fff; font-size: 17px; font-weight: 700; }
@@ -126,7 +120,6 @@
         .invite-btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 26px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; box-shadow: 0 8px 25px rgba(99,102,241,0.35); }
         .invite-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(99,102,241,0.5); }
 
-        /* SHARE */
         .share-section { margin-top: 24px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.5s both; }
         .share-section h3 { color: rgba(165,180,252,0.4); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; text-align: center; }
         .share-row { display: flex; gap: 10px; justify-content: center; }
@@ -138,8 +131,8 @@
         .share-btn.tg:hover { background: rgba(0,136,204,0.15); color: #0088cc; border-color: rgba(0,136,204,0.4); }
         .share-btn.tw:hover { background: rgba(29,161,242,0.15); color: #1da1f2; border-color: rgba(29,161,242,0.4); }
 
-        /* TOAST */
-        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; }
+        /* ✅ FIXED: Toast positioning - mas visible */
+        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px); background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
         .toast.show { transform: translateX(-50%) translateY(0); }
 
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
@@ -169,7 +162,6 @@
                 </div>
             </div>
 
-            <!-- REFERRAL CODE -->
             <div class="ref-card">
                 <div class="ref-label">Your referral code <span class="gold-tag">10% BACK</span></div>
                 <div class="ref-code-row">
@@ -179,7 +171,6 @@
                 <div class="ref-hint"><i class="fas fa-link"></i> Friends who sign up with this code are added to your team</div>
             </div>
 
-            <!-- STATS -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="sc-icon indigo"><i class="fas fa-user-group"></i></div>
@@ -193,12 +184,11 @@
                 </div>
                 <div class="stat-card">
                     <div class="sc-icon gold"><i class="fas fa-coins"></i></div>
-                    <div class="sc-value" id="statCommission">$0</div>
+                    <div class="sc-value" id="statCommission">$0.00</div>
                     <div class="sc-label">Commission</div>
                 </div>
             </div>
 
-            <!-- 10% INFO -->
             <div class="commission-banner">
                 <i class="fas fa-gift"></i>
                 <div class="cb-text">
@@ -207,7 +197,6 @@
                 </div>
             </div>
 
-            <!-- HOW IT WORKS -->
             <div class="how-section">
                 <div class="section-title">How it works</div>
                 <div class="steps">
@@ -226,7 +215,6 @@
                 </div>
             </div>
 
-            <!-- MEMBERS -->
             <div class="members-section">
                 <div class="members-header">
                     <h2>Team Members</h2>
@@ -235,7 +223,6 @@
                 <div class="member-list" id="memberList"></div>
             </div>
 
-            <!-- SHARE -->
             <div class="share-section">
                 <h3>Share your code</h3>
                 <div class="share-row">
@@ -258,7 +245,6 @@
 
     <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Copied!</span></div>
 
-    <!-- Firebase -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -290,7 +276,7 @@
 
         function renderMembers(members) {
             const list = document.getElementById('memberList');
-            document.getElementById('membersBadge').textContent = members.length + ' members';
+            document.getElementById('membersBadge').textContent = members.length + ' member' + (members.length !== 1 ? 's' : '');
 
             if (members.length === 0) {
                 list.innerHTML = `
@@ -342,12 +328,12 @@
             getDoc(userRef).then(async (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
-                    if (!data.referralCode) {
-                        await updateDoc(userRef, {
-                            referralCode: generateReferralCode(displayName),
-                            teamMembers: data.teamMembers || [],
-                            totalCommissionEarned: data.totalCommissionEarned || 0
-                        });
+                    const patch = {};
+                    if (!data.referralCode) patch.referralCode = generateReferralCode(displayName);
+                    if (!Array.isArray(data.teamMembers)) patch.teamMembers = [];
+                    if (typeof data.totalCommissionEarned !== 'number') patch.totalCommissionEarned = 0;
+                    if (Object.keys(patch).length > 0) {
+                        await updateDoc(userRef, patch);
                     }
                 } else {
                     await setDoc(userRef, {
@@ -373,9 +359,11 @@
 
                 const members = data.teamMembers || [];
                 animateValue(document.getElementById('statTeamSize'), String(members.length));
-                animateValue(document.getElementById('statCommission'), '$' + Math.floor(data.totalCommissionEarned || 0));
+                
+                // ✅ FIXED: Commission display with decimals
+                const commission = data.totalCommissionEarned || 0;
+                animateValue(document.getElementById('statCommission'), '$' + commission.toFixed(2));
 
-                // ✅ FIXED: Active count now checks >= $100 (not > 0)
                 let activeCount = 0;
                 const enriched = [];
                 for (const m of members) {
@@ -384,12 +372,11 @@
                         const mSnap = await getDoc(doc(db, 'users', m.uid));
                         if (mSnap.exists()) {
                             const md = mSnap.data();
-                            name = md.displayName || (md.email ? md.email.split('@')[0] : name);
-                            // Use teamMembers deposited amount (updated by deposit.html commission logic)
-                            deposited = m.deposited || md.totalDeposited || 0;
+                            // ✅ FIXED: Check both displayName and name fields
+                            name = md.displayName || md.name || (md.email ? md.email.split('@')[0] : name);
+                            deposited = m.deposited || 0;
                         }
                     } catch (e) {}
-                    // ✅ Only count as active if deposited $100 or more
                     if (deposited >= 100) activeCount++;
                     enriched.push({ ...m, name, deposited });
                 }
@@ -435,7 +422,14 @@
         window.shareVia = function(platform) {
             const code = window._currentRefCode || document.getElementById('refCodeValue').textContent;
             const text = `Join me on Noisy Coin! 🚀 Use my referral code: ${code} — when you deposit $100+, I earn 10% and you get a great start! Sign up here:`;
-            const url = window.location.origin + '/register.html?ref=' + encodeURIComponent(code);
+            
+            // ✅ FIXED: Better URL handling for local files
+            let baseUrl = window.location.origin;
+            if (baseUrl.startsWith('file://')) {
+                baseUrl = 'https://noisy-coin.firebaseapp.com'; // Replace with your actual domain
+            }
+            const url = baseUrl + '/register.html?ref=' + encodeURIComponent(code);
+            
             const links = {
                 facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`,
                 messenger: `https://m.me/?text=${encodeURIComponent(text + ' ' + url)}`,
