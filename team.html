@@ -247,7 +247,8 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, getDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        // ✅ EDIT A: Dinagdag ang increment para sa auto-credit
+        import { getFirestore, doc, onSnapshot, getDoc, updateDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -320,14 +321,11 @@
             }
         }
 
-        // ✅ FIXED: Read member's actual deposited amount from their user doc (holdings.usdt)
-        // users collection is PUBLIC READ — no permission issues!
         async function getMemberDepositedAmount(memberUid) {
             try {
                 const mSnap = await getDoc(doc(db, 'users', memberUid));
                 if (mSnap.exists()) {
                     const md = mSnap.data();
-                    // Use totalDeposited if exists, else use holdings.usdt (where approved deposits land)
                     return Number(md.totalDeposited) || Number(md.holdings?.usdt) || 0;
                 }
                 return 0;
@@ -340,7 +338,6 @@
         function watchTeam(uid, displayName) {
             const userRef = doc(db, 'users', uid);
 
-            // Ensure referral fields exist
             getDoc(userRef).then(async (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
@@ -363,7 +360,6 @@
                 }
             }).catch(e => console.warn('Init error:', e.code));
 
-            // Live updates
             onSnapshot(userRef, async (snap) => {
                 if (!snap.exists()) return;
                 const data = snap.data();
@@ -376,11 +372,9 @@
                 const members = data.teamMembers || [];
                 animateValue(document.getElementById('statTeamSize'), String(members.length));
                 
-                // Commission display with decimals
                 const commission = data.totalCommissionEarned || 0;
                 animateValue(document.getElementById('statCommission'), '$' + commission.toFixed(2));
 
-                // ✅ ENRICH members with REAL deposited amount from their user doc
                 let activeCount = 0;
                 const enriched = [];
                 let needsRepair = false;
@@ -396,10 +390,8 @@
                             const md = mSnap.data();
                             name = md.displayName || md.name || (md.email ? md.email.split('@')[0] : name);
                             
-                            // ✅ Get actual deposited amount from member's holdings.usdt
                             const actualDeposited = await getMemberDepositedAmount(m.uid);
                             
-                            // If there's a discrepancy, use actual data and mark for repair
                             if (actualDeposited > deposited) {
                                 deposited = actualDeposited;
                                 memberCommission = actualDeposited * 0.10;
@@ -414,13 +406,23 @@
                     enriched.push({ ...m, name, deposited, commission: memberCommission });
                 }
 
-                // ✅ Auto-repair teamMembers if there's a discrepancy
+                // ✅ EDIT B: Auto-repair na talagang nag-credit ng commission sa USDT at totalCommissionEarned
                 if (needsRepair && enriched.length > 0) {
                     try {
-                        await updateDoc(userRef, { teamMembers: enriched });
-                        console.log('🔧 Auto-repaired teamMembers with actual deposit data');
+                        const expectedTotal = enriched.reduce((sum, m) => sum + (m.commission || 0), 0);
+                        const recorded = Number(data.totalCommissionEarned) || 0;
+                        const diff = expectedTotal - recorded;
+
+                        const patch = { teamMembers: enriched };
+                        if (diff > 0.001) {
+                            patch['holdings.usdt'] = increment(diff);
+                            patch.totalCommissionEarned = expectedTotal;
+                        }
+                        await updateDoc(userRef, patch);
+                        console.log(`🔧 Commission repaired: +$${diff.toFixed(2)} credited to your USDT`);
+                        showToast(`✅ Commission repaired: +$${diff.toFixed(2)} credited!`);
                     } catch (e) {
-                        console.warn('Failed to repair teamMembers:', e);
+                        console.warn('Failed to repair commission:', e.code, e.message);
                     }
                 }
 
