@@ -59,10 +59,52 @@
         .cb-text p { color: rgba(165,180,252,0.6); font-size: 11px; line-height: 1.5; }
         .cb-text strong { color: #fbbf24; }
 
-        /* ✅ NEW: Sync button */
-        .sync-btn { width: 100%; padding: 13px; background: linear-gradient(135deg, #f59e0b, #d97706); border: none; border-radius: 12px; color: #1a1200; font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 20px rgba(245,158,11,0.3); animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.32s both; }
-        .sync-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(245,158,11,0.45); }
+        /* ✅ NEW PREMIUM SYNC BUTTON */
+        .sync-btn {
+            width: 100%;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.1));
+            border: 1.5px solid rgba(99,102,241,0.3);
+            border-radius: 16px;
+            color: #c7d2fe;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.32s both;
+            position: relative;
+            overflow: hidden;
+        }
+        .sync-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(129,140,248,0.15), transparent);
+            transition: left 0.6s;
+        }
+        .sync-btn:hover::before { left: 100%; }
+        .sync-btn:hover {
+            background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(139,92,246,0.2));
+            border-color: rgba(99,102,241,0.5);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99,102,241,0.25);
+        }
+        .sync-btn:active { transform: translateY(0); }
         .sync-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .sync-btn:disabled::before { display: none; }
+        .sync-btn i.fa-rotate { transition: transform 0.6s; }
+        .sync-btn.syncing i.fa-rotate { animation: spinRotate 1s linear infinite; }
+        @keyframes spinRotate { to { transform: rotate(360deg); } }
 
         .how-section { margin-bottom: 24px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.35s both; }
         .section-title { color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 14px; }
@@ -119,6 +161,179 @@
         .nav-item i { font-size: 20px; color: rgba(165,180,252,0.4); transition: all 0.3s; } .nav-item.active i { color: #818cf8; }
         .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; } .nav-item.active span { color: #818cf8; }
         @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
+
+        /* ✅ PREMIUM SYNC RESULT MODAL */
+        .sync-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 25, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .sync-modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .sync-modal {
+            width: 100%;
+            max-width: 360px;
+            background: linear-gradient(160deg, #1a1f4a 0%, #0f1338 60%, #0b0f2c 100%);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 24px;
+            padding: 32px 24px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transform: translateY(30px) scale(0.95);
+            opacity: 0;
+            transition: all 0.45s cubic-bezier(0.16,1,0.3,1);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 80px rgba(99,102,241,0.15);
+        }
+        .sync-modal-overlay.show .sync-modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        .sync-modal::before {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 120%;
+            background: radial-gradient(ellipse, rgba(99,102,241,0.12), transparent 60%);
+            pointer-events: none;
+        }
+        .sync-modal.success { border-color: rgba(16,185,129,0.4); }
+        .sync-modal.success::before { background: radial-gradient(ellipse, rgba(16,185,129,0.12), transparent 60%); }
+        .sync-modal.warning { border-color: rgba(245,158,11,0.4); }
+        .sync-modal.warning::before { background: radial-gradient(ellipse, rgba(245,158,11,0.1), transparent 60%); }
+
+        .sync-icon-wrap {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sync-icon-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid var(--sync-accent, #10b981);
+            opacity: 0.35;
+            animation: ringPulse 2s infinite;
+        }
+        .sync-icon-ring.r2 { animation-delay: 0.6s; }
+        @keyframes ringPulse {
+            0% { transform: scale(0.7); opacity: 0.5; }
+            70% { transform: scale(1.3); opacity: 0; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .sync-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--sync-accent-bg, rgba(16,185,129,0.15));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: var(--sync-accent, #10b981);
+            position: relative;
+            z-index: 1;
+            animation: iconPop 0.5s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+        }
+        @keyframes iconPop {
+            0% { transform: scale(0); }
+            60% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .sync-modal h2 {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+        .sync-modal .sync-sub {
+            color: rgba(199,210,254,0.7);
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .sync-stats {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .sync-stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+        }
+        .sync-stat-row:not(:last-child) {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .sync-stat-row .ss-label {
+            color: rgba(165,180,252,0.6);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sync-stat-row .ss-label i {
+            font-size: 11px;
+            width: 16px;
+        }
+        .sync-stat-row .ss-value {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        .sync-stat-row .ss-value.highlight {
+            color: #10b981;
+            font-size: 16px;
+        }
+        .sync-stat-row .ss-value.gold {
+            color: #fbbf24;
+        }
+
+        .sync-btn-close {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 24px rgba(99,102,241,0.35);
+        }
+        .sync-btn-close:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(99,102,241,0.5);
+        }
+        .sync-btn-close:active { transform: translateY(0); }
     </style>
 </head>
 <body>
@@ -175,9 +390,10 @@
                 </div>
             </div>
 
-            <!-- ✅ NEW: Sync button -->
+            <!-- ✅ NEW PREMIUM SYNC BUTTON -->
             <button class="sync-btn" id="syncBtn" onclick="syncTeam()">
-                <i class="fas fa-rotate"></i> Sync Team & Commission
+                <i class="fas fa-rotate"></i>
+                <span>Sync Team & Commission</span>
             </button>
 
             <div class="how-section">
@@ -219,10 +435,26 @@
 
     <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Copied!</span></div>
 
+    <!-- ✅ NEW PREMIUM SYNC RESULT MODAL -->
+    <div class="sync-modal-overlay" id="syncModal">
+        <div class="sync-modal" id="syncModalBox">
+            <div class="sync-icon-wrap">
+                <div class="sync-icon-ring"></div>
+                <div class="sync-icon-ring r2"></div>
+                <div class="sync-icon" id="syncIcon"><i class="fas fa-check"></i></div>
+            </div>
+            <h2 id="syncTitle">Sync Complete!</h2>
+            <p class="sync-sub" id="syncSub">Your team and commission have been updated.</p>
+            <div class="sync-stats" id="syncStats"></div>
+            <button class="sync-btn-close" onclick="closeSyncModal()">
+                <i class="fas fa-check"></i> Done
+            </button>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        // ✅ Added getDocs, query, collection, where, increment for sync
         import { getFirestore, doc, onSnapshot, getDoc, updateDoc, setDoc, getDocs, collection, query, where, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -296,49 +528,94 @@
             }
         }
 
-        // ⭐ CORE SYNC: Query all users where referredByUid == myUid
-        // This works because users collection has "allow read: if true"
-        // And we update OUR OWN doc (self-update always allowed)
+        // ✅ NEW: Beautiful sync result modal
+        function showSyncModal(result) {
+            const overlay = document.getElementById('syncModal');
+            const box = document.getElementById('syncModalBox');
+            const icon = document.getElementById('syncIcon');
+            const title = document.getElementById('syncTitle');
+            const sub = document.getElementById('syncSub');
+            const stats = document.getElementById('syncStats');
+
+            // Set modal type (success/warning)
+            box.className = 'sync-modal ' + (result.type || 'success');
+
+            // Set icon and accent colors
+            if (result.type === 'warning') {
+                icon.innerHTML = '<i class="fas fa-info"></i>';
+                box.style.setProperty('--sync-accent', '#f59e0b');
+                box.style.setProperty('--sync-accent-bg', 'rgba(245,158,11,0.15)');
+            } else {
+                icon.innerHTML = '<i class="fas fa-check"></i>';
+                box.style.setProperty('--sync-accent', '#10b981');
+                box.style.setProperty('--sync-accent-bg', 'rgba(16,185,129,0.15)');
+            }
+
+            title.textContent = result.title || 'Sync Complete!';
+            sub.textContent = result.subtitle || 'Your team has been updated.';
+
+            // Build stats rows
+            let statsHtml = '';
+            if (result.stats) {
+                result.stats.forEach(s => {
+                    const cls = s.highlight ? ' highlight' : (s.gold ? ' gold' : '');
+                    statsHtml += `
+                        <div class="sync-stat-row">
+                            <span class="ss-label"><i class="fas ${s.icon || 'fa-circle'}" style="color:${s.color || '#818cf8'}"></i> ${s.label}</span>
+                            <span class="ss-value${cls}">${s.value}</span>
+                        </div>`;
+                });
+            }
+            stats.innerHTML = statsHtml;
+
+            overlay.classList.add('show');
+        }
+
+        window.closeSyncModal = function() {
+            document.getElementById('syncModal').classList.remove('show');
+        };
+
+        document.getElementById('syncModal').addEventListener('click', (e) => {
+            if (e.target.id === 'syncModal') closeSyncModal();
+        });
+
+        // ⭐ CORE SYNC with beautiful modal result
         async function syncTeam() {
             if (!myUid) return;
             const btn = document.getElementById('syncBtn');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+            btn.classList.add('syncing');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Syncing...</span>';
 
             try {
-                // 1. Get all users who used my referral code
                 const q = query(collection(db, 'users'), where('referredByUid', '==', myUid));
                 const snap = await getDocs(q);
 
-                // 2. Build fresh team list from actual data
                 const freshTeam = [];
                 snap.forEach(docSnap => {
                     const u = docSnap.data();
+                    const dep = Number(u.totalDeposited) || Number(u.holdings?.usdt) || 0;
                     freshTeam.push({
                         uid: docSnap.id,
                         name: u.displayName || u.name || (u.email ? u.email.split('@')[0] : 'User'),
                         email: u.email || '',
                         joinedAt: u.createdAt || new Date().toISOString(),
-                        deposited: Number(u.totalDeposited) || Number(u.holdings?.usdt) || 0,
-                        commission: (Number(u.totalDeposited) || Number(u.holdings?.usdt) || 0) * 0.10
+                        deposited: dep,
+                        commission: dep * 0.10
                     });
                 });
 
-                // 3. Compute expected total commission
                 const expectedTotal = freshTeam.reduce((sum, m) => sum + m.commission, 0);
 
-                // 4. Get my current doc to compare
                 const myRef = doc(db, 'users', myUid);
                 const mySnap = await getDoc(myRef);
                 const currentData = mySnap.exists() ? mySnap.data() : {};
                 const currentTeam = currentData.teamMembers || [];
                 const recordedCommission = Number(currentData.totalCommissionEarned) || 0;
 
-                // 5. Check if team changed (new members added)
                 const currentUids = new Set(currentTeam.map(m => m.uid));
                 const newMembers = freshTeam.filter(m => !currentUids.has(m.uid));
 
-                // 6. Merge: keep existing records (with their deposited/commission history) + add new ones
                 const mergedTeam = freshTeam.map(fresh => {
                     const existing = currentTeam.find(m => m.uid === fresh.uid);
                     if (existing) {
@@ -352,7 +629,6 @@
                     return fresh;
                 });
 
-                // 7. Build update patch (self-update = always allowed by rules)
                 const patch = { teamMembers: mergedTeam };
                 const diff = expectedTotal - recordedCommission;
                 if (diff > 0.001) {
@@ -362,20 +638,75 @@
 
                 await updateDoc(myRef, patch);
 
-                if (newMembers.length > 0) {
-                    showToast(`✅ Synced! ${newMembers.length} new member${newMembers.length > 1 ? 's' : ''} added to team`);
-                } else if (diff > 0.001) {
-                    showToast(`✅ Commission updated: +$${diff.toFixed(2)}`);
+                // ✅ Show beautiful modal instead of toast
+                const hasNewMembers = newMembers.length > 0;
+                const hasCommission = diff > 0.001;
+
+                if (hasNewMembers || hasCommission) {
+                    const stats = [];
+                    if (hasNewMembers) {
+                        stats.push({
+                            icon: 'fa-user-plus',
+                            label: 'New Members Added',
+                            value: `+${newMembers.length}`,
+                            color: '#818cf8',
+                            highlight: true
+                        });
+                    }
+                    if (hasCommission) {
+                        stats.push({
+                            icon: 'fa-coins',
+                            label: 'Commission Credited',
+                            value: `+$${diff.toFixed(2)}`,
+                            color: '#10b981',
+                            highlight: true
+                        });
+                    }
+                    stats.push({
+                        icon: 'fa-users',
+                        label: 'Total Team Size',
+                        value: `${mergedTeam.length} member${mergedTeam.length !== 1 ? 's' : ''}`,
+                        color: '#fbbf24'
+                    });
+                    stats.push({
+                        icon: 'fa-chart-line',
+                        label: 'Total Commission',
+                        value: `$${expectedTotal.toFixed(2)}`,
+                        color: '#10b981',
+                        gold: true
+                    });
+
+                    showSyncModal({
+                        type: 'success',
+                        title: 'Sync Complete! 🎉',
+                        subtitle: 'Your team and commission have been updated.',
+                        stats: stats
+                    });
                 } else {
-                    showToast('✅ Already up to date');
+                    showSyncModal({
+                        type: 'warning',
+                        title: 'Already Up to Date',
+                        subtitle: 'No new members or commission to sync.',
+                        stats: [
+                            { icon: 'fa-users', label: 'Team Size', value: `${mergedTeam.length}`, color: '#818cf8' },
+                            { icon: 'fa-coins', label: 'Total Commission', value: `$${expectedTotal.toFixed(2)}`, color: '#fbbf24' }
+                        ]
+                    });
                 }
-                console.log('🔄 Sync complete:', { newMembers, diff, expectedTotal });
+
+                console.log('🔄 Sync complete:', { newMembers: newMembers.length, diff, expectedTotal });
             } catch (e) {
                 console.error('Sync error:', e);
-                showToast('Sync failed: ' + e.message, true);
+                showSyncModal({
+                    type: 'warning',
+                    title: 'Sync Failed',
+                    subtitle: e.message || 'An error occurred during sync.',
+                    stats: [{ icon: 'fa-exclamation-triangle', label: 'Error', value: 'Please try again', color: '#ef4444' }]
+                });
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-rotate"></i> Sync Team & Commission';
+                btn.classList.remove('syncing');
+                btn.innerHTML = '<i class="fas fa-rotate"></i><span>Sync Team & Commission</span>';
             }
         }
 
@@ -403,7 +734,6 @@
                         createdAt: new Date().toISOString()
                     });
                 }
-                // ⭐ AUTO-SYNC on page load — this is the magic!
                 await syncTeam();
             }).catch(e => console.warn('Init error:', e.code));
 
