@@ -131,9 +131,9 @@
         .share-btn.tg:hover { background: rgba(0,136,204,0.15); color: #0088cc; border-color: rgba(0,136,204,0.4); }
         .share-btn.tw:hover { background: rgba(29,161,242,0.15); color: #1da1f2; border-color: rgba(29,161,242,0.4); }
 
-        /* ✅ FIXED: Toast positioning - mas visible */
-        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px); background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
-        .toast.show { transform: translateX(-50%) translateY(0); }
+        /* ✅ FIXED: Toast hidden by default */
+        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
+        .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
 
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
@@ -248,7 +248,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, getDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, getDoc, updateDoc, setDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -321,6 +321,26 @@
             }
         }
 
+        // ✅ NEW: Fetch actual approved deposits for a user from deposits collection
+        async function getApprovedDepositsForUser(userId) {
+            try {
+                const q = query(
+                    collection(db, 'deposits'),
+                    where('userId', '==', userId),
+                    where('status', '==', 'approved')
+                );
+                const snap = await getDocs(q);
+                let totalDeposited = 0;
+                snap.forEach(doc => {
+                    totalDeposited += Number(doc.data().amount || 0);
+                });
+                return totalDeposited;
+            } catch (e) {
+                console.warn('Failed to fetch deposits for', userId, e);
+                return 0;
+            }
+        }
+
         function watchTeam(uid, displayName) {
             const userRef = doc(db, 'users', uid);
 
@@ -360,26 +380,54 @@
                 const members = data.teamMembers || [];
                 animateValue(document.getElementById('statTeamSize'), String(members.length));
                 
-                // ✅ FIXED: Commission display with decimals
+                // Commission display with decimals
                 const commission = data.totalCommissionEarned || 0;
                 animateValue(document.getElementById('statCommission'), '$' + commission.toFixed(2));
 
+                // ✅ ENRICH members with real deposit data from deposits collection
                 let activeCount = 0;
                 const enriched = [];
+                let needsRepair = false;
+
                 for (const m of members) {
-                    let name = m.name || 'User', deposited = m.deposited || 0;
+                    let name = m.name || 'User';
+                    let deposited = m.deposited || 0;
+                    let memberCommission = m.commission || 0;
+
                     try {
                         const mSnap = await getDoc(doc(db, 'users', m.uid));
                         if (mSnap.exists()) {
                             const md = mSnap.data();
-                            // ✅ FIXED: Check both displayName and name fields
                             name = md.displayName || md.name || (md.email ? md.email.split('@')[0] : name);
-                            deposited = m.deposited || 0;
                         }
-                    } catch (e) {}
+
+                        // ✅ Get actual approved deposits from deposits collection
+                        const actualDeposited = await getApprovedDepositsForUser(m.uid);
+                        
+                        // If there's a discrepancy, use actual data and mark for repair
+                        if (actualDeposited > deposited) {
+                            deposited = actualDeposited;
+                            memberCommission = actualDeposited * 0.10;
+                            needsRepair = true;
+                        }
+                    } catch (e) {
+                        console.warn('Error enriching member', m.uid, e);
+                    }
+
                     if (deposited >= 100) activeCount++;
-                    enriched.push({ ...m, name, deposited });
+                    enriched.push({ ...m, name, deposited, commission: memberCommission });
                 }
+
+                // ✅ Auto-repair teamMembers if there's a discrepancy
+                if (needsRepair && enriched.length > 0) {
+                    try {
+                        await updateDoc(userRef, { teamMembers: enriched });
+                        console.log('🔧 Auto-repaired teamMembers with actual deposit data');
+                    } catch (e) {
+                        console.warn('Failed to repair teamMembers:', e);
+                    }
+                }
+
                 animateValue(document.getElementById('statActive'), String(activeCount));
                 renderMembers(enriched);
             });
@@ -423,10 +471,9 @@
             const code = window._currentRefCode || document.getElementById('refCodeValue').textContent;
             const text = `Join me on Noisy Coin! 🚀 Use my referral code: ${code} — when you deposit $100+, I earn 10% and you get a great start! Sign up here:`;
             
-            // ✅ FIXED: Better URL handling for local files
             let baseUrl = window.location.origin;
             if (baseUrl.startsWith('file://')) {
-                baseUrl = 'https://noisy-coin.firebaseapp.com'; // Replace with your actual domain
+                baseUrl = 'https://noisy-coin.firebaseapp.com';
             }
             const url = baseUrl + '/register.html?ref=' + encodeURIComponent(code);
             
