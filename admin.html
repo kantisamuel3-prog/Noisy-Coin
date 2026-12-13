@@ -45,7 +45,6 @@
         .mini-stat.approved .num { color: #10b981; }
         .mini-stat.rejected .num { color: #ef4444; }
 
-        /* ✅ Filter tabs — 3 lang (Pending, Approved, Rejected), walang All */
         .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
         .filter-tab { flex: 1; padding: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: rgba(165, 180, 252, 0.5); font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
         .filter-tab.active { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
@@ -78,14 +77,14 @@
         .empty-state i { font-size: 40px; margin-bottom: 12px; display: block; opacity: 0.3; }
         .hidden { display: none !important; }
 
-        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
-        .toast.show { transform: translateX(-50%) translateY(0); }
+        /* ✅ FIXED: Toast hidden by default */
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
+        .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
         .toast.error { background: rgba(239,68,68,0.95); box-shadow: 0 10px 40px rgba(239,68,68,0.3); }
     </style>
 </head>
 <body>
     <div class="app-container">
-        <!-- LOGIN SCREEN -->
         <div class="content login-screen" id="loginScreen">
             <div class="login-box">
                 <h2><i class="fas fa-shield-halved"></i> Admin Panel</h2>
@@ -99,14 +98,12 @@
             </div>
         </div>
 
-        <!-- DASHBOARD -->
         <div class="content hidden" id="dashboard">
             <div class="header">
                 <h1><i class="fas fa-shield-halved"></i> Admin</h1>
                 <button class="header-btn" onclick="adminLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
             </div>
 
-            <!-- Main tabs: Deposits / Withdrawals -->
             <div class="main-tabs">
                 <button class="main-tab active" id="tabDeposits" onclick="switchMainTab('deposits', this)">
                     <i class="fas fa-arrow-down"></i> Deposits <span class="badge" id="pendingDepBadge">0</span>
@@ -116,21 +113,18 @@
                 </button>
             </div>
 
-            <!-- Stats -->
             <div class="stats-row">
                 <div class="mini-stat pending"><div class="num" id="statPending">0</div><div class="lbl">Pending</div></div>
                 <div class="mini-stat approved"><div class="num" id="statApproved">0</div><div class="lbl">Approved</div></div>
                 <div class="mini-stat rejected"><div class="num" id="statRejected">0</div><div class="lbl">Rejected</div></div>
             </div>
 
-            <!-- ✅ Filter tabs: WALANG "All" — Pending / Approved / Rejected lang -->
             <div class="filter-tabs">
                 <button class="filter-tab active" id="filterPending" onclick="setFilter('pending', this)">Pending</button>
                 <button class="filter-tab" id="filterApproved" onclick="setFilter('approved', this)">Approved</button>
                 <button class="filter-tab" id="filterRejected" onclick="setFilter('rejected', this)">Rejected</button>
             </div>
 
-            <!-- List -->
             <div class="item-list" id="itemList"></div>
         </div>
     </div>
@@ -138,9 +132,10 @@
     <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
 
     <script type="module">
+        // ✅ FIXED: Added getDocs, query, where, collection to imports
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -157,7 +152,6 @@
 
         let allItems = [];
         let currentMainTab = 'deposits';
-        // ✅ Default filter = 'pending' (walang 'all' na)
         let currentFilter = 'pending';
 
         async function checkIfAdmin(uid) {
@@ -249,15 +243,12 @@
         };
 
         function render() {
-            // Filter by main tab (deposits/withdrawals)
             let items = allItems.filter(i => i.type === currentMainTab);
 
-            // Stats (for current tab only)
             document.getElementById('statPending').textContent = items.filter(d => d.status === 'pending').length;
             document.getElementById('statApproved').textContent = items.filter(d => d.status === 'approved').length;
             document.getElementById('statRejected').textContent = items.filter(d => d.status === 'rejected').length;
 
-            // ✅ Palaging filter by status (walang 'all' na)
             items = items.filter(d => d.status === currentFilter);
 
             const list = document.getElementById('itemList');
@@ -306,7 +297,7 @@
             }).join('');
         }
 
-        // ⭐ REVIEW ITEM — deposit → holdings.usdt, withdrawal → minus holdings.usdt
+        // ⭐ FIXED REVIEW ITEM — handles both referredByUid AND referredBy (code fallback)
         window.reviewItem = async function(itemId, userId, amount, type, action) {
             const label = type === 'deposits' ? 'DEPOSIT' : 'WITHDRAWAL';
             if (!confirm(`${action === 'approved' ? 'APPROVE' : 'REJECT'} ${label} of $${amount}?`)) return;
@@ -320,39 +311,77 @@
 
                 if (action === 'approved') {
                     if (type === 'deposits') {
-                        // ✅ Add to USDT holdings (pupunta sa home.html balance)
+                        // ✅ 1. Add deposit to user's USDT holdings
                         await updateDoc(doc(db, 'users', userId), {
                             'holdings.usdt': increment(Number(amount))
                         });
 
-                        // 10% commission sa referrer (kung may referredByUid sa deposit record)
+                        // ✅ 2. Find referrer — check BOTH referredByUid AND referredBy (code fallback)
                         const userSnap = await getDoc(doc(db, 'users', userId));
+                        let referrerUid = null;
+                        let userData = null;
                         if (userSnap.exists()) {
-                            const userData = userSnap.data();
-                            const referrerUid = userData.referredByUid;
-                            if (referrerUid) {
-                                const commission = Number(amount) * 0.10;
-                                const refSnap = await getDoc(doc(db, 'users', referrerUid));
-                                if (refSnap.exists()) {
-                                    const refData = refSnap.data();
-                                    await updateDoc(doc(db, 'users', referrerUid), {
-                                        'holdings.usdt': increment(commission),
-                                        totalCommissionEarned: increment(commission)
-                                    });
+                            userData = userSnap.data();
+                            referrerUid = userData.referredByUid || null;
 
-                                    const teamMembers = refData.teamMembers || [];
-                                    const updatedTeam = teamMembers.map(m =>
-                                        m.uid === userId ? { ...m, deposited: (m.deposited || 0) + Number(amount), commission: (m.commission || 0) + commission } : m
-                                    );
-                                    await updateDoc(doc(db, 'users', referrerUid), {
-                                        teamMembers: updatedTeam
-                                    });
-
-                                    showToast(`✅ Approved! $${commission.toFixed(2)} commission sent to referrer`);
+                            // ⭐ FALLBACK: kung referredBy ay referral CODE string, hanapin ang referrer
+                            if (!referrerUid && userData.referredBy && typeof userData.referredBy === 'string') {
+                                const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', userData.referredBy)));
+                                if (!refSnap.empty) {
+                                    referrerUid = refSnap.docs[0].id;
+                                    console.log('🔍 Found referrer via code fallback:', referrerUid);
                                 }
-                            } else {
-                                showToast('✅ Deposit approved! Added to USDT balance');
                             }
+                        }
+
+                        // ✅ 3. Process 10% commission
+                        if (referrerUid && referrerUid !== userId) {
+                            const commission = Number(amount) * 0.10;
+                            const refSnap = await getDoc(doc(db, 'users', referrerUid));
+                            if (refSnap.exists()) {
+                                const refData = refSnap.data();
+
+                                // Commission → referrer's USDT (makikita sa home.html)
+                                await updateDoc(doc(db, 'users', referrerUid), {
+                                    'holdings.usdt': increment(commission),
+                                    totalCommissionEarned: increment(commission)
+                                });
+
+                                // ✅ 4. Update OR add team member record (makikita sa team.html)
+                                const teamMembers = refData.teamMembers || [];
+                                let found = false;
+                                const updatedTeam = teamMembers.map(m => {
+                                    if (m.uid === userId) {
+                                        found = true;
+                                        return {
+                                            ...m,
+                                            deposited: (m.deposited || 0) + Number(amount),
+                                            commission: (m.commission || 0) + commission
+                                        };
+                                    }
+                                    return m;
+                                });
+
+                                // Kung wala pa sa teamMembers array, i-add
+                                if (!found) {
+                                    updatedTeam.push({
+                                        uid: userId,
+                                        name: userData.displayName || userData.name || 'User',
+                                        joinedAt: userData.createdAt || new Date().toISOString(),
+                                        deposited: Number(amount),
+                                        commission: commission
+                                    });
+                                    console.log('➕ Added new member to teamMembers array');
+                                }
+
+                                await updateDoc(doc(db, 'users', referrerUid), {
+                                    teamMembers: updatedTeam
+                                });
+
+                                showToast(`✅ Approved! +$${Number(amount)} to user, +$${commission.toFixed(2)} commission to referrer`);
+                            }
+                        } else {
+                            showToast('✅ Deposit approved! Added to USDT balance');
                         }
                     } else {
                         // Withdrawal: bawasan ang USDT
