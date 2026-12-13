@@ -131,7 +131,6 @@
         .share-btn.tg:hover { background: rgba(0,136,204,0.15); color: #0088cc; border-color: rgba(0,136,204,0.4); }
         .share-btn.tw:hover { background: rgba(29,161,242,0.15); color: #1da1f2; border-color: rgba(29,161,242,0.4); }
 
-        /* ✅ FIXED: Toast hidden by default */
         .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
         .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
 
@@ -248,7 +247,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, getDoc, updateDoc, setDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, getDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -321,22 +320,19 @@
             }
         }
 
-        // ✅ NEW: Fetch actual approved deposits for a user from deposits collection
-        async function getApprovedDepositsForUser(userId) {
+        // ✅ FIXED: Read member's actual deposited amount from their user doc (holdings.usdt)
+        // users collection is PUBLIC READ — no permission issues!
+        async function getMemberDepositedAmount(memberUid) {
             try {
-                const q = query(
-                    collection(db, 'deposits'),
-                    where('userId', '==', userId),
-                    where('status', '==', 'approved')
-                );
-                const snap = await getDocs(q);
-                let totalDeposited = 0;
-                snap.forEach(doc => {
-                    totalDeposited += Number(doc.data().amount || 0);
-                });
-                return totalDeposited;
+                const mSnap = await getDoc(doc(db, 'users', memberUid));
+                if (mSnap.exists()) {
+                    const md = mSnap.data();
+                    // Use totalDeposited if exists, else use holdings.usdt (where approved deposits land)
+                    return Number(md.totalDeposited) || Number(md.holdings?.usdt) || 0;
+                }
+                return 0;
             } catch (e) {
-                console.warn('Failed to fetch deposits for', userId, e);
+                console.warn('Failed to read member', memberUid, e);
                 return 0;
             }
         }
@@ -384,7 +380,7 @@
                 const commission = data.totalCommissionEarned || 0;
                 animateValue(document.getElementById('statCommission'), '$' + commission.toFixed(2));
 
-                // ✅ ENRICH members with real deposit data from deposits collection
+                // ✅ ENRICH members with REAL deposited amount from their user doc
                 let activeCount = 0;
                 const enriched = [];
                 let needsRepair = false;
@@ -399,16 +395,16 @@
                         if (mSnap.exists()) {
                             const md = mSnap.data();
                             name = md.displayName || md.name || (md.email ? md.email.split('@')[0] : name);
-                        }
-
-                        // ✅ Get actual approved deposits from deposits collection
-                        const actualDeposited = await getApprovedDepositsForUser(m.uid);
-                        
-                        // If there's a discrepancy, use actual data and mark for repair
-                        if (actualDeposited > deposited) {
-                            deposited = actualDeposited;
-                            memberCommission = actualDeposited * 0.10;
-                            needsRepair = true;
+                            
+                            // ✅ Get actual deposited amount from member's holdings.usdt
+                            const actualDeposited = await getMemberDepositedAmount(m.uid);
+                            
+                            // If there's a discrepancy, use actual data and mark for repair
+                            if (actualDeposited > deposited) {
+                                deposited = actualDeposited;
+                                memberCommission = actualDeposited * 0.10;
+                                needsRepair = true;
+                            }
                         }
                     } catch (e) {
                         console.warn('Error enriching member', m.uid, e);
