@@ -175,7 +175,7 @@
             document.getElementById('refBadge').classList.remove('hidden');
         }
 
-        // Simple visual feedback when typing (NO checking while typing)
+        // Visual feedback when typing
         const refInput = document.getElementById('referralInput');
         const refBadge = document.getElementById('refBadge');
         const refHint = document.getElementById('refHint');
@@ -240,8 +240,8 @@
                     refBadge.textContent = 'BLOCKED';
                     refBadge.className = 'referral-badge invalid-badge';
                     refHint.className = 'referral-hint error';
-                    refHint.innerHTML = '<i class="fas fa-shield-halved"></i><span>Firestore rules blocked the check. Ask the admin to set "allow read: if true" for users collection.</span>';
-                    return showMessage('⚠️ Security rules blocked verification. Fix: Firebase Console → Firestore → Rules → allow read on users → Publish.', 'warning');
+                    refHint.innerHTML = '<i class="fas fa-shield-halved"></i><span>Firestore rules blocked the check. Ask the admin to update the rules.</span>';
+                    return showMessage('⚠️ Security rules blocked verification. Fix: Firebase Console → Firestore → Rules → update users block → Publish.', 'warning');
                 }
                 if (result.status === 'offline') {
                     btn.disabled = false;
@@ -279,7 +279,25 @@
                 const user = cred.user;
                 await updateProfile(user, { displayName: name });
 
-                // ✅ NEW: Add new user to referrer's teamMembers array
+                // ✅ STEP 1: Create user document FIRST
+                const newRefCode = generateReferralCode(name);
+                await setDoc(doc(db, 'users', user.uid), {
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: name,
+                    balance: 0,
+                    holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 },
+                    referralCode: newRefCode,
+                    referredBy: referrerUid ? referralCode : null,
+                    referredByUid: referrerUid || null,
+                    teamMembers: [],
+                    totalCommissionEarned: 0,
+                    totalDeposited: 0,
+                    createdAt: new Date().toISOString(),
+                    lastLogin: new Date().toISOString()
+                });
+
+                // ✅ STEP 2: Add new user to referrer's teamMembers array (AFTER user doc is created)
                 if (referrerUid) {
                     try {
                         await updateDoc(doc(db, 'users', referrerUid), {
@@ -295,30 +313,11 @@
                         console.log('✅ Added new user to referrer\'s team:', referrerUid);
                     } catch (teamErr) {
                         console.warn('Failed to update referrer team:', teamErr.code);
+                        // Don't fail the whole registration if team update fails
                     }
                 }
 
-                // Save profile to Firestore
-                try {
-                    await setDoc(doc(db, 'users', user.uid), {
-                        uid: user.uid,
-                        email: user.email,
-                        displayName: name,
-                        password: password,
-                        balance: 0,
-                        holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 },
-                        referralCode: generateReferralCode(name),
-                        referredBy: referrerUid ? referralCode : null,
-                        referredByUid: referrerUid,
-                        teamMembers: [],
-                        totalCommissionEarned: 0,
-                        totalDeposited: 0,
-                        createdAt: new Date().toISOString(),
-                        lastLogin: new Date().toISOString()
-                    });
-                } catch (dbErr) { console.warn('Firestore write skipped:', dbErr.code); }
-
-                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: name }));
+                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: name, referralCode: newRefCode }));
 
                 showMessage(referrerUid
                     ? `Account created! You joined team ${referralCode}. Redirecting...`
