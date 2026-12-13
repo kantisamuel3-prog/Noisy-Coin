@@ -19,7 +19,6 @@
         .header-btn { width: 42px; height: 42px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
         .header-btn:hover { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.4); color: #ef4444; }
 
-        /* Login screen */
         .login-screen { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; }
         .login-box { width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 28px; animation: slideUp 0.6s ease; }
         .login-box h2 { color: #ffffff; font-size: 20px; font-weight: 800; margin-bottom: 6px; text-align: center; }
@@ -32,14 +31,12 @@
         .login-error { display: none; color: #ef4444; font-size: 12px; text-align: center; margin-top: 12px; }
         .login-error.show { display: block; }
 
-        /* Main tabs */
         .main-tabs { display: flex; gap: 10px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
         .main-tab { flex: 1; padding: 12px; background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(255, 255, 255, 0.08); border-radius: 12px; color: rgba(165, 180, 252, 0.5); font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .main-tab.active { background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
         .main-tab .badge { background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; }
         .main-tab.active .badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
 
-        /* Stats */
         .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
         .mini-stat { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 12px; text-align: center; }
         .mini-stat .num { color: #ffffff; font-size: 20px; font-weight: 800; }
@@ -48,12 +45,10 @@
         .mini-stat.approved .num { color: #10b981; }
         .mini-stat.rejected .num { color: #ef4444; }
 
-        /* Filter tabs */
         .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
         .filter-tab { flex: 1; padding: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: rgba(165, 180, 252, 0.5); font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
         .filter-tab.active { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
 
-        /* Cards */
         .item-list { display: flex; flex-direction: column; gap: 12px; }
         .item-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px; animation: slideUp 0.4s ease both; }
         .ic-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -82,7 +77,6 @@
         .empty-state i { font-size: 40px; margin-bottom: 12px; display: block; opacity: 0.3; }
         .hidden { display: none !important; }
 
-        /* Toast */
         .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
         .toast.show { transform: translateX(-50%) translateY(0); }
         .toast.error { background: rgba(239,68,68,0.95); box-shadow: 0 10px 40px rgba(239,68,68,0.3); }
@@ -90,7 +84,6 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- LOGIN SCREEN -->
         <div class="content login-screen" id="loginScreen">
             <div class="login-box">
                 <h2><i class="fas fa-shield-halved"></i> Admin Panel</h2>
@@ -104,14 +97,12 @@
             </div>
         </div>
 
-        <!-- DASHBOARD -->
         <div class="content hidden" id="dashboard">
             <div class="header">
                 <h1><i class="fas fa-shield-halved"></i> Admin</h1>
                 <button class="header-btn" onclick="adminLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
             </div>
 
-            <!-- Main tabs -->
             <div class="main-tabs">
                 <button class="main-tab active" id="tabDeposits" onclick="switchMainTab('deposits', this)">
                     <i class="fas fa-arrow-down"></i> Deposits <span class="badge" id="pendingDepBadge">0</span>
@@ -121,14 +112,12 @@
                 </button>
             </div>
 
-            <!-- Stats -->
             <div class="stats-row">
                 <div class="mini-stat pending"><div class="num" id="statPending">0</div><div class="lbl">Pending</div></div>
                 <div class="mini-stat approved"><div class="num" id="statApproved">0</div><div class="lbl">Approved</div></div>
                 <div class="mini-stat rejected"><div class="num" id="statRejected">0</div><div class="lbl">Rejected</div></div>
             </div>
 
-            <!-- Filter tabs -->
             <div class="filter-tabs">
                 <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
                 <button class="filter-tab" onclick="setFilter('pending', this)">Pending</button>
@@ -136,7 +125,6 @@
                 <button class="filter-tab" onclick="setFilter('rejected', this)">Rejected</button>
             </div>
 
-            <!-- List -->
             <div class="item-list" id="itemList"></div>
         </div>
     </div>
@@ -165,7 +153,6 @@
         let currentMainTab = 'deposits';
         let currentFilter = 'all';
 
-        // ⭐ Check if user is admin
         async function checkIfAdmin(uid) {
             try {
                 const adminDoc = await getDoc(doc(db, 'admins', uid));
@@ -176,22 +163,16 @@
             }
         }
 
-        // Show correct screen based on auth
         onAuthStateChanged(auth, async (user) => {
             if (user) {
-                // ⭐ Check if user is admin
                 const isAdmin = await checkIfAdmin(user.uid);
-                
                 if (isAdmin) {
                     document.getElementById('loginScreen').classList.add('hidden');
                     document.getElementById('dashboard').classList.remove('hidden');
                     startListening();
                 } else {
-                    // ⭐ Not admin - show error and logout
                     showErr('Access denied. Admin privileges required.');
-                    setTimeout(() => {
-                        signOut(auth);
-                    }, 2000);
+                    setTimeout(() => signOut(auth), 2000);
                 }
             } else {
                 document.getElementById('loginScreen').classList.remove('hidden');
@@ -220,11 +201,13 @@
 
         function startListening() {
             onSnapshot(collection(db, 'deposits'), (snap) => {
-                const deposits = snap.docs.map(d => ({ id: d.id, type: 'deposit', ...d.data() }));
+                // ⭐ FIXED: type = 'deposits' (plural) to match tab value
+                const deposits = snap.docs.map(d => ({ id: d.id, type: 'deposits', ...d.data() }));
                 mergeAndRender(deposits, null);
             });
             onSnapshot(collection(db, 'withdrawals'), (snap) => {
-                const withdrawals = snap.docs.map(d => ({ id: d.id, type: 'withdrawal', ...d.data() }));
+                // ⭐ FIXED: type = 'withdrawals' (plural) to match tab value
+                const withdrawals = snap.docs.map(d => ({ id: d.id, type: 'withdrawals', ...d.data() }));
                 mergeAndRender(null, withdrawals);
             });
         }
@@ -279,7 +262,7 @@
             list.innerHTML = items.map(d => {
                 const date = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString() : 'Just now';
                 const hashShort = (d.txHash || d.txId || '').slice(0, 14) + (d.txHash || d.txId ? '...' : '');
-                const isDeposit = d.type === 'deposit';
+                const isDeposit = d.type === 'deposits';
                 const sign = isDeposit ? '+' : '-';
                 const amountClass = isDeposit ? '' : ' withdraw';
 
@@ -316,18 +299,18 @@
         }
 
         window.reviewItem = async function(itemId, userId, amount, type, action) {
-            const label = type === 'deposit' ? 'DEPOSIT' : 'WITHDRAWAL';
+            const label = type === 'deposits' ? 'DEPOSIT' : 'WITHDRAWAL';
             if (!confirm(`${action === 'approved' ? 'APPROVE' : 'REJECT'} ${label} of $${amount}?`)) return;
 
             try {
-                const coll = type === 'deposit' ? 'deposits' : 'withdrawals';
+                const coll = type === 'deposits' ? 'deposits' : 'withdrawals';
                 await updateDoc(doc(db, coll, itemId), {
                     status: action,
                     reviewedAt: serverTimestamp()
                 });
 
                 if (action === 'approved') {
-                    if (type === 'deposit') {
+                    if (type === 'deposits') {
                         await updateDoc(doc(db, 'users', userId), {
                             balance: increment(Number(amount))
                         });
