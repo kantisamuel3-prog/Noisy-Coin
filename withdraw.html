@@ -1,4 +1,19 @@
-<!DOCTYPE html>
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <style>
+                body {
+                  background-color: white; /* Ensure the iframe has a white background */
+                }
+
+                
+              </style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,7 +25,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
         .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
-        
+
         /* Animated background */
         .mesh-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
         .mesh-blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: blobMove 12s infinite ease-in-out; }
@@ -20,19 +35,19 @@
         @keyframes blobMove { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-30px) scale(1.1); } 66% { transform: translate(-20px,20px) scale(0.9); } }
 
         .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
-        
+
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: slideDown 0.6s cubic-bezier(0.16,1,0.3,1); }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
-        
+
         .back-btn { width: 40px; height: 40px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
         .back-btn:hover { color: #818cf8; transform: translateX(-3px); }
         .header h1 { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
         .header-spacer { width: 40px; }
 
-        /* Balance Summary Card - Improved */
+        /* Balance Summary Card */
         .balance-summary {
             background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(139, 92, 246, 0.12));
             border: 1px solid rgba(239, 68, 68, 0.25);
@@ -60,54 +75,54 @@
         .balance-summary .bs-note { color: rgba(165,180,252,0.5); font-size: 11px; margin-top: 8px; position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; }
         .balance-summary .bs-note i { color: #f59e0b; font-size: 10px; }
 
-        /* Asset Selector - Improved */
+        /* Asset Selector */
         .section-title { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
         .section-title i { color: #818cf8; font-size: 11px; }
-        
+
         .asset-selector { display: flex; gap: 10px; margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; }
         .asset-option {
             flex: 1;
-            padding: 16px 10px;
+            padding: 14px 6px;
             background: rgba(255,255,255,0.04);
             border: 1.5px solid rgba(255,255,255,0.08);
             border-radius: 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             cursor: pointer;
             transition: all 0.3s;
             position: relative;
         }
         .asset-option:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.3); transform: translateY(-2px); }
-        .asset-option.active { 
-            background: rgba(99,102,241,0.15); 
-            border-color: rgba(99,102,241,0.5); 
+        .asset-option.active {
+            background: rgba(99,102,241,0.15);
+            border-color: rgba(99,102,241,0.5);
             box-shadow: 0 4px 20px rgba(99,102,241,0.2);
             transform: translateY(-2px);
         }
-        .asset-option img { width: 36px; height: 36px; border-radius: 50%; transition: all 0.3s; }
+        .asset-option img { width: 32px; height: 32px; border-radius: 50%; transition: all 0.3s; }
         .asset-option.active img { transform: scale(1.1); }
-        .asset-option .ao-name { color: #fff; font-size: 13px; font-weight: 700; }
-        .asset-option .ao-sub { color: rgba(165,180,252,0.5); font-size: 10px; }
-        
-        /* Recommended Badge */
+        .asset-option .ao-name { color: #fff; font-size: 12px; font-weight: 700; }
+        .asset-option .ao-sub { color: rgba(165,180,252,0.5); font-size: 9px; }
+        .asset-option .ao-bal { color: #818cf8; font-size: 9px; font-weight: 600; }
+
         .recommended-badge {
             position: absolute;
             top: -8px;
             right: -8px;
             background: linear-gradient(135deg, #10b981, #059669);
             color: #fff;
-            font-size: 8px;
+            font-size: 7px;
             font-weight: 700;
-            padding: 3px 8px;
+            padding: 3px 7px;
             border-radius: 10px;
             letter-spacing: 0.3px;
             box-shadow: 0 2px 8px rgba(16,185,129,0.4);
             animation: pulse 2s infinite;
         }
 
-        /* Form Card - Improved */
+        /* Form Card */
         .form-card {
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.08);
@@ -117,10 +132,10 @@
             animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both;
         }
         .input-group { margin-bottom: 18px; }
-        .input-group label { display: block; color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .input-group label { display: block; color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; margin-bottom: 8px; align-items: center; gap: 6px; }
         .input-group label i { color: #818cf8; font-size: 11px; }
         .input-wrap { position: relative; }
-        .input-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: rgba(129,140,248,0.4); font-size: 14px; }
+        .input-wrap > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: rgba(129,140,248,0.4); font-size: 14px; z-index: 2; }
         .input-wrap input, .input-wrap select {
             width: 100%;
             padding: 14px 14px 14px 42px;
@@ -147,7 +162,7 @@
             font-weight: 600;
         }
 
-        /* Fee Breakdown - Improved */
+        /* Fee Breakdown */
         .fee-breakdown {
             background: rgba(0,0,0,0.2);
             border: 1px solid rgba(255,255,255,0.06);
@@ -158,12 +173,7 @@
         }
         .fee-breakdown .fb-title { color: rgba(199,210,254,0.7); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
         .fee-breakdown .fb-title i { color: #818cf8; }
-        .fee-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-        }
+        .fee-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
         .fee-row:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.06); }
         .fee-row .fr-label { color: rgba(165,180,252,0.6); font-size: 12px; display: flex; align-items: center; gap: 6px; }
         .fee-row .fr-label i { font-size: 10px; }
@@ -172,7 +182,7 @@
         .fee-row.total .fr-label { color: #fff; font-size: 13px; font-weight: 600; }
         .fee-row.total .fr-value { color: #10b981; font-size: 16px; font-weight: 800; }
 
-        /* Warning - Improved */
+        /* Warning */
         .warning-card {
             display: flex;
             gap: 12px;
@@ -187,7 +197,7 @@
         .warning-card div h4 { color: #f59e0b; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
         .warning-card div p { color: rgba(199,210,254,0.7); font-size: 11px; line-height: 1.5; }
 
-        /* Submit Button - Improved */
+        /* Submit Button */
         .submit-btn {
             width: 100%;
             padding: 16px;
@@ -216,7 +226,7 @@
         .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
         .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
 
-        /* Success Overlay - Improved */
+        /* Success Overlay */
         .success-overlay {
             position: fixed;
             inset: 0;
@@ -291,7 +301,7 @@
                 <div class="bs-note"><i class="fas fa-info-circle"></i> Minimum withdrawal: $50.00 USD</div>
             </div>
 
-            <!-- Asset Selector with Recommended Badge -->
+            <!-- Asset Selector: USDT, ETH, BTC, SOL -->
             <div class="section-title"><i class="fas fa-coins"></i> Select Asset</div>
             <div class="asset-selector">
                 <div class="asset-option active" data-asset="usdt" onclick="selectAsset('usdt')">
@@ -299,16 +309,25 @@
                     <img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT">
                     <div class="ao-name">USDT</div>
                     <div class="ao-sub">Tether</div>
+                    <div class="ao-bal" id="bal-usdt">0.00</div>
+                </div>
+                <div class="asset-option" data-asset="eth" onclick="selectAsset('eth')">
+                    <img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" alt="ETH">
+                    <div class="ao-name">ETH</div>
+                    <div class="ao-sub">Ethereum</div>
+                    <div class="ao-bal" id="bal-eth">0.00</div>
                 </div>
                 <div class="asset-option" data-asset="btc" onclick="selectAsset('btc')">
                     <img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" alt="BTC">
                     <div class="ao-name">BTC</div>
                     <div class="ao-sub">Bitcoin</div>
+                    <div class="ao-bal" id="bal-btc">0.00</div>
                 </div>
                 <div class="asset-option" data-asset="sol" onclick="selectAsset('sol')">
                     <img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" alt="SOL">
                     <div class="ao-name">SOL</div>
                     <div class="ao-sub">Solana</div>
+                    <div class="ao-bal" id="bal-sol">0.00</div>
                 </div>
             </div>
 
@@ -318,7 +337,7 @@
                     <label><i class="fas fa-network-wired"></i> Network</label>
                     <div class="input-wrap">
                         <i class="fas fa-globe"></i>
-                        <select id="networkSelect" onchange="updateNetwork()">
+                        <select id="networkSelect" onchange="calculateFee()">
                             <option value="trc20">TRC20 (Tron) — Low Fee</option>
                             <option value="erc20">ERC20 (Ethereum)</option>
                             <option value="bep20">BEP20 (BNB Chain)</option>
@@ -366,7 +385,7 @@
                 <i class="fas fa-triangle-exclamation"></i>
                 <div>
                     <h4>Important Notice</h4>
-                    <p>Only send to the correct network address. Wrong network may result in permanent loss of funds. Transaction fee is 5%.</p>
+                    <p>Only send to the correct network address. Wrong network may result in permanent loss of funds. Transaction fee is 5%. Withdrawal is pending admin approval.</p>
                 </div>
             </div>
 
@@ -416,7 +435,11 @@
         const db = getFirestore(app);
 
         let currentUser = null;
-        let currentBalance = 0;
+        let currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0, btc: 0 };
+        let totalUSD = 0;
+
+        // ✅ SAME PRICES AS home.html (+ btc)
+        const PRICES = { usdt: 1.0001, trx: 0.3002, eth: 3245.62, sol: 142.58, bnb: 562.87, btc: 43250.00 };
 
         onAuthStateChanged(auth, (user) => {
             if (!user) {
@@ -426,24 +449,47 @@
                 currentUser = { uid: u.uid, email: u.email, displayName: u.displayName };
                 loadBalance(u.uid);
             } else {
-                currentUser = user;
-                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
+                currentUser = { uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] };
+                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: currentUser.displayName }));
                 loadBalance(user.uid);
             }
         });
 
+        // ✅ COMPUTE BALANCE FROM HOLDINGS — EXACTLY LIKE home.html
         function loadBalance(uid) {
             const userRef = doc(db, 'users', uid);
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
-                    currentBalance = parseFloat(snap.data().balance) || 0;
-                    document.getElementById('availBalance').textContent = '$' + currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const h = snap.data().holdings || {};
+                    currentHoldings = {
+                        usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
+                        trx: parseFloat(h.trx ?? h.TRX ?? 0),
+                        eth: parseFloat(h.eth ?? h.ETH ?? 0),
+                        sol: parseFloat(h.sol ?? h.SOL ?? 0),
+                        bnb: parseFloat(h.bnb ?? h.BNB ?? 0),
+                        btc: parseFloat(h.btc ?? h.BTC ?? 0)
+                    };
+
+                    totalUSD = (currentHoldings.usdt * PRICES.usdt) +
+                               (currentHoldings.trx * PRICES.trx) +
+                               (currentHoldings.eth * PRICES.eth) +
+                               (currentHoldings.sol * PRICES.sol) +
+                               (currentHoldings.bnb * PRICES.bnb) +
+                               (currentHoldings.btc * PRICES.btc);
+
+                    document.getElementById('availBalance').textContent = '$' + totalUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                    // ✅ Show per-asset balances on the selector cards
+                    document.getElementById('bal-usdt').textContent = currentHoldings.usdt.toFixed(2);
+                    document.getElementById('bal-eth').textContent = currentHoldings.eth.toFixed(4);
+                    document.getElementById('bal-btc').textContent = currentHoldings.btc.toFixed(6);
+                    document.getElementById('bal-sol').textContent = currentHoldings.sol.toFixed(4);
                 }
             });
         }
 
         window.submitWithdraw = async function() {
-            if (!currentUser) { alert('Please login first.'); window.location.href = 'login.html'; return; }
+            if (!currentUser) { showMessage('Please login first.', 'error'); return; }
 
             const asset = document.querySelector('.asset-option.active').dataset.asset;
             const network = document.getElementById('networkSelect').value;
@@ -453,7 +499,7 @@
 
             if (!address || address.length < 10) { return showMessage('Please enter a valid withdrawal address.', 'error'); }
             if (!amount || amount < 50) { return showMessage('Minimum withdrawal is $50.00 USD.', 'error'); }
-            if (amount > currentBalance) { return showMessage('Insufficient balance.', 'error'); }
+            if (amount > totalUSD) { return showMessage('Insufficient balance. Available: $' + totalUSD.toFixed(2), 'error'); }
 
             const fee = amount * 0.05;
             const receive = amount - fee;
@@ -464,6 +510,7 @@
             try {
                 await addDoc(collection(db, 'withdrawals'), {
                     userId: currentUser.uid,
+                    userEmail: currentUser.email,
                     email: currentUser.email,
                     asset: asset.toUpperCase(),
                     network: network.toUpperCase(),
@@ -475,8 +522,9 @@
                     createdAt: serverTimestamp()
                 });
 
+                // ✅ DEDUCT FROM holdings.usdt (same field home.html reads) — NOT the old `balance` field
                 const userRef = doc(db, 'users', currentUser.uid);
-                await updateDoc(userRef, { balance: increment(-amount) });
+                await updateDoc(userRef, { 'holdings.usdt': increment(-amount) });
 
                 document.getElementById('successOverlay').classList.add('active');
             } catch (err) {
@@ -489,8 +537,6 @@
     </script>
 
     <script>
-        const MIN_WITHDRAW = 50;
-        const FEE_PERCENT = 0.05;
         let selectedAsset = 'usdt';
 
         const networkOptions = {
@@ -498,6 +544,9 @@
                 { value: 'trc20', label: 'TRC20 (Tron) — Low Fee' },
                 { value: 'erc20', label: 'ERC20 (Ethereum)' },
                 { value: 'bep20', label: 'BEP20 (BNB Chain)' }
+            ],
+            eth: [
+                { value: 'erc20', label: 'ERC20 (Ethereum)' }
             ],
             btc: [
                 { value: 'btc', label: 'Bitcoin Network' }
@@ -526,10 +575,6 @@
             document.getElementById('feeBreakdown').style.display = 'none';
         };
 
-        window.updateNetwork = function() {
-            calculateFee();
-        };
-
         window.calculateFee = function() {
             const amount = parseFloat(document.getElementById('amountInput').value);
             const breakdown = document.getElementById('feeBreakdown');
@@ -539,7 +584,7 @@
                 return;
             }
 
-            const fee = amount * FEE_PERCENT;
+            const fee = amount * 0.05;
             const receive = amount - fee;
 
             document.getElementById('fbAmount').textContent = '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -558,3 +603,23 @@
     </script>
 </body>
 </html>
+
+
+              <script>
+                              // ❌ DATI (mali — walang value ang `balance` field)
+currentBalance = parseFloat(snap.data().balance) || 0;
+
+// ✅ NGAYON (same formula as home.html computeBalance)
+totalUSD = (usdt*1.0001) + (trx*0.3002) + (eth*3245.62) + (sol*142.58) + (bnb*562.87) + (btc*43250);
+
+// ❌ DATI: hindi binabasa ito ng home.html
+updateDoc(userRef, { balance: increment(-amount) });
+
+// ✅ NGAYON: consistent sa deposit flow (deposit → +holdings.usdt, withdraw → -holdings.usdt)
+updateDoc(userRef, { 'holdings.usdt': increment(-amount) });
+
+
+              </script>
+                        </body>
+                        </html>
+                    
