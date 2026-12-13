@@ -32,7 +32,7 @@
         .login-error { display: none; color: #ef4444; font-size: 12px; text-align: center; margin-top: 12px; }
         .login-error.show { display: block; }
 
-        /* Main tabs (Deposits / Withdrawals) */
+        /* Main tabs */
         .main-tabs { display: flex; gap: 10px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
         .main-tab { flex: 1; padding: 12px; background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(255, 255, 255, 0.08); border-radius: 12px; color: rgba(165, 180, 252, 0.5); font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .main-tab.active { background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
@@ -111,7 +111,7 @@
                 <button class="header-btn" onclick="adminLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
             </div>
 
-            <!-- Main tabs: Deposits / Withdrawals -->
+            <!-- Main tabs -->
             <div class="main-tabs">
                 <button class="main-tab active" id="tabDeposits" onclick="switchMainTab('deposits', this)">
                     <i class="fas fa-arrow-down"></i> Deposits <span class="badge" id="pendingDepBadge">0</span>
@@ -146,7 +146,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp, getDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -161,16 +161,38 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        let allItems = [];          // combined deposits + withdrawals
+        let allItems = [];
         let currentMainTab = 'deposits';
         let currentFilter = 'all';
 
+        // ⭐ Check if user is admin
+        async function checkIfAdmin(uid) {
+            try {
+                const adminDoc = await getDoc(doc(db, 'admins', uid));
+                return adminDoc.exists();
+            } catch (e) {
+                console.error('Admin check error:', e);
+                return false;
+            }
+        }
+
         // Show correct screen based on auth
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             if (user) {
-                document.getElementById('loginScreen').classList.add('hidden');
-                document.getElementById('dashboard').classList.remove('hidden');
-                startListening();
+                // ⭐ Check if user is admin
+                const isAdmin = await checkIfAdmin(user.uid);
+                
+                if (isAdmin) {
+                    document.getElementById('loginScreen').classList.add('hidden');
+                    document.getElementById('dashboard').classList.remove('hidden');
+                    startListening();
+                } else {
+                    // ⭐ Not admin - show error and logout
+                    showErr('Access denied. Admin privileges required.');
+                    setTimeout(() => {
+                        signOut(auth);
+                    }, 2000);
+                }
             } else {
                 document.getElementById('loginScreen').classList.remove('hidden');
                 document.getElementById('dashboard').classList.add('hidden');
@@ -197,19 +219,16 @@
         window.adminLogout = function() { signOut(auth); };
 
         function startListening() {
-            // Listen to deposits
             onSnapshot(collection(db, 'deposits'), (snap) => {
                 const deposits = snap.docs.map(d => ({ id: d.id, type: 'deposit', ...d.data() }));
                 mergeAndRender(deposits, null);
             });
-            // Listen to withdrawals
             onSnapshot(collection(db, 'withdrawals'), (snap) => {
                 const withdrawals = snap.docs.map(d => ({ id: d.id, type: 'withdrawal', ...d.data() }));
                 mergeAndRender(null, withdrawals);
             });
         }
 
-        // Merge deposits & withdrawals into one array
         let cachedDeposits = [], cachedWithdrawals = [];
         function mergeAndRender(deps, wds) {
             if (deps) cachedDeposits = deps;
@@ -242,15 +261,12 @@
         };
 
         function render() {
-            // Filter by main tab
             let items = allItems.filter(i => i.type === currentMainTab);
 
-            // Stats (for current tab only)
             document.getElementById('statPending').textContent = items.filter(d => d.status === 'pending').length;
             document.getElementById('statApproved').textContent = items.filter(d => d.status === 'approved').length;
             document.getElementById('statRejected').textContent = items.filter(d => d.status === 'rejected').length;
 
-            // Apply status filter
             items = currentFilter === 'all' ? items : items.filter(d => d.status === currentFilter);
 
             const list = document.getElementById('itemList');
@@ -273,7 +289,6 @@
                         <button class="ic-btn reject" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','rejected')"><i class="fas fa-xmark"></i> Reject</button>
                     </div>` : '';
 
-                // Referral info (only for deposits)
                 let refHtml = '';
                 if (isDeposit && d.referredByUid && d.referredByName) {
                     const commission = (Number(d.amount) * 0.10).toFixed(2);
@@ -300,13 +315,11 @@
             }).join('');
         }
 
-        // ⭐ REVIEW ITEM (approve/reject deposit or withdrawal)
         window.reviewItem = async function(itemId, userId, amount, type, action) {
             const label = type === 'deposit' ? 'DEPOSIT' : 'WITHDRAWAL';
             if (!confirm(`${action === 'approved' ? 'APPROVE' : 'REJECT'} ${label} of $${amount}?`)) return;
 
             try {
-                // 1. Update the item status
                 const coll = type === 'deposit' ? 'deposits' : 'withdrawals';
                 await updateDoc(doc(db, coll, itemId), {
                     status: action,
@@ -315,12 +328,10 @@
 
                 if (action === 'approved') {
                     if (type === 'deposit') {
-                        // 2a. Add amount to user's balance
                         await updateDoc(doc(db, 'users', userId), {
                             balance: increment(Number(amount))
                         });
 
-                        // 2b. Give 10% commission to referrer (if exists)
                         const userSnap = await getDoc(doc(db, 'users', userId));
                         if (userSnap.exists()) {
                             const userData = userSnap.data();
@@ -330,14 +341,11 @@
                                 const refSnap = await getDoc(doc(db, 'users', referrerUid));
                                 if (refSnap.exists()) {
                                     const refData = refSnap.data();
-                                    // Add commission to referrer's balance
                                     await updateDoc(doc(db, 'users', referrerUid), {
                                         balance: increment(commission),
                                         totalCommissionEarned: increment(commission)
                                     });
 
-                                    // Update the team member's deposited amount in referrer's teamMembers array
-                                    // We need to rebuild the array with updated deposited value
                                     const teamMembers = refData.teamMembers || [];
                                     const updatedTeam = teamMembers.map(m =>
                                         m.uid === userId ? { ...m, deposited: (m.deposited || 0) + Number(amount), commission: (m.commission || 0) + commission } : m
@@ -353,7 +361,6 @@
                             }
                         }
                     } else {
-                        // 2c. Withdrawal: deduct from user's balance
                         await updateDoc(doc(db, 'users', userId), {
                             balance: increment(-Number(amount))
                         });
