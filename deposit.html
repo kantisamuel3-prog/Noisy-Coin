@@ -8,400 +8,76 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #0a0e27;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 430px;
-            min-height: 100vh;
-            background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .content {
-            position: relative;
-            z-index: 1;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 20px 20px 100px;
-            overflow-y: auto;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .back-btn {
-            width: 40px; height: 40px;
-            background: transparent;
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 20px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-        }
-
+        body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .back-btn { width: 40px; height: 40px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 20px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
         .back-btn:hover { color: #818cf8; transform: translateX(-3px); }
-
-        .header h1 {
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-        }
-
+        .header h1 { color: #ffffff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
         .header-spacer { width: 40px; }
 
-        /* ===== TABS ===== */
-        .tabs {
-            display: flex;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
-            padding: 6px;
-            margin-bottom: 16px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 12px 8px;
-            background: transparent;
-            border: none;
-            border-radius: 10px;
-            color: rgba(165, 180, 252, 0.5);
-            font-size: 13px;
-            font-weight: 600;
-            font-family: 'Inter', sans-serif;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
+        .tabs { display: flex; gap: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 6px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+        .tab-btn { flex: 1; padding: 12px 8px; background: transparent; border: none; border-radius: 10px; color: rgba(165, 180, 252, 0.5); font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .tab-btn img { width: 20px; height: 20px; border-radius: 50%; }
+        .tab-btn.active { background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.25)); color: #ffffff; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+        .tab-btn:not(.active):hover { background: rgba(255, 255, 255, 0.05); color: #a5b4fc; }
 
-        .tab-btn.active {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.25));
-            color: #ffffff;
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-        }
-
-        .tab-btn:not(.active):hover {
-            background: rgba(255, 255, 255, 0.05);
-            color: #a5b4fc;
-        }
-
-        /* ===== WALLET PANEL ===== */
-        .wallet-panel {
-            background: linear-gradient(145deg, rgba(26, 31, 74, 0.6), rgba(13, 17, 55, 0.8));
-            border: 1px solid rgba(99, 102, 241, 0.15);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 16px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            display: none;
-        }
-
+        .wallet-panel { background: linear-gradient(145deg, rgba(26, 31, 74, 0.6), rgba(13, 17, 55, 0.8)); border: 1px solid rgba(99, 102, 241, 0.15); border-radius: 20px; padding: 20px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05); display: none; }
         .wallet-panel.active { display: block; animation: fadeIn 0.4s ease; }
-
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
         .wallet-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-
-        .wallet-logo {
-            width: 44px; height: 44px;
-            border-radius: 50%;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1.5px solid rgba(255, 255, 255, 0.12);
-            flex-shrink: 0;
-        }
-
+        .wallet-logo { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.12); flex-shrink: 0; }
         .wallet-logo img { width: 100%; height: 100%; object-fit: cover; }
-
         .wallet-titles { flex: 1; }
         .wallet-titles h3 { color: #ffffff; font-size: 15px; font-weight: 700; }
         .wallet-titles span { color: rgba(165, 180, 252, 0.5); font-size: 11px; }
-
-        .network-badge {
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
+        .network-badge { padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
         .network-badge.trc { background: rgba(16, 185, 129, 0.15); color: #10b981; }
         .network-badge.eth { background: rgba(99, 102, 241, 0.18); color: #818cf8; }
-
         .qr-wrap { display: flex; justify-content: center; margin-bottom: 16px; }
-
-        .qr-box {
-            background: #ffffff;
-            padding: 14px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .addr-label {
-            color: rgba(165, 180, 252, 0.5);
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-
-        .addr-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(99, 102, 241, 0.18);
-            border-radius: 12px;
-            padding: 10px 12px;
-        }
-
-        .addr-text {
-            flex: 1;
-            color: #a5b4fc;
-            font-size: 12px;
-            font-family: 'JetBrains Mono', monospace;
-            word-break: break-all;
-            line-height: 1.4;
-        }
-
-        .copy-btn {
-            width: 38px; height: 38px;
-            min-width: 38px;
-            background: rgba(99, 102, 241, 0.18);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 10px;
-            color: #818cf8;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
+        .qr-box { background: #ffffff; padding: 14px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; }
+        .addr-label { color: rgba(165, 180, 252, 0.5); font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+        .addr-row { display: flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(99, 102, 241, 0.18); border-radius: 12px; padding: 10px 12px; }
+        .addr-text { flex: 1; color: #a5b4fc; font-size: 12px; font-family: 'JetBrains Mono', monospace; word-break: break-all; line-height: 1.4; }
+        .copy-btn { width: 38px; height: 38px; min-width: 38px; background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 10px; color: #818cf8; font-size: 14px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
         .copy-btn:hover { background: rgba(99, 102, 241, 0.3); }
-
-        .copy-btn.copied {
-            background: rgba(16, 185, 129, 0.2);
-            border-color: rgba(16, 185, 129, 0.4);
-            color: #10b981;
-        }
-
-        .min-deposit {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px dashed rgba(255, 255, 255, 0.08);
-        }
-
+        .copy-btn.copied { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.4); color: #10b981; }
+        .min-deposit { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.08); }
         .min-deposit span { color: rgba(165, 180, 252, 0.5); font-size: 11px; }
         .min-deposit b { color: #ffffff; font-size: 12px; font-weight: 700; }
 
-        /* ===== DEPOSIT FORM ===== */
-        .deposit-form {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 18px;
-            padding: 20px;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-        }
-
-        .deposit-form h3 {
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 4px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
+        .deposit-form { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 20px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
+        .deposit-form h3 { color: #ffffff; font-size: 16px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
         .deposit-form h3 i { color: #818cf8; }
-
-        .deposit-form .form-sub {
-            color: rgba(165, 180, 252, 0.5);
-            font-size: 12px;
-            margin-bottom: 18px;
-        }
-
+        .deposit-form .form-sub { color: rgba(165, 180, 252, 0.5); font-size: 12px; margin-bottom: 18px; }
         .input-group { margin-bottom: 16px; }
-
-        .input-group label {
-            display: block;
-            color: rgba(199, 210, 254, 0.7);
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 8px;
-        }
-
+        .input-group label { display: block; color: rgba(199, 210, 254, 0.7); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
         .input-group label .req { color: #ef4444; }
-
-        .input-group input {
-            width: 100%;
-            padding: 14px 16px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1.5px solid rgba(99, 102, 241, 0.2);
-            border-radius: 12px;
-            color: #ffffff;
-            font-size: 14px;
-            font-family: 'Inter', sans-serif;
-            outline: none;
-            transition: all 0.3s;
-        }
-
-        .input-group input:focus {
-            border-color: #6366f1;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-        }
-
+        .input-group input { width: 100%; padding: 14px 16px; background: rgba(0, 0, 0, 0.3); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 12px; color: #ffffff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; transition: all 0.3s; }
+        .input-group input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
         .input-group input::placeholder { color: rgba(165, 180, 252, 0.3); }
-
-        .input-group .hint {
-            color: rgba(165, 180, 252, 0.4);
-            font-size: 11px;
-            margin-top: 6px;
-        }
-
-        .network-display {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.25);
-            border: 1px solid rgba(99, 102, 241, 0.15);
-            border-radius: 12px;
-            padding: 12px 14px;
-            margin-bottom: 16px;
-        }
-
+        .input-group .hint { color: rgba(165, 180, 252, 0.4); font-size: 11px; margin-top: 6px; }
+        .network-display { display: flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(99, 102, 241, 0.15); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
         .network-display img { width: 22px; height: 22px; border-radius: 50%; }
         .network-display span { color: rgba(199, 210, 254, 0.7); font-size: 12px; }
         .network-display b { color: #ffffff; font-size: 13px; margin-left: auto; }
-
-        .submit-btn {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            border: none;
-            border-radius: 14px;
-            color: white;
-            font-size: 15px;
-            font-weight: 700;
-            font-family: 'Inter', sans-serif;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.35);
-        }
-
-        .submit-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 35px rgba(99, 102, 241, 0.5);
-        }
-
+        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 14px; color: white; font-size: 15px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 25px rgba(99, 102, 241, 0.35); }
+        .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(99, 102, 241, 0.5); }
         .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .form-message {
-            display: none;
-            padding: 14px 16px;
-            border-radius: 12px;
-            margin-top: 14px;
-            font-size: 13px;
-            font-weight: 500;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
+        .form-message { display: none; padding: 14px 16px; border-radius: 12px; margin-top: 14px; font-size: 13px; font-weight: 500; align-items: flex-start; gap: 10px; }
         .form-message.show { display: flex; }
         .form-message.error { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; }
         .form-message.pending { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: #f59e0b; }
 
-        /* ===== BOTTOM NAV ===== */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 430px;
-            background: rgba(10, 14, 39, 0.95);
-            backdrop-filter: blur(20px);
-            border-top: 1px solid rgba(99, 102, 241, 0.15);
-            display: flex;
-            justify-content: space-around;
-            padding: 12px 20px 20px;
-            z-index: 100;
-        }
-
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 12px;
-        }
-
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10, 14, 39, 0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99, 102, 241, 0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
         .nav-item:hover { background: rgba(99, 102, 241, 0.1); }
         .nav-item i { font-size: 20px; color: rgba(165, 180, 252, 0.4); transition: all 0.3s; }
         .nav-item span { font-size: 11px; color: rgba(165, 180, 252, 0.4); font-weight: 500; transition: all 0.3s; }
-
-        @media (max-width: 430px) {
-            body { background: #0a0e27; }
-            .app-container { max-width: 100%; }
-            .bottom-nav { max-width: 100%; }
-        }
+        @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
     </style>
 </head>
 <body>
@@ -413,7 +89,6 @@
                 <div class="header-spacer"></div>
             </div>
 
-            <!-- TABS -->
             <div class="tabs">
                 <button class="tab-btn active" id="tabTrc" onclick="switchTab('trc')">
                     <img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT">
@@ -425,7 +100,6 @@
                 </button>
             </div>
 
-            <!-- TRC20 PANEL -->
             <div class="wallet-panel active" id="panelTrc">
                 <div class="wallet-top">
                     <div class="wallet-logo"><img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT"></div>
@@ -441,7 +115,6 @@
                 <div class="min-deposit"><span>Minimum Deposit</span><b>$80 USD</b></div>
             </div>
 
-            <!-- ETHEREUM PANEL -->
             <div class="wallet-panel" id="panelEth">
                 <div class="wallet-top">
                     <div class="wallet-logo"><img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" alt="ETH"></div>
@@ -457,7 +130,6 @@
                 <div class="min-deposit"><span>Minimum Deposit</span><b>$80 USD</b></div>
             </div>
 
-            <!-- DEPOSIT FORM -->
             <div class="deposit-form">
                 <h3><i class="fas fa-file-signature"></i> Confirm Deposit</h3>
                 <p class="form-sub">After sending, fill out the details below for admin approval.</p>
@@ -499,7 +171,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc, getDocs, query, where, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -528,7 +200,6 @@
             correctLevel: QRCode.CorrectLevel.M
         });
 
-        // Tab switching
         let activeNetwork = 'TRC20';
 
         window.switchTab = function(tab) {
@@ -544,84 +215,9 @@
                 : 'https://assets.coingecko.com/coins/images/279/large/ethereum.png';
         };
 
-        // ✅ NEW: Referral Commission Function (10% for deposits $100+)
-        async function processReferralCommission(depositAmount, depositorUid) {
-            try {
-                // 1. Get depositor's data to find their referrer
-                const depositorSnap = await getDoc(doc(db, 'users', depositorUid));
-                if (!depositorSnap.exists()) {
-                    console.log('Depositor doc not found, skipping commission');
-                    return;
-                }
+        // ✅ FIXED: Removed commission processing from here
+        // Commission is now handled ONLY in admin.html when admin approves
 
-                const depositorData = depositorSnap.data();
-                const referrerCode = depositorData.referredBy;
-
-                // No referrer = no commission
-                if (!referrerCode) {
-                    console.log('No referral code on depositor, skipping commission');
-                    return;
-                }
-
-                // 2. Commission only applies for $100+ deposits
-                if (depositAmount < 100) {
-                    console.log(`Deposit $${depositAmount} below $100 threshold, no commission`);
-                    return;
-                }
-
-                // 3. Find referrer by their referral code
-                const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', referrerCode)));
-                if (refSnap.empty) {
-                    console.log('Referrer not found for code:', referrerCode);
-                    return;
-                }
-
-                const referrerDoc = refSnap.docs[0];
-                const referrerData = referrerDoc.data();
-                const referrerUid = referrerDoc.id;
-
-                // 4. Calculate 10% commission
-                const commission = depositAmount * 0.10;
-
-                // 5. Add commission to referrer's USDT balance
-                const newHoldings = referrerData.holdings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
-                newHoldings.usdt = (parseFloat(newHoldings.usdt) || 0) + commission;
-
-                // 6. Update referrer's teamMembers array
-                const teamMembers = referrerData.teamMembers || [];
-                const existingIndex = teamMembers.findIndex(m => m.uid === depositorUid);
-
-                if (existingIndex >= 0) {
-                    // Update existing member record
-                    teamMembers[existingIndex].deposited = (teamMembers[existingIndex].deposited || 0) + depositAmount;
-                    teamMembers[existingIndex].commission = (teamMembers[existingIndex].commission || 0) + commission;
-                } else {
-                    // Add new member to team
-                    teamMembers.push({
-                        uid: depositorUid,
-                        name: depositorData.displayName || 'User',
-                        joinedAt: depositorData.createdAt || new Date().toISOString(),
-                        deposited: depositAmount,
-                        commission: commission
-                    });
-                }
-
-                // 7. Save updated data to referrer's Firestore doc
-                await updateDoc(doc(db, 'users', referrerUid), {
-                    holdings: newHoldings,
-                    totalCommissionEarned: (referrerData.totalCommissionEarned || 0) + commission,
-                    teamMembers: teamMembers
-                });
-
-                console.log(`✅ Commission: $${commission.toFixed(2)} added to referrer ${referrerCode} (UID: ${referrerUid})`);
-
-            } catch (err) {
-                console.error('❌ Commission processing error:', err.code, err.message);
-                // Don't block deposit submission if commission fails
-            }
-        }
-
-        // Submit deposit
         window.submitDeposit = async function() {
             const amount = parseFloat(document.getElementById('depAmount').value);
             const hash = document.getElementById('depHash').value.trim();
@@ -649,7 +245,19 @@
                 const uid = user?.uid || 'unknown';
                 const email = user?.email || 'unknown';
 
-                // ✅ Create deposit record (existing logic - unchanged)
+                // Get user's referral info to include in deposit record
+                let referredByUid = null;
+                let referredByName = null;
+                if (uid !== 'unknown') {
+                    const userSnap = await getDoc(doc(db, 'users', uid));
+                    if (userSnap.exists()) {
+                        const userData = userSnap.data();
+                        referredByUid = userData.referredByUid || null;
+                        referredByName = userData.referredByName || null;
+                    }
+                }
+
+                // Create deposit record with referral info
                 await addDoc(collection(db, 'deposits'), {
                     userId: uid,
                     userEmail: email,
@@ -657,18 +265,15 @@
                     network: activeNetwork,
                     txHash: hash,
                     status: 'pending',
+                    referredByUid: referredByUid,
+                    referredByName: referredByName,
                     createdAt: serverTimestamp()
                 });
 
-                // ✅ NEW: Process referral commission (10% for $100+ deposits)
-                if (uid !== 'unknown') {
-                    await processReferralCommission(amount, uid);
-                }
-
-                // ✅ Success message
+                // Success message
                 let successMsg = '<i class="fas fa-clock"></i> Deposit submitted! Waiting for admin approval. Your balance will update automatically once approved.';
                 if (amount >= 100) {
-                    successMsg += '<br><br><i class="fas fa-gift" style="color:#fbbf24"></i> <strong style="color:#fbbf24">This deposit qualifies for 10% referrer commission!</strong>';
+                    successMsg += '<br><br><i class="fas fa-gift" style="color:#fbbf24"></i> <strong style="color:#fbbf24">This deposit qualifies for 10% referrer commission (processed on approval)!</strong>';
                 }
 
                 msg.className = 'form-message show pending';
@@ -686,7 +291,6 @@
             }
         };
 
-        // Auth guard
         onAuthStateChanged(auth, (user) => {
             if (!user && !localStorage.getItem('noisyCoinUser')) {
                 window.location.href = 'login.html';
