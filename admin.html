@@ -32,6 +32,13 @@
         .login-error { display: none; color: #ef4444; font-size: 12px; text-align: center; margin-top: 12px; }
         .login-error.show { display: block; }
 
+        /* Main tabs (Deposits / Withdrawals) */
+        .main-tabs { display: flex; gap: 10px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+        .main-tab { flex: 1; padding: 12px; background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(255, 255, 255, 0.08); border-radius: 12px; color: rgba(165, 180, 252, 0.5); font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .main-tab.active { background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
+        .main-tab .badge { background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; }
+        .main-tab.active .badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
         /* Stats */
         .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
         .mini-stat { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 12px; text-align: center; }
@@ -46,29 +53,39 @@
         .filter-tab { flex: 1; padding: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: rgba(165, 180, 252, 0.5); font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
         .filter-tab.active { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
 
-        /* Deposit cards */
-        .deposit-list { display: flex; flex-direction: column; gap: 12px; }
-        .deposit-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px; animation: slideUp 0.4s ease both; }
-        .dc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .dc-amount { color: #ffffff; font-size: 18px; font-weight: 800; }
-        .dc-badge { padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
-        .dc-badge.pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
-        .dc-badge.approved { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-        .dc-badge.rejected { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-        .dc-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
-        .dc-row .k { color: rgba(165, 180, 252, 0.5); }
-        .dc-row .v { color: rgba(199, 210, 254, 0.85); font-weight: 500; max-width: 60%; text-align: right; word-break: break-all; }
-        .dc-hash { font-family: 'JetBrains Mono', monospace; font-size: 10px !important; color: #818cf8 !important; }
-        .dc-actions { display: flex; gap: 8px; margin-top: 12px; }
-        .dc-btn { flex: 1; padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
-        .dc-btn.approve { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #10b981; }
-        .dc-btn.approve:hover { background: #10b981; color: #ffffff; }
-        .dc-btn.reject { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; }
-        .dc-btn.reject:hover { background: #ef4444; color: #ffffff; }
-        .dc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        /* Cards */
+        .item-list { display: flex; flex-direction: column; gap: 12px; }
+        .item-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px; animation: slideUp 0.4s ease both; }
+        .ic-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .ic-amount { color: #ffffff; font-size: 18px; font-weight: 800; }
+        .ic-amount.withdraw { color: #ef4444; }
+        .ic-badge { padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+        .ic-badge.pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .ic-badge.approved { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .ic-badge.rejected { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .ic-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+        .ic-row .k { color: rgba(165, 180, 252, 0.5); }
+        .ic-row .v { color: rgba(199, 210, 254, 0.85); font-weight: 500; max-width: 60%; text-align: right; word-break: break-all; }
+        .ic-hash { font-family: 'JetBrains Mono', monospace; font-size: 10px !important; color: #818cf8 !important; }
+        .ic-ref { background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.2); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 11px; }
+        .ic-ref .k { color: rgba(192, 132, 252, 0.7); font-weight: 600; }
+        .ic-ref .v { color: #c084fc; font-weight: 700; }
+        .ic-ref .commission { color: #10b981; font-weight: 700; }
+        .ic-actions { display: flex; gap: 8px; margin-top: 12px; }
+        .ic-btn { flex: 1; padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
+        .ic-btn.approve { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #10b981; }
+        .ic-btn.approve:hover { background: #10b981; color: #ffffff; }
+        .ic-btn.reject { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; }
+        .ic-btn.reject:hover { background: #ef4444; color: #ffffff; }
+        .ic-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .empty-state { text-align: center; padding: 50px 20px; color: rgba(165, 180, 252, 0.4); font-size: 14px; }
         .empty-state i { font-size: 40px; margin-bottom: 12px; display: block; opacity: 0.3; }
         .hidden { display: none !important; }
+
+        /* Toast */
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.error { background: rgba(239,68,68,0.95); box-shadow: 0 10px 40px rgba(239,68,68,0.3); }
     </style>
 </head>
 <body>
@@ -94,12 +111,24 @@
                 <button class="header-btn" onclick="adminLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
             </div>
 
+            <!-- Main tabs: Deposits / Withdrawals -->
+            <div class="main-tabs">
+                <button class="main-tab active" id="tabDeposits" onclick="switchMainTab('deposits', this)">
+                    <i class="fas fa-arrow-down"></i> Deposits <span class="badge" id="pendingDepBadge">0</span>
+                </button>
+                <button class="main-tab" id="tabWithdrawals" onclick="switchMainTab('withdrawals', this)">
+                    <i class="fas fa-arrow-up"></i> Withdrawals <span class="badge" id="pendingWdBadge">0</span>
+                </button>
+            </div>
+
+            <!-- Stats -->
             <div class="stats-row">
                 <div class="mini-stat pending"><div class="num" id="statPending">0</div><div class="lbl">Pending</div></div>
                 <div class="mini-stat approved"><div class="num" id="statApproved">0</div><div class="lbl">Approved</div></div>
                 <div class="mini-stat rejected"><div class="num" id="statRejected">0</div><div class="lbl">Rejected</div></div>
             </div>
 
+            <!-- Filter tabs -->
             <div class="filter-tabs">
                 <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
                 <button class="filter-tab" onclick="setFilter('pending', this)">Pending</button>
@@ -107,14 +136,17 @@
                 <button class="filter-tab" onclick="setFilter('rejected', this)">Rejected</button>
             </div>
 
-            <div class="deposit-list" id="depositList"></div>
+            <!-- List -->
+            <div class="item-list" id="itemList"></div>
         </div>
     </div>
+
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp, getDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -129,7 +161,8 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        let allDeposits = [];
+        let allItems = [];          // combined deposits + withdrawals
+        let currentMainTab = 'deposits';
         let currentFilter = 'all';
 
         // Show correct screen based on auth
@@ -147,7 +180,6 @@
         window.adminLogin = async function() {
             const email = document.getElementById('adminEmail').value.trim();
             const pass = document.getElementById('adminPass').value;
-            const err = document.getElementById('loginError');
             if (!email || !pass) { showErr('Fill in all fields'); return; }
             try {
                 await signInWithEmailAndPassword(auth, email, pass);
@@ -165,12 +197,42 @@
         window.adminLogout = function() { signOut(auth); };
 
         function startListening() {
+            // Listen to deposits
             onSnapshot(collection(db, 'deposits'), (snap) => {
-                allDeposits = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-                    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-                render();
+                const deposits = snap.docs.map(d => ({ id: d.id, type: 'deposit', ...d.data() }));
+                mergeAndRender(deposits, null);
+            });
+            // Listen to withdrawals
+            onSnapshot(collection(db, 'withdrawals'), (snap) => {
+                const withdrawals = snap.docs.map(d => ({ id: d.id, type: 'withdrawal', ...d.data() }));
+                mergeAndRender(null, withdrawals);
             });
         }
+
+        // Merge deposits & withdrawals into one array
+        let cachedDeposits = [], cachedWithdrawals = [];
+        function mergeAndRender(deps, wds) {
+            if (deps) cachedDeposits = deps;
+            if (wds) cachedWithdrawals = wds;
+            allItems = [...cachedDeposits, ...cachedWithdrawals]
+                .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+            updateBadges();
+            render();
+        }
+
+        function updateBadges() {
+            const pendingDep = cachedDeposits.filter(d => d.status === 'pending').length;
+            const pendingWd = cachedWithdrawals.filter(d => d.status === 'pending').length;
+            document.getElementById('pendingDepBadge').textContent = pendingDep;
+            document.getElementById('pendingWdBadge').textContent = pendingWd;
+        }
+
+        window.switchMainTab = function(tab, btn) {
+            currentMainTab = tab;
+            document.getElementById('tabDeposits').classList.toggle('active', tab === 'deposits');
+            document.getElementById('tabWithdrawals').classList.toggle('active', tab === 'withdrawals');
+            render();
+        };
 
         window.setFilter = function(f, btn) {
             currentFilter = f;
@@ -180,58 +242,139 @@
         };
 
         function render() {
-            // Stats
-            document.getElementById('statPending').textContent = allDeposits.filter(d => d.status === 'pending').length;
-            document.getElementById('statApproved').textContent = allDeposits.filter(d => d.status === 'approved').length;
-            document.getElementById('statRejected').textContent = allDeposits.filter(d => d.status === 'rejected').length;
+            // Filter by main tab
+            let items = allItems.filter(i => i.type === currentMainTab);
 
-            const list = document.getElementById('depositList');
-            const items = currentFilter === 'all' ? allDeposits : allDeposits.filter(d => d.status === currentFilter);
+            // Stats (for current tab only)
+            document.getElementById('statPending').textContent = items.filter(d => d.status === 'pending').length;
+            document.getElementById('statApproved').textContent = items.filter(d => d.status === 'approved').length;
+            document.getElementById('statRejected').textContent = items.filter(d => d.status === 'rejected').length;
 
+            // Apply status filter
+            items = currentFilter === 'all' ? items : items.filter(d => d.status === currentFilter);
+
+            const list = document.getElementById('itemList');
             if (items.length === 0) {
-                list.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i>No deposits found</div>';
+                const label = currentMainTab === 'deposits' ? 'deposits' : 'withdrawals';
+                list.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i>No ${label} found</div>`;
                 return;
             }
 
             list.innerHTML = items.map(d => {
                 const date = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString() : 'Just now';
-                const hashShort = (d.txHash || '').slice(0, 14) + '...';
+                const hashShort = (d.txHash || d.txId || '').slice(0, 14) + (d.txHash || d.txId ? '...' : '');
+                const isDeposit = d.type === 'deposit';
+                const sign = isDeposit ? '+' : '-';
+                const amountClass = isDeposit ? '' : ' withdraw';
+
                 const actions = d.status === 'pending' ? `
-                    <div class="dc-actions">
-                        <button class="dc-btn approve" onclick="reviewDeposit('${d.id}','${d.userId}',${d.amount},'approved')"><i class="fas fa-check"></i> Approve</button>
-                        <button class="dc-btn reject" onclick="reviewDeposit('${d.id}','${d.userId}',${d.amount},'rejected')"><i class="fas fa-xmark"></i> Reject</button>
+                    <div class="ic-actions">
+                        <button class="ic-btn approve" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','approved')"><i class="fas fa-check"></i> Approve</button>
+                        <button class="ic-btn reject" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','rejected')"><i class="fas fa-xmark"></i> Reject</button>
                     </div>` : '';
+
+                // Referral info (only for deposits)
+                let refHtml = '';
+                if (isDeposit && d.referredByUid && d.referredByName) {
+                    const commission = (Number(d.amount) * 0.10).toFixed(2);
+                    refHtml = `
+                        <div class="ic-ref">
+                            <div class="ic-row"><span class="k"><i class="fas fa-user-group"></i> Referred by</span><span class="v">${d.referredByName}</span></div>
+                            <div class="ic-row"><span class="k"><i class="fas fa-coins"></i> 10% Commission</span><span class="v commission">+$${commission}</span></div>
+                        </div>`;
+                }
+
                 return `
-                <div class="deposit-card">
-                    <div class="dc-top">
-                        <div class="dc-amount">$${Number(d.amount).toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
-                        <div class="dc-badge ${d.status}">${d.status.toUpperCase()}</div>
+                <div class="item-card">
+                    <div class="ic-top">
+                        <div class="ic-amount${amountClass}">${sign}$${Number(d.amount).toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                        <div class="ic-badge ${d.status}">${d.status.toUpperCase()}</div>
                     </div>
-                    <div class="dc-row"><span class="k">User</span><span class="v">${d.userEmail || '—'}</span></div>
-                    <div class="dc-row"><span class="k">Network</span><span class="v">${d.network}</span></div>
-                    <div class="dc-row"><span class="k">TX Hash</span><span class="v dc-hash">${hashShort}</span></div>
-                    <div class="dc-row"><span class="k">Date</span><span class="v">${date}</span></div>
+                    <div class="ic-row"><span class="k">User</span><span class="v">${d.userEmail || d.userName || '—'}</span></div>
+                    <div class="ic-row"><span class="k">Network</span><span class="v">${d.network || '—'}</span></div>
+                    ${hashShort ? `<div class="ic-row"><span class="k">TX Hash</span><span class="v ic-hash">${hashShort}</span></div>` : ''}
+                    <div class="ic-row"><span class="k">Date</span><span class="v">${date}</span></div>
+                    ${refHtml}
                     ${actions}
                 </div>`;
             }).join('');
         }
 
-        window.reviewDeposit = async function(depositId, userId, amount, action) {
-            if (!confirm(`${action === 'approved' ? 'APPROVE' : 'REJECT'} deposit of $${amount}?`)) return;
+        // ⭐ REVIEW ITEM (approve/reject deposit or withdrawal)
+        window.reviewItem = async function(itemId, userId, amount, type, action) {
+            const label = type === 'deposit' ? 'DEPOSIT' : 'WITHDRAWAL';
+            if (!confirm(`${action === 'approved' ? 'APPROVE' : 'REJECT'} ${label} of $${amount}?`)) return;
+
             try {
-                await updateDoc(doc(db, 'deposits', depositId), {
+                // 1. Update the item status
+                const coll = type === 'deposit' ? 'deposits' : 'withdrawals';
+                await updateDoc(doc(db, coll, itemId), {
                     status: action,
                     reviewedAt: serverTimestamp()
                 });
+
                 if (action === 'approved') {
-                    await updateDoc(doc(db, 'users', userId), {
-                        balance: increment(Number(amount))
-                    });
+                    if (type === 'deposit') {
+                        // 2a. Add amount to user's balance
+                        await updateDoc(doc(db, 'users', userId), {
+                            balance: increment(Number(amount))
+                        });
+
+                        // 2b. Give 10% commission to referrer (if exists)
+                        const userSnap = await getDoc(doc(db, 'users', userId));
+                        if (userSnap.exists()) {
+                            const userData = userSnap.data();
+                            const referrerUid = userData.referredByUid;
+                            if (referrerUid) {
+                                const commission = Number(amount) * 0.10;
+                                const refSnap = await getDoc(doc(db, 'users', referrerUid));
+                                if (refSnap.exists()) {
+                                    const refData = refSnap.data();
+                                    // Add commission to referrer's balance
+                                    await updateDoc(doc(db, 'users', referrerUid), {
+                                        balance: increment(commission),
+                                        totalCommissionEarned: increment(commission)
+                                    });
+
+                                    // Update the team member's deposited amount in referrer's teamMembers array
+                                    // We need to rebuild the array with updated deposited value
+                                    const teamMembers = refData.teamMembers || [];
+                                    const updatedTeam = teamMembers.map(m =>
+                                        m.uid === userId ? { ...m, deposited: (m.deposited || 0) + Number(amount), commission: (m.commission || 0) + commission } : m
+                                    );
+                                    await updateDoc(doc(db, 'users', referrerUid), {
+                                        teamMembers: updatedTeam
+                                    });
+
+                                    showToast(`✅ Approved! $${commission.toFixed(2)} commission sent to referrer`);
+                                }
+                            } else {
+                                showToast('✅ Deposit approved!');
+                            }
+                        }
+                    } else {
+                        // 2c. Withdrawal: deduct from user's balance
+                        await updateDoc(doc(db, 'users', userId), {
+                            balance: increment(-Number(amount))
+                        });
+                        showToast('✅ Withdrawal approved!');
+                    }
+                } else {
+                    showToast('❌ Request rejected', true);
                 }
             } catch (e) {
+                console.error('Review error:', e);
                 alert('Error: ' + e.message);
             }
         };
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            toast.querySelector('i').className = isError ? 'fas fa-circle-xmark' : 'fas fa-check-circle';
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
     </script>
 </body>
 </html>
