@@ -1,4 +1,19 @@
-<!DOCTYPE html>
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <style>
+                body {
+                  background-color: white; /* Ensure the iframe has a white background */
+                }
+
+                
+              </style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -12,14 +27,12 @@
         .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
         .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
 
-        /* ANIMATED BACKGROUND */
         .bg-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; filter: blur(100px); opacity: 0.15; z-index: 0; }
         .bg-glow-1 { top: -100px; right: -100px; background: #6366f1; animation: glowMove1 8s ease-in-out infinite; }
         .bg-glow-2 { bottom: -100px; left: -100px; background: #8b5cf6; animation: glowMove2 10s ease-in-out infinite; }
         @keyframes glowMove1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-40px,40px); } }
         @keyframes glowMove2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,-40px); } }
 
-        /* PARTICLES */
         .particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
         .particle { position: absolute; width: 3px; height: 3px; background: rgba(129,140,248,0.4); border-radius: 50%; }
         .particle:nth-child(1) { left: 15%; top: 25%; animation: float1 12s infinite ease-in-out; }
@@ -31,7 +44,6 @@
         @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); opacity: 0.3; } 50% { transform: translate(20px,-25px) scale(1.8); opacity: 0.7; } }
         @keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); opacity: 0.2; } 50% { transform: translate(-25px,20px) scale(1.5); opacity: 0.6; } }
 
-        /* ANIMATIONS */
         @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -47,7 +59,6 @@
         @keyframes pinDot { 0% { transform: scale(0); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
         @keyframes modeSwitch { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
 
-        /* HEADER */
         .header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; animation: slideDown 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; z-index: 1; }
         .back-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(99,102,241,0.25); border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); text-decoration: none; flex-shrink: 0; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .back-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(99,102,241,0.2), transparent); opacity: 0; transition: opacity 0.3s; }
@@ -57,7 +68,6 @@
         .header-title h1 { color: #fff; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         .header-title p { color: rgba(165,180,252,0.5); font-size: 12px; margin-top: 3px; font-weight: 500; }
 
-        /* LOCK ICON SECTION */
         .lock-section { text-align: center; margin-bottom: 28px; animation: fadeIn 1s ease 0.2s both; position: relative; z-index: 1; }
         .lock-wrapper { display: inline-block; position: relative; }
         .lock-ring { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(139,92,246,0.2); animation: ringPulse 3s ease-in-out infinite; }
@@ -83,7 +93,6 @@
         .lock-text h2 { color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 6px; }
         .lock-text p { color: rgba(165,180,252,0.5); font-size: 12px; line-height: 1.5; max-width: 280px; margin: 0 auto; }
 
-        /* MODE BADGE */
         .mode-badge {
             display: inline-flex;
             align-items: center;
@@ -106,7 +115,6 @@
             border: 1px solid rgba(245,158,11,0.3);
         }
 
-        /* FORM CARD */
         .form-card {
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(99,102,241,0.15);
@@ -191,7 +199,6 @@
         }
         .toggle-password:hover { color: #818cf8; }
 
-        /* PIN Strength Indicator */
         .pin-strength { display: flex; gap: 8px; margin-top: 10px; justify-content: center; }
         .pin-dot { 
             width: 14px; height: 14px; 
@@ -210,7 +217,6 @@
         .pin-dot.strong { background: #10b981; border-color: #10b981; }
         .strength-text { font-size: 11px; margin-top: 8px; color: rgba(165,180,252,0.5); font-weight: 500; min-height: 14px; text-align: center; }
 
-        /* Submit Button */
         .submit-btn { 
             width: 100%; 
             padding: 16px; 
@@ -258,7 +264,6 @@
         .submit-btn.loading .spinner { display: block; }
         .submit-btn.loading .btn-text { display: none; }
 
-        /* ✅ CUSTOM ERROR DISPLAY */
         .inline-error {
             display: none;
             align-items: center;
@@ -296,7 +301,6 @@
         }
         .inline-error .err-close:hover { color: #fca5a5; }
 
-        /* ✅ BEAUTIFUL SUCCESS MODAL */
         .success-overlay {
             position: fixed;
             inset: 0;
@@ -453,7 +457,6 @@
             box-shadow: 0 12px 32px rgba(16,185,129,0.55);
         }
 
-        /* Security Tips */
         .tips-card {
             background: rgba(245,158,11,0.06);
             border: 1px solid rgba(245,158,11,0.2);
@@ -485,12 +488,10 @@
         }
         .tips-card li i { color: #fbbf24; font-size: 10px; margin-top: 4px; flex-shrink: 0; }
 
-        /* Toast */
         .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
         .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
         .toast.error { background: rgba(239,68,68,0.95); box-shadow: 0 10px 40px rgba(239,68,68,0.3); }
 
-        /* Bottom Nav */
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
         .nav-item:hover { background: rgba(99,102,241,0.1); }
@@ -501,18 +502,15 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- Animated Background -->
         <div class="bg-glow bg-glow-1"></div>
         <div class="bg-glow bg-glow-2"></div>
 
-        <!-- Particles -->
         <div class="particles">
             <div class="particle"></div><div class="particle"></div><div class="particle"></div>
             <div class="particle"></div><div class="particle"></div><div class="particle"></div>
         </div>
 
         <div class="content">
-            <!-- Header -->
             <div class="header">
                 <a href="more.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
                 <div class="header-title">
@@ -521,7 +519,6 @@
                 </div>
             </div>
 
-            <!-- Lock Icon Section -->
             <div class="lock-section">
                 <div class="lock-wrapper">
                     <div class="lock-ring"></div>
@@ -540,7 +537,6 @@
                 </div>
             </div>
 
-            <!-- ✅ CUSTOM INLINE ERROR DISPLAY -->
             <div class="inline-error" id="inlineError">
                 <div class="err-icon"><i class="fas fa-exclamation-triangle"></i></div>
                 <div class="err-content">
@@ -550,10 +546,8 @@
                 <button class="err-close" onclick="hideError()"><i class="fas fa-times"></i></button>
             </div>
 
-            <!-- Form Card -->
             <div class="form-card">
                 <form id="pinForm">
-                    <!-- ✅ CURRENT PIN FIELD (Hidden if no PIN exists) -->
                     <div class="input-group" id="currentPinGroup" style="display: none;">
                         <label>Current Withdrawal PIN <span class="req">*</span></label>
                         <div class="input-wrapper">
@@ -603,7 +597,6 @@
                 </form>
             </div>
 
-            <!-- Security Tips -->
             <div class="tips-card">
                 <h4><i class="fas fa-lightbulb"></i> PIN Security Tips</h4>
                 <ul>
@@ -615,7 +608,6 @@
             </div>
         </div>
 
-        <!-- Bottom Nav -->
         <div class="bottom-nav">
             <a href="home.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
             <a href="nft.html" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
@@ -624,7 +616,6 @@
         </div>
     </div>
 
-    <!-- ✅ BEAUTIFUL SUCCESS MODAL -->
     <div class="success-overlay" id="successOverlay">
         <div class="success-modal" id="successModal">
             <div class="confetti" style="background:#10b981; top:20%; left:10%; animation-delay:0.1s;"></div>
@@ -654,10 +645,8 @@
         </div>
     </div>
 
-    <!-- Toast -->
     <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Success!</span></div>
 
-    <!-- Firebase -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -677,7 +666,7 @@
         const db = getFirestore(app);
 
         let currentUser = null;
-        let hasExistingPin = false; // ✅ Track if user already has a PIN
+        let hasExistingPin = false;
 
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
@@ -694,13 +683,11 @@
                 }));
             }
 
-            // ✅ Check if user already has a withdrawal PIN
             if (currentUser) {
                 await checkExistingPin();
             }
         });
 
-        // ✅ Check Firestore for existing PIN
         async function checkExistingPin() {
             try {
                 const userRef = doc(db, 'users', currentUser.uid);
@@ -715,7 +702,6 @@
             }
         }
 
-        // ✅ Update form based on PIN status
         function updateFormMode() {
             const currentPinGroup = document.getElementById('currentPinGroup');
             const lockTitle = document.getElementById('lockTitle');
@@ -726,7 +712,6 @@
             const newPinLabel = document.getElementById('newPinLabel');
 
             if (hasExistingPin) {
-                // MODE 2: Change PIN - show current PIN field
                 currentPinGroup.style.display = 'block';
                 lockTitle.textContent = 'Change Your Withdrawal PIN';
                 lockSubtitle.textContent = 'Verify your current PIN before setting a new one';
@@ -735,7 +720,6 @@
                 btnText.innerHTML = '<i class="fas fa-fingerprint"></i> Update Withdrawal PIN';
                 newPinLabel.innerHTML = 'New Withdrawal PIN (6 digits) <span class="req">*</span>';
             } else {
-                // MODE 1: First time setup - hide current PIN field
                 currentPinGroup.style.display = 'none';
                 lockTitle.textContent = 'Set Your Withdrawal PIN';
                 lockSubtitle.textContent = 'Protect your funds with a secure 6-digit PIN code';
@@ -760,14 +744,12 @@
                 return;
             }
 
-            // Validate PIN format (6 digits only)
             if (!/^\d{6}$/.test(newPin)) {
                 showError('Invalid PIN Format', 'Withdrawal PIN must be exactly 6 digits (numbers only).');
                 shakeField('newPin');
                 return;
             }
 
-            // Check for obvious patterns
             if (newPin === '123456' || newPin === '000000' || newPin === '111111' || newPin === '654321') {
                 showError('Weak PIN', 'Please choose a more secure PIN. Avoid obvious patterns.');
                 shakeField('newPin');
@@ -780,7 +762,6 @@
                 return;
             }
 
-            // ✅ If changing PIN, verify current PIN
             if (hasExistingPin) {
                 if (!currentPin) {
                     showError('Current PIN Required', 'Please enter your current withdrawal PIN to verify.');
@@ -800,7 +781,6 @@
             try {
                 const userRef = doc(db, 'users', currentUser.uid);
                 
-                // ✅ If changing PIN, verify current PIN from Firestore
                 if (hasExistingPin) {
                     const snap = await getDoc(userRef);
                     if (snap.exists()) {
@@ -816,13 +796,11 @@
                     }
                 }
 
-                // Store new PIN in Firestore
                 await updateDoc(userRef, {
                     withdrawalPin: newPin,
                     pinUpdatedAt: new Date().toISOString()
                 });
 
-                // Show success modal
                 showSuccessModal();
 
             } catch (error) {
@@ -839,7 +817,6 @@
             }
         });
 
-        // ✅ Show custom inline error
         function showError(title, desc) {
             const errBox = document.getElementById('inlineError');
             document.getElementById('errTitle').textContent = title;
@@ -868,7 +845,6 @@
             setTimeout(() => field.classList.remove(type), 2000);
         }
 
-        // ✅ Show beautiful success modal
         function showSuccessModal() {
             const overlay = document.getElementById('successOverlay');
             const modal = document.getElementById('successModal');
@@ -890,6 +866,8 @@
         function goBack() {
             window.location.href = 'more.html';
         }
+        // ✅ FIX: Expose goBack to global scope so onclick can find it
+        window.goBack = goBack;
 
         document.getElementById('successOverlay').addEventListener('click', (e) => {
             if (e.target.id === 'successOverlay') {
@@ -951,3 +929,25 @@
     </script>
 </body>
 </html>
+
+
+              <script>
+                              function goBack() {
+    window.location.href = 'more.html';
+}
+
+function goBack() {
+    window.location.href = 'more.html';
+}
+window.goBack = goBack;  // ✅ Expose to global scope
+
+function goBack() {
+    window.location.href = 'more.html';
+}
+window.goBack = goBack;  // ✅ Ito lang ang dagdag!
+
+
+              </script>
+                        </body>
+                        </html>
+                    
