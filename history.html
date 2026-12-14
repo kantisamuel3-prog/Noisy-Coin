@@ -12,6 +12,7 @@
         .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
         .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
 
+        /* ANIMATED BACKGROUND */
         .bg-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; filter: blur(100px); opacity: 0.15; z-index: 0; }
         .bg-glow-1 { top: -100px; right: -100px; background: #6366f1; animation: glowMove1 8s ease-in-out infinite; }
         .bg-glow-2 { bottom: -100px; left: -100px; background: #8b5cf6; animation: glowMove2 10s ease-in-out infinite; }
@@ -45,6 +46,13 @@
             100% { opacity: 1; transform: translateX(0); }
         }
 
+        /* ✅ LOGO SECTION ANIMATIONS */
+        @keyframes ringPulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 1; } }
+        @keyframes iconPulse { 0%,100% { box-shadow: 0 4px 20px rgba(251,191,36,0.3); } 50% { box-shadow: 0 4px 35px rgba(251,191,36,0.6); } }
+        @keyframes logoFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes coinSpin3D { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+
+        /* HEADER */
         .header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; animation: slideDown 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; z-index: 1; }
         .back-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(99,102,241,0.25); border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); text-decoration: none; flex-shrink: 0; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .back-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(99,102,241,0.2), transparent); opacity: 0; transition: opacity 0.3s; }
@@ -55,7 +63,38 @@
         .header-title p { color: rgba(165,180,252,0.5); font-size: 12px; margin-top: 3px; font-weight: 500; }
         .header-spacer { width: 42px; }
 
-        .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; z-index: 1; }
+        /* ✅ LOGO SECTION — Gold Coin with 3D Spin */
+        .logo-section { text-align: center; margin-bottom: 24px; animation: fadeIn 1s ease 0.15s both; position: relative; z-index: 1; }
+        .logo-wrapper { display: inline-block; position: relative; animation: logoFloat 3s infinite ease-in-out; }
+        .logo-ring { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(251,191,36,0.2); animation: ringPulse 3s ease-in-out infinite; }
+        .logo-ring-2 { position: absolute; inset: -12px; border-radius: 50%; border: 1px solid rgba(251,191,36,0.1); animation: ringPulse 3s ease-in-out infinite 0.5s; }
+        .logo-svg-container {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            animation: iconPulse 3s ease-in-out infinite;
+            position: relative;
+            perspective: 800px;
+        }
+        .coin-3d {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: coinSpin3D 4.5s linear infinite;
+        }
+        .coin-face {
+            position: absolute; inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+        }
+        .coin-face svg { width: 100%; height: 100%; display: block; }
+        .coin-face.back { transform: rotateY(180deg); }
+        .logo-title { font-size: 20px; font-weight: 800; background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-top: 12px; }
+        .logo-subtitle { color: rgba(165,180,252,0.5); font-size: 11px; margin-top: 4px; }
+
+        /* STATS ROW */
+        .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; position: relative; z-index: 1; }
         .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 18px; padding: 16px 10px; text-align: center; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .stat-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, var(--accent, rgba(99,102,241,0.15)), transparent 70%); opacity: 0; transition: opacity 0.4s; }
         .stat-card:hover::after { opacity: 1; }
@@ -71,14 +110,16 @@
         .stat-num { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 2px; position: relative; z-index: 1; }
         .stat-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; position: relative; z-index: 1; }
 
-        .search-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; backdrop-filter: blur(10px); position: relative; z-index: 1; transition: all 0.3s; }
+        /* SEARCH BOX */
+        .search-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both; backdrop-filter: blur(10px); position: relative; z-index: 1; transition: all 0.3s; }
         .search-box:focus-within { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 8px 20px rgba(99,102,241,0.15); background: rgba(255,255,255,0.06); }
         .search-box i { color: rgba(129,140,248,0.5); font-size: 14px; transition: all 0.3s; }
         .search-box:focus-within i { color: #818cf8; transform: scale(1.1); }
         .search-box input { flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; }
         .search-box input::placeholder { color: rgba(165,180,252,0.4); }
 
-        .filter-tabs { position: relative; display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; z-index: 1; }
+        /* FILTER TABS */
+        .filter-tabs { position: relative; display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; z-index: 1; }
         .filter-tabs::-webkit-scrollbar { display: none; }
         .filter-tab { padding: 10px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: rgba(199,210,254,0.6); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-family: 'Inter', sans-serif; position: relative; z-index: 1; }
         .filter-tab:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); color: #c7d2fe; }
@@ -86,9 +127,11 @@
         .filter-tab.active::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 12px; z-index: -1; box-shadow: 0 4px 15px rgba(99,102,241,0.4); animation: tabPop 0.35s cubic-bezier(0.16,1,0.3,1); }
         @keyframes tabPop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
+        /* SECTION HEADER */
         .section-header { color: rgba(165,180,252,0.5); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px; animation: groupReveal 0.5s cubic-bezier(0.16,1,0.3,1) both; position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
         .section-header::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(99,102,241,0.25), transparent); }
 
+        /* TRANSACTION ITEMS */
         .tx-item { padding: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; margin-bottom: 10px; animation: cardReveal 0.55s cubic-bezier(0.16,1,0.3,1) both; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); backdrop-filter: blur(10px); position: relative; z-index: 1; overflow: hidden; }
         .tx-item::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent, #6366f1); box-shadow: 0 0 12px var(--accent, #6366f1); opacity: 0.7; transition: all 0.35s; }
         .tx-item:hover::before { top: 0; bottom: 0; opacity: 1; box-shadow: 0 0 18px var(--accent, #6366f1); }
@@ -115,7 +158,6 @@
         .tx-info { flex: 1; min-width: 0; }
         .tx-type { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         
-        /* ✅ NEW: Asset badge with crypto icon */
         .asset-badge {
             display: inline-flex;
             align-items: center;
@@ -206,6 +248,48 @@
                 <div class="header-spacer"></div>
             </div>
 
+            <!-- ✅ ANIMATED GOLD COIN LOGO SECTION -->
+            <div class="logo-section">
+                <div class="logo-wrapper">
+                    <div class="logo-ring"></div>
+                    <div class="logo-ring-2"></div>
+                    <div class="logo-svg-container">
+                        <div class="coin-3d">
+                            <div class="coin-face front">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="coinGradHistFront" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#fbbf24"/>
+                                            <stop offset="50%" style="stop-color:#f59e0b"/>
+                                            <stop offset="100%" style="stop-color:#d97706"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="42" fill="url(#coinGradHistFront)" stroke="#fcd34d" stroke-width="3"/>
+                                    <circle cx="50" cy="50" r="34" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.5"/>
+                                    <text x="50" y="58" font-size="28" text-anchor="middle" fill="#78350f" font-family="Arial" font-weight="bold">N</text>
+                                </svg>
+                            </div>
+                            <div class="coin-face back">
+                                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="coinGradHistBack" x1="100%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#fbbf24"/>
+                                            <stop offset="50%" style="stop-color:#f59e0b"/>
+                                            <stop offset="100%" style="stop-color:#d97706"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="42" fill="url(#coinGradHistBack)" stroke="#fcd34d" stroke-width="3"/>
+                                    <circle cx="50" cy="50" r="34" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.5"/>
+                                    <text x="50" y="58" font-size="28" text-anchor="middle" fill="#78350f" font-family="Arial" font-weight="bold">N</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="logo-title">Noisy Coin</div>
+                <div class="logo-subtitle">Your Transaction History</div>
+            </div>
+
             <div class="stats-row">
                 <div class="stat-card sent">
                     <div class="stat-icon sent"><i class="fas fa-arrow-up"></i></div>
@@ -274,7 +358,6 @@
         let searchQuery = '';
         let lastStats = { sent: -1, received: -1, swapped: -1 };
 
-        // ✅ Asset icons mapping
         const ASSET_ICONS = {
             'USDT': 'fa-circle-dollar-to-slot',
             'BTC': 'fa-bitcoin-sign',
@@ -376,7 +459,6 @@
             return { group: 'OLDER', time: fullDateTime };
         }
 
-        // ✅ Helper: get asset class for badge styling
         function getAssetClass(asset) {
             const a = (asset || '').toUpperCase();
             if (a === 'USDT') return 'usdt';
@@ -386,7 +468,6 @@
             return '';
         }
 
-        // ✅ Helper: get asset icon
         function getAssetIcon(asset) {
             return ASSET_ICONS[(asset || '').toUpperCase()] || 'fa-coins';
         }
@@ -481,11 +562,9 @@
                 title = 'Send';
                 const asset = tx.asset || 'USDT';
                 const network = tx.network || 'TRC20';
-                // ✅ Asset badge with crypto icon
                 const assetClass = getAssetClass(asset);
                 const assetIcon = getAssetIcon(asset);
                 assetBadge = `<span class="asset-badge ${assetClass}"><i class="fas ${assetIcon}"></i> ${asset}</span>`;
-                // ✅ Network badge
                 networkBadge = `<span class="chain-badge">${network}</span>`;
                 amountStr = `-${tx.amount || 0} ${asset}`;
                 amountClass = 'negative';
@@ -516,7 +595,6 @@
                 const toClass = getAssetClass(toAsset);
                 const fromIcon = getAssetIcon(fromAsset);
                 const toIcon = getAssetIcon(toAsset);
-                // ✅ Two asset badges for swap
                 assetBadge = `<span class="asset-badge ${fromClass}"><i class="fas ${fromIcon}"></i> ${fromAsset}</span> <span style="color:rgba(165,180,252,0.4);font-size:10px;">→</span> <span class="asset-badge ${toClass}"><i class="fas ${toIcon}"></i> ${toAsset}</span>`;
                 networkBadge = `<span class="chain-badge">Internal</span>`;
                 amountStr = `+${(tx.receiveAmount || 0).toFixed(4)} ${toAsset}`;
