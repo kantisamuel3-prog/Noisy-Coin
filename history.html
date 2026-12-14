@@ -36,7 +36,6 @@
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* ✅ CARD REVEAL — staggered slide-in */
         @keyframes cardReveal {
             0% { opacity: 0; transform: translateY(24px) scale(0.97); }
             60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
@@ -83,7 +82,7 @@
         .search-box input { flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; }
         .search-box input::placeholder { color: rgba(165,180,252,0.4); }
 
-        /* FILTER TABS with sliding indicator */
+        /* FILTER TABS */
         .filter-tabs { position: relative; display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; z-index: 1; }
         .filter-tabs::-webkit-scrollbar { display: none; }
         .filter-tab { padding: 10px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: rgba(199,210,254,0.6); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-family: 'Inter', sans-serif; position: relative; z-index: 1; }
@@ -96,16 +95,14 @@
         .section-header { color: rgba(165,180,252,0.5); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px; animation: groupReveal 0.5s cubic-bezier(0.16,1,0.3,1) both; position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
         .section-header::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(99,102,241,0.25), transparent); }
 
-        /* ✅ TRANSACTION ITEMS — PREMIUM CARD */
+        /* TRANSACTION ITEMS */
         .tx-item { padding: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; margin-bottom: 10px; animation: cardReveal 0.55s cubic-bezier(0.16,1,0.3,1) both; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); backdrop-filter: blur(10px); position: relative; z-index: 1; overflow: hidden; }
-        /* ✅ Left accent bar */
         .tx-item::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent, #6366f1); box-shadow: 0 0 12px var(--accent, #6366f1); opacity: 0.7; transition: all 0.35s; }
         .tx-item:hover::before { top: 0; bottom: 0; opacity: 1; box-shadow: 0 0 18px var(--accent, #6366f1); }
         .tx-item[data-type="send"] { --accent: #ef4444; }
         .tx-item[data-type="receive"] { --accent: #10b981; }
         .tx-item[data-type="swap"] { --accent: #8b5cf6; }
         .tx-item[data-type="pending"] { --accent: #f59e0b; }
-        /* ✅ Shimmer sweep on hover */
         .tx-item::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent); transition: left 0.7s; pointer-events: none; }
         .tx-item:hover::after { left: 100%; }
         .tx-item:hover { background: rgba(99,102,241,0.07); border-color: rgba(99,102,241,0.28); transform: translateX(5px); box-shadow: 0 6px 22px rgba(99,102,241,0.18); }
@@ -119,7 +116,6 @@
         .tx-icon.receive { background: rgba(16,185,129,0.15); color: #10b981; }
         .tx-icon.swap { background: rgba(139,92,246,0.15); color: #a78bfa; }
         .tx-icon.pending { background: rgba(245,158,11,0.15); color: #f59e0b; }
-        /* ✅ Pending icon pulse */
         .tx-icon.pending i { animation: pendingPulse 1.8s ease-in-out infinite; }
         @keyframes pendingPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.7; } }
 
@@ -142,7 +138,7 @@
         @keyframes statusBlink { 0%,100% { opacity: 1; box-shadow: 0 0 8px rgba(245,158,11,0.6); } 50% { opacity: 0.3; box-shadow: 0 0 2px rgba(245,158,11,0.3); } }
         .tx-status.rejected { color: #ef4444; }
 
-        /* ✅ ADDRESS BOX */
+        /* ADDRESS BOX */
         .tx-addr-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(99,102,241,0.18); display: flex; align-items: flex-start; gap: 10px; }
         .tx-addr-content { flex: 1; min-width: 0; }
         .tx-addr-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
@@ -322,7 +318,6 @@
             renderTransactions();
         }
 
-        // ✅ Animated count-up for stats
         function animateCount(el, from, to) {
             if (from === to) { el.textContent = to; return; }
             const duration = 600;
@@ -347,10 +342,12 @@
             lastStats = { sent, received, swapped };
         }
 
+        // ✅ FIXED: 24-hour military time format
         function formatTime(ts) {
             const d = new Date(ts);
             const now = new Date();
-            const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+            // ✅ Changed from hour12: true to hour12: false, and hour: 'numeric' to '2-digit'
+            const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
             const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
             const fullDateTime = `${dateStr} · ${timeStr}`;
 
