@@ -12,7 +12,6 @@
         .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
         .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
 
-        /* ANIMATED BACKGROUND */
         .bg-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; filter: blur(100px); opacity: 0.15; z-index: 0; }
         .bg-glow-1 { top: -100px; right: -100px; background: #6366f1; animation: glowMove1 8s ease-in-out infinite; }
         .bg-glow-2 { bottom: -100px; left: -100px; background: #8b5cf6; animation: glowMove2 10s ease-in-out infinite; }
@@ -46,7 +45,6 @@
             100% { opacity: 1; transform: translateX(0); }
         }
 
-        /* HEADER */
         .header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; animation: slideDown 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; z-index: 1; }
         .back-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(99,102,241,0.25); border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); text-decoration: none; flex-shrink: 0; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .back-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(99,102,241,0.2), transparent); opacity: 0; transition: opacity 0.3s; }
@@ -57,7 +55,6 @@
         .header-title p { color: rgba(165,180,252,0.5); font-size: 12px; margin-top: 3px; font-weight: 500; }
         .header-spacer { width: 42px; }
 
-        /* STATS ROW */
         .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; z-index: 1; }
         .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 18px; padding: 16px 10px; text-align: center; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .stat-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, var(--accent, rgba(99,102,241,0.15)), transparent 70%); opacity: 0; transition: opacity 0.4s; }
@@ -74,7 +71,6 @@
         .stat-num { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 2px; position: relative; z-index: 1; }
         .stat-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; position: relative; z-index: 1; }
 
-        /* SEARCH BOX */
         .search-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; backdrop-filter: blur(10px); position: relative; z-index: 1; transition: all 0.3s; }
         .search-box:focus-within { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 8px 20px rgba(99,102,241,0.15); background: rgba(255,255,255,0.06); }
         .search-box i { color: rgba(129,140,248,0.5); font-size: 14px; transition: all 0.3s; }
@@ -82,7 +78,6 @@
         .search-box input { flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; }
         .search-box input::placeholder { color: rgba(165,180,252,0.4); }
 
-        /* FILTER TABS */
         .filter-tabs { position: relative; display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; z-index: 1; }
         .filter-tabs::-webkit-scrollbar { display: none; }
         .filter-tab { padding: 10px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: rgba(199,210,254,0.6); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-family: 'Inter', sans-serif; position: relative; z-index: 1; }
@@ -91,11 +86,9 @@
         .filter-tab.active::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 12px; z-index: -1; box-shadow: 0 4px 15px rgba(99,102,241,0.4); animation: tabPop 0.35s cubic-bezier(0.16,1,0.3,1); }
         @keyframes tabPop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-        /* SECTION HEADER */
         .section-header { color: rgba(165,180,252,0.5); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px; animation: groupReveal 0.5s cubic-bezier(0.16,1,0.3,1) both; position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
         .section-header::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(99,102,241,0.25), transparent); }
 
-        /* TRANSACTION ITEMS */
         .tx-item { padding: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; margin-bottom: 10px; animation: cardReveal 0.55s cubic-bezier(0.16,1,0.3,1) both; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); backdrop-filter: blur(10px); position: relative; z-index: 1; overflow: hidden; }
         .tx-item::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent, #6366f1); box-shadow: 0 0 12px var(--accent, #6366f1); opacity: 0.7; transition: all 0.35s; }
         .tx-item:hover::before { top: 0; bottom: 0; opacity: 1; box-shadow: 0 0 18px var(--accent, #6366f1); }
@@ -120,8 +113,26 @@
         @keyframes pendingPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.7; } }
 
         .tx-info { flex: 1; min-width: 0; }
-        .tx-type { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
-        .tx-type .chain-badge { background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.25); padding: 2px 8px; border-radius: 6px; font-size: 9px; color: #a5b4fc; font-weight: 600; letter-spacing: 0.3px; }
+        .tx-type { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        
+        /* ✅ NEW: Asset badge with crypto icon */
+        .asset-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .asset-badge.usdt { background: rgba(38,161,123,0.15); color: #26a17b; border: 1px solid rgba(38,161,123,0.3); }
+        .asset-badge.btc { background: rgba(247,147,26,0.15); color: #f7931a; border: 1px solid rgba(247,147,26,0.3); }
+        .asset-badge.eth { background: rgba(98,126,234,0.15); color: #627eea; border: 1px solid rgba(98,126,234,0.3); }
+        .asset-badge.sol { background: rgba(0,255,163,0.12); color: #00ffa3; border: 1px solid rgba(0,255,163,0.3); }
+        .asset-badge i { font-size: 9px; }
+
+        .tx-type .chain-badge { background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.25); padding: 3px 8px; border-radius: 6px; font-size: 9px; color: #a5b4fc; font-weight: 600; letter-spacing: 0.3px; }
         .tx-date { font-size: 11px; color: rgba(165,180,252,0.45); font-weight: 500; display: flex; align-items: center; gap: 5px; }
         .tx-date i { font-size: 10px; color: rgba(129,140,248,0.5); }
 
@@ -138,7 +149,6 @@
         @keyframes statusBlink { 0%,100% { opacity: 1; box-shadow: 0 0 8px rgba(245,158,11,0.6); } 50% { opacity: 0.3; box-shadow: 0 0 2px rgba(245,158,11,0.3); } }
         .tx-status.rejected { color: #ef4444; }
 
-        /* ADDRESS BOX */
         .tx-addr-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(99,102,241,0.18); display: flex; align-items: flex-start; gap: 10px; }
         .tx-addr-content { flex: 1; min-width: 0; }
         .tx-addr-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
@@ -152,7 +162,6 @@
         .tx-copy-btn.copied { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); color: #10b981; animation: copySuccess 0.4s cubic-bezier(0.16,1,0.3,1); }
         @keyframes copySuccess { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
-        /* EMPTY STATE */
         .empty-state { text-align: center; padding: 50px 20px; animation: cardReveal 0.6s cubic-bezier(0.16,1,0.3,1) both; position: relative; z-index: 1; }
         .empty-state-icon { width: 80px; height: 80px; border-radius: 50%; background: rgba(99,102,241,0.1); border: 2px dashed rgba(99,102,241,0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; animation: emptyFloat 3s ease-in-out infinite; }
         @keyframes emptyFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -160,13 +169,11 @@
         .empty-state h3 { color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
         .empty-state p { color: rgba(165,180,252,0.5); font-size: 12px; line-height: 1.5; }
 
-        /* TOAST */
         .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px) scale(0.9); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
         .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0) scale(1); }
         .toast i { animation: toastIconPop 0.4s cubic-bezier(0.16,1,0.3,1) 0.1s both; }
         @keyframes toastIconPop { 0% { transform: scale(0) rotate(-90deg); } 100% { transform: scale(1) rotate(0); } }
 
-        /* BOTTOM NAV */
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
         .nav-item:hover { background: rgba(99,102,241,0.1); }
@@ -267,6 +274,16 @@
         let searchQuery = '';
         let lastStats = { sent: -1, received: -1, swapped: -1 };
 
+        // ✅ Asset icons mapping
+        const ASSET_ICONS = {
+            'USDT': 'fa-circle-dollar-to-slot',
+            'BTC': 'fa-bitcoin-sign',
+            'ETH': 'fa-ethereum',
+            'SOL': 'fa-sun',
+            'BNB': 'fa-coins',
+            'TRX': 'fa-bolt'
+        };
+
         onAuthStateChanged(auth, (user) => {
             if (!user) {
                 const stored = localStorage.getItem('noisyCoinUser');
@@ -342,11 +359,9 @@
             lastStats = { sent, received, swapped };
         }
 
-        // ✅ FIXED: 24-hour military time format
         function formatTime(ts) {
             const d = new Date(ts);
             const now = new Date();
-            // ✅ Changed from hour12: true to hour12: false, and hour: 'numeric' to '2-digit'
             const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
             const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
             const fullDateTime = `${dateStr} · ${timeStr}`;
@@ -359,6 +374,21 @@
             if (diffDays === 1) return { group: 'YESTERDAY', time: fullDateTime };
             if (diffDays < 7) return { group: 'THIS WEEK', time: fullDateTime };
             return { group: 'OLDER', time: fullDateTime };
+        }
+
+        // ✅ Helper: get asset class for badge styling
+        function getAssetClass(asset) {
+            const a = (asset || '').toUpperCase();
+            if (a === 'USDT') return 'usdt';
+            if (a === 'BTC') return 'btc';
+            if (a === 'ETH') return 'eth';
+            if (a === 'SOL') return 'sol';
+            return '';
+        }
+
+        // ✅ Helper: get asset icon
+        function getAssetIcon(asset) {
+            return ASSET_ICONS[(asset || '').toUpperCase()] || 'fa-coins';
         }
 
         function renderTransactions() {
@@ -442,20 +472,36 @@
             let addrValue = '';
             let addrIcon = 'fa-wallet';
             let accentType = tx.type;
+            let assetBadge = '';
+            let networkBadge = '';
 
             if (tx.type === 'send') {
                 iconClass = 'send';
                 icon = 'fa-arrow-up';
                 title = 'Send';
-                amountStr = `-${tx.amount || 0} ${tx.asset || 'USD'}`;
+                const asset = tx.asset || 'USDT';
+                const network = tx.network || 'TRC20';
+                // ✅ Asset badge with crypto icon
+                const assetClass = getAssetClass(asset);
+                const assetIcon = getAssetIcon(asset);
+                assetBadge = `<span class="asset-badge ${assetClass}"><i class="fas ${assetIcon}"></i> ${asset}</span>`;
+                // ✅ Network badge
+                networkBadge = `<span class="chain-badge">${network}</span>`;
+                amountStr = `-${tx.amount || 0} ${asset}`;
                 amountClass = 'negative';
-                addrLabel = 'Wallet Address';
+                addrLabel = 'Destination Wallet';
                 addrValue = tx.address || '—';
             } else if (tx.type === 'receive') {
                 iconClass = 'receive';
                 icon = 'fa-arrow-down';
                 title = 'Receive';
-                amountStr = `+${tx.amount || 0} ${tx.asset || 'USD'}`;
+                const asset = tx.asset || 'USDT';
+                const network = tx.network || 'TRC20';
+                const assetClass = getAssetClass(asset);
+                const assetIcon = getAssetIcon(asset);
+                assetBadge = `<span class="asset-badge ${assetClass}"><i class="fas ${assetIcon}"></i> ${asset}</span>`;
+                networkBadge = `<span class="chain-badge">${network}</span>`;
+                amountStr = `+${tx.amount || 0} ${asset}`;
                 amountClass = 'positive';
                 addrLabel = 'Transaction Hash';
                 addrValue = tx.txHash || tx.hash || tx.txId || '—';
@@ -464,10 +510,19 @@
                 iconClass = 'swap';
                 icon = 'fa-exchange-alt';
                 title = 'Swap';
-                amountStr = `+${(tx.receiveAmount || 0).toFixed(4)} ${tx.toAsset || ''}`;
+                const fromAsset = tx.fromAsset || '?';
+                const toAsset = tx.toAsset || '?';
+                const fromClass = getAssetClass(fromAsset);
+                const toClass = getAssetClass(toAsset);
+                const fromIcon = getAssetIcon(fromAsset);
+                const toIcon = getAssetIcon(toAsset);
+                // ✅ Two asset badges for swap
+                assetBadge = `<span class="asset-badge ${fromClass}"><i class="fas ${fromIcon}"></i> ${fromAsset}</span> <span style="color:rgba(165,180,252,0.4);font-size:10px;">→</span> <span class="asset-badge ${toClass}"><i class="fas ${toIcon}"></i> ${toAsset}</span>`;
+                networkBadge = `<span class="chain-badge">Internal</span>`;
+                amountStr = `+${(tx.receiveAmount || 0).toFixed(4)} ${toAsset}`;
                 amountClass = 'positive';
                 addrLabel = 'Swap Pair';
-                addrValue = `${tx.fromAsset || '?'} → ${tx.toAsset || '?'}`;
+                addrValue = `${fromAsset} → ${toAsset}`;
                 addrIcon = 'fa-right-left';
             }
 
@@ -491,7 +546,7 @@
                 <div class="tx-top">
                     <div class="tx-icon ${iconClass}"><i class="fas ${icon}"></i></div>
                     <div class="tx-info">
-                        <div class="tx-type">${title} <span class="chain-badge">${tx.network || 'USD'}</span></div>
+                        <div class="tx-type">${title} ${assetBadge} ${networkBadge}</div>
                         <div class="tx-date"><i class="fas fa-calendar-day"></i> ${tx.displayTime}</div>
                     </div>
                     <div class="tx-amount">
