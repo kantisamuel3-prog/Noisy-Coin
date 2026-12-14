@@ -11,7 +11,6 @@
         body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
         .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
 
-        /* Animated background */
         .mesh-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
         .mesh-blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: blobMove 12s infinite ease-in-out; }
         .mesh-blob:nth-child(1) { width: 300px; height: 300px; background: rgba(239, 68, 68, 0.08); top: -80px; right: -80px; }
@@ -32,7 +31,6 @@
         .header h1 { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
         .header-spacer { width: 40px; }
 
-        /* Asset Selector */
         .section-title { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
         .section-title i { color: #818cf8; font-size: 11px; }
 
@@ -79,7 +77,6 @@
             animation: pulse 2s infinite;
         }
 
-        /* Form Card */
         .form-card {
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.08);
@@ -119,7 +116,6 @@
             font-weight: 600;
         }
 
-        /* Fee Breakdown */
         .fee-breakdown {
             background: rgba(0,0,0,0.2);
             border: 1px solid rgba(255,255,255,0.06);
@@ -139,7 +135,6 @@
         .fee-row.total .fr-label { color: #fff; font-size: 13px; font-weight: 600; }
         .fee-row.total .fr-value { color: #10b981; font-size: 16px; font-weight: 800; }
 
-        /* Warning */
         .warning-card {
             display: flex;
             gap: 12px;
@@ -154,7 +149,6 @@
         .warning-card div h4 { color: #f59e0b; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
         .warning-card div p { color: rgba(199,210,254,0.7); font-size: 11px; line-height: 1.5; }
 
-        /* Submit Button */
         .submit-btn {
             width: 100%;
             padding: 16px;
@@ -177,13 +171,11 @@
         .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(239,68,68,0.5); }
         .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-        /* Message */
         .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 10px; animation: slideUp 0.3s ease; }
         .message.show { display: flex; }
         .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
         .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
 
-        /* Success Overlay */
         .success-overlay {
             position: fixed;
             inset: 0;
@@ -224,54 +216,51 @@
         }
         .success-overlay .back-home:hover { background: rgba(99,102,241,0.3); transform: translateY(-2px); }
 
-        /* ✅ PIN VERIFICATION MODAL */
+        /* ✅ PREMIUM PIN MODAL — visible, typable, with keypad */
         .pin-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(5,8,25,0.9);
-            backdrop-filter: blur(12px);
+            background: rgba(5,8,25,0.92);
+            backdrop-filter: blur(14px);
             z-index: 1000;
             display: none;
             justify-content: center;
-            align-items: center;
-            padding: 24px;
+            align-items: flex-end;
             opacity: 0;
             transition: opacity 0.3s ease;
         }
-        .pin-overlay.show {
-            display: flex;
-            opacity: 1;
-        }
+        .pin-overlay.show { display: flex; opacity: 1; }
         .pin-modal {
             width: 100%;
-            max-width: 340px;
-            background: linear-gradient(160deg, #1a1f4a 0%, #0f1338 60%, #0b0f2c 100%);
-            border: 1px solid rgba(99,102,241,0.3);
-            border-radius: 24px;
-            padding: 32px 24px 24px;
+            max-width: 430px;
+            background: linear-gradient(180deg, #151a45 0%, #0f1338 100%);
+            border-radius: 28px 28px 0 0;
+            padding: 28px 24px 32px;
             text-align: center;
             position: relative;
-            overflow: hidden;
-            transform: scale(0.8) translateY(20px);
-            opacity: 0;
-            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
-            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 80px rgba(99,102,241,0.15);
+            transform: translateY(100%);
+            transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);
+            border-top: 1px solid rgba(139,92,246,0.3);
+            box-shadow: 0 -10px 50px rgba(0,0,0,0.5);
         }
-        .pin-overlay.show .pin-modal {
-            transform: scale(1) translateY(0);
-            opacity: 1;
-        }
+        .pin-overlay.show .pin-modal { transform: translateY(0); }
         .pin-modal::before {
             content: '';
             position: absolute;
-            top: -60%; left: -60%;
-            width: 220%; height: 120%;
-            background: radial-gradient(ellipse, rgba(99,102,241,0.12), transparent 60%);
+            top: -80%; left: -50%;
+            width: 200%; height: 160%;
+            background: radial-gradient(ellipse, rgba(139,92,246,0.1), transparent 60%);
             pointer-events: none;
         }
-        .pin-icon-wrap {
-            width: 80px; height: 80px;
+        .pin-handle {
+            width: 40px; height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
             margin: 0 auto 20px;
+        }
+        .pin-icon-wrap {
+            width: 70px; height: 70px;
+            margin: 0 auto 16px;
             position: relative;
             display: flex;
             align-items: center;
@@ -282,13 +271,13 @@
             inset: 0;
             border-radius: 50%;
             border: 2px solid #8b5cf6;
-            opacity: 0.35;
+            opacity: 0.3;
             animation: ringPulse 2s infinite;
         }
-        @keyframes ringPulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
-        .pin-icon-ring.r2 { animation-delay: 0.6s; }
+        @keyframes ringPulse { 0%,100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.2); opacity: 0; } }
+        .pin-icon-ring.r2 { animation-delay: 0.7s; }
         .pin-icon-circle {
-            width: 60px; height: 60px;
+            width: 56px; height: 56px;
             border-radius: 50%;
             background: linear-gradient(135deg, #8b5cf6, #a855f7);
             display: flex;
@@ -298,96 +287,133 @@
             z-index: 1;
             box-shadow: 0 8px 30px rgba(139,92,246,0.5);
         }
-        .pin-icon-circle i {
-            font-size: 26px;
-            color: #fff;
-        }
+        .pin-icon-circle i { font-size: 24px; color: #fff; }
         .pin-modal h2 {
             color: #fff;
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 800;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             letter-spacing: -0.3px;
+            position: relative;
         }
         .pin-modal .pin-sub {
-            color: rgba(199,210,254,0.7);
+            color: rgba(199,210,254,0.6);
             font-size: 12px;
             line-height: 1.5;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
+            position: relative;
         }
+
+        /* ✅ Dots display — clickable to focus */
         .pin-dots {
             display: flex;
-            gap: 12px;
+            gap: 14px;
             justify-content: center;
-            margin-bottom: 24px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            position: relative;
         }
         .pin-dot {
-            width: 16px; height: 16px;
+            width: 18px; height: 18px;
             border-radius: 50%;
-            background: rgba(99,102,241,0.15);
-            border: 2px solid rgba(99,102,241,0.3);
-            transition: all 0.3s;
+            background: rgba(255,255,255,0.06);
+            border: 2px solid rgba(139,92,246,0.35);
+            transition: all 0.25s cubic-bezier(0.16,1,0.3,1);
+            position: relative;
         }
         .pin-dot.filled {
             background: #8b5cf6;
-            border-color: #8b5cf6;
-            box-shadow: 0 0 12px rgba(139,92,246,0.5);
+            border-color: #a78bfa;
+            box-shadow: 0 0 14px rgba(139,92,246,0.6);
+            transform: scale(1.15);
+        }
+        .pin-dot.filled::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            background: #fff;
         }
         .pin-dot.error {
             background: #ef4444;
-            border-color: #ef4444;
-            animation: shake 0.4s ease;
+            border-color: #f87171;
+            box-shadow: 0 0 14px rgba(239,68,68,0.6);
         }
-        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-        .pin-input-hidden {
+        .pin-dots.shake { animation: shake 0.45s ease; }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+        .pin-status {
+            font-size: 11px;
+            color: rgba(165,180,252,0.5);
+            margin-bottom: 20px;
+            min-height: 16px;
+            position: relative;
+            transition: color 0.3s;
+        }
+        .pin-status.error { color: #f87171; }
+        .pin-status.success { color: #10b981; }
+
+        /* ✅ Hidden but focusable input — keyboard support */
+        .pin-real-input {
             position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 1px;
             opacity: 0;
-            pointer-events: none;
-        }
-        .pin-actions {
-            display: flex;
-            gap: 12px;
-        }
-        .pin-btn {
-            flex: 1;
-            padding: 12px;
             border: none;
-            border-radius: 12px;
-            font-size: 13px;
+            outline: none;
+        }
+
+        /* ✅ On-screen keypad */
+        .pin-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            max-width: 280px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .key {
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 20px;
             font-weight: 700;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
         }
-        .pin-btn.cancel {
-            background: rgba(255,255,255,0.08);
-            color: rgba(199,210,254,0.8);
-            border: 1px solid rgba(255,255,255,0.15);
-        }
-        .pin-btn.cancel:hover {
-            background: rgba(255,255,255,0.12);
-        }
-        .pin-btn.confirm {
-            background: linear-gradient(135deg, #8b5cf6, #a855f7);
-            color: #fff;
-            box-shadow: 0 6px 20px rgba(139,92,246,0.4);
-        }
-        .pin-btn.confirm:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 28px rgba(139,92,246,0.55);
-        }
-        .pin-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .pin-error-msg {
-            color: #ef4444;
-            font-size: 12px;
-            margin-top: 12px;
-            min-height: 16px;
-        }
+        .key:hover { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.4); }
+        .key:active { transform: scale(0.92); background: rgba(139,92,246,0.3); }
+        .key.empty { background: transparent; border: none; cursor: default; }
+        .key.empty:hover { background: transparent; }
+        .key.action { color: #a78bfa; font-size: 15px; font-weight: 600; }
+        .key.action:hover { background: rgba(139,92,246,0.12); }
+        .key.action:active { transform: scale(0.92); }
 
-        /* Bottom Nav */
+        .pin-cancel {
+            margin-top: 18px;
+            background: none;
+            border: none;
+            color: rgba(165,180,252,0.5);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            padding: 8px 20px;
+            transition: color 0.3s;
+            position: relative;
+        }
+        .pin-cancel:hover { color: #818cf8; }
+
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
         .nav-item:hover { background: rgba(99,102,241,0.1); }
@@ -411,7 +437,6 @@
                 <div class="header-spacer"></div>
             </div>
 
-            <!-- ✅ Asset Selector with Per-Asset Balance -->
             <div class="section-title"><i class="fas fa-coins"></i> Select Asset</div>
             <div class="asset-selector">
                 <div class="asset-option active" data-asset="usdt" onclick="selectAsset('usdt')">
@@ -441,7 +466,6 @@
                 </div>
             </div>
 
-            <!-- Form -->
             <div class="form-card">
                 <div class="input-group">
                     <label><i class="fas fa-network-wired"></i> Network</label>
@@ -472,7 +496,6 @@
                     </div>
                 </div>
 
-                <!-- Fee Breakdown -->
                 <div class="fee-breakdown" id="feeBreakdown" style="display:none;">
                     <div class="fb-title"><i class="fas fa-receipt"></i> Transaction Summary</div>
                     <div class="fee-row">
@@ -490,7 +513,6 @@
                 </div>
             </div>
 
-            <!-- Warning -->
             <div class="warning-card">
                 <i class="fas fa-triangle-exclamation"></i>
                 <div>
@@ -499,7 +521,6 @@
                 </div>
             </div>
 
-            <!-- Message -->
             <div class="message" id="messageBox">
                 <i class="fas fa-exclamation-circle"></i>
                 <span id="messageText"></span>
@@ -518,9 +539,10 @@
         </div>
     </div>
 
-    <!-- ✅ PIN VERIFICATION MODAL -->
+    <!-- ✅ PREMIUM PIN MODAL with keypad -->
     <div class="pin-overlay" id="pinOverlay">
         <div class="pin-modal">
+            <div class="pin-handle"></div>
             <div class="pin-icon-wrap">
                 <div class="pin-icon-ring"></div>
                 <div class="pin-icon-ring r2"></div>
@@ -529,7 +551,8 @@
                 </div>
             </div>
             <h2>Enter Withdrawal PIN</h2>
-            <p class="pin-sub">Verify your identity to complete this withdrawal</p>
+            <p class="pin-sub">Type your 6-digit PIN to authorize this withdrawal</p>
+
             <div class="pin-dots" id="pinDots">
                 <div class="pin-dot"></div>
                 <div class="pin-dot"></div>
@@ -538,18 +561,30 @@
                 <div class="pin-dot"></div>
                 <div class="pin-dot"></div>
             </div>
-            <input type="password" id="pinInput" class="pin-input-hidden" maxlength="6" inputmode="numeric" pattern="[0-9]*">
-            <div class="pin-actions">
-                <button class="pin-btn cancel" onclick="closePinModal()">Cancel</button>
-                <button class="pin-btn confirm" id="pinConfirmBtn" onclick="confirmPin()">
-                    <i class="fas fa-check"></i> Confirm
-                </button>
+            <div class="pin-status" id="pinStatus">Tap a number to begin</div>
+
+            <!-- Hidden but focusable input for physical keyboard -->
+            <input type="password" id="pinRealInput" class="pin-real-input" maxlength="6" inputmode="numeric" autocomplete="off">
+
+            <div class="pin-keypad">
+                <button type="button" class="key" data-key="1">1</button>
+                <button type="button" class="key" data-key="2">2</button>
+                <button type="button" class="key" data-key="3">3</button>
+                <button type="button" class="key" data-key="4">4</button>
+                <button type="button" class="key" data-key="5">5</button>
+                <button type="button" class="key" data-key="6">6</button>
+                <button type="button" class="key" data-key="7">7</button>
+                <button type="button" class="key" data-key="8">8</button>
+                <button type="button" class="key" data-key="9">9</button>
+                <button type="button" class="key action" data-key="clear">Clear</button>
+                <button type="button" class="key" data-key="0">0</button>
+                <button type="button" class="key action" data-key="back"><i class="fas fa-delete-left"></i></button>
             </div>
-            <div class="pin-error-msg" id="pinErrorMsg"></div>
+
+            <button class="pin-cancel" onclick="closePinModal()">Cancel</button>
         </div>
     </div>
 
-    <!-- Success Overlay -->
     <div class="success-overlay" id="successOverlay">
         <div class="success-icon"><i class="fas fa-check"></i></div>
         <h2>Withdrawal Submitted!</h2>
@@ -560,7 +595,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, doc, onSnapshot, updateDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, doc, onSnapshot, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -577,9 +612,10 @@
 
         let currentUser = null;
         let currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0, btc: 0 };
-        let userWithdrawalPin = null; // ✅ Store user's withdrawal PIN
+        let userWithdrawalPin = null;
+        let pinValue = '';
+        let isProcessing = false;
 
-        // ✅ SAME PRICES AS home.html
         const PRICES = { usdt: 1.0001, trx: 0.3002, eth: 3245.62, sol: 142.58, bnb: 562.87, btc: 43250.00 };
 
         onAuthStateChanged(auth, (user) => {
@@ -596,7 +632,6 @@
             }
         });
 
-        // ✅ Load holdings AND withdrawal PIN from Firestore
         function loadBalance(uid) {
             const userRef = doc(db, 'users', uid);
             onSnapshot(userRef, (snap) => {
@@ -611,11 +646,8 @@
                         bnb: parseFloat(h.bnb ?? h.BNB ?? 0),
                         btc: parseFloat(h.btc ?? h.BTC ?? 0)
                     };
-
-                    // ✅ Store withdrawal PIN
                     userWithdrawalPin = data.withdrawalPin || null;
 
-                    // ✅ Update per-asset balance display (in USD)
                     document.getElementById('bal-usdt').textContent = '$' + (currentHoldings.usdt * PRICES.usdt).toFixed(2);
                     document.getElementById('bal-eth').textContent = '$' + (currentHoldings.eth * PRICES.eth).toFixed(2);
                     document.getElementById('bal-btc').textContent = '$' + (currentHoldings.btc * PRICES.btc).toFixed(2);
@@ -624,12 +656,10 @@
             });
         }
 
-        // ✅ Get USD balance for selected asset
         function getAssetBalanceUSD(asset) {
             return (currentHoldings[asset] || 0) * PRICES[asset];
         }
 
-        // ✅ Check if user has withdrawal PIN
         function hasWithdrawalPin() {
             return userWithdrawalPin !== null && userWithdrawalPin !== undefined;
         }
@@ -645,108 +675,109 @@
             if (!address || address.length < 10) { return showMessage('Please enter a valid withdrawal address.', 'error'); }
             if (!amount || amount < 50) { return showMessage('Minimum withdrawal is $50.00 USD.', 'error'); }
 
-            // ✅ Per-asset validation
             const assetBalanceUSD = getAssetBalanceUSD(asset);
             if (amount > assetBalanceUSD) {
                 return showMessage(`Insufficient ${asset.toUpperCase()} balance. Available: $${assetBalanceUSD.toFixed(2)}`, 'error');
             }
 
-            // ✅ Check if user has withdrawal PIN
             if (!hasWithdrawalPin()) {
-                // No PIN yet - redirect to set PIN
                 if (confirm('You need to set a withdrawal PIN first. Go to PIN setup?')) {
                     window.location.href = 'withdrawalpin.html';
                 }
                 return;
             }
 
-            // ✅ Has PIN - show PIN verification modal
             showPinModal();
         };
 
-        // ✅ PIN Modal Functions
+        /* ============ PIN MODAL LOGIC ============ */
         function showPinModal() {
-            const overlay = document.getElementById('pinOverlay');
-            const pinInput = document.getElementById('pinInput');
-            const errorMsg = document.getElementById('pinErrorMsg');
-            
-            // Reset
-            errorMsg.textContent = '';
-            pinInput.value = '';
-            updatePinDots('');
-            
-            overlay.classList.add('show');
-            setTimeout(() => pinInput.focus(), 300);
+            pinValue = '';
+            const status = document.getElementById('pinStatus');
+            status.textContent = 'Tap a number to begin';
+            status.className = 'pin-status';
+            renderDots();
+            document.getElementById('pinOverlay').classList.add('show');
+            // Focus hidden input so physical keyboard works
+            setTimeout(() => document.getElementById('pinRealInput').focus(), 400);
         }
 
         window.closePinModal = function() {
-            const overlay = document.getElementById('pinOverlay');
-            overlay.classList.remove('show');
+            document.getElementById('pinOverlay').classList.remove('show');
+            pinValue = '';
+            isProcessing = false;
         };
 
-        function updatePinDots(pin) {
-            const dots = document.querySelectorAll('.pin-dot');
-            dots.forEach((dot, index) => {
+        function renderDots() {
+            const dots = document.querySelectorAll('#pinDots .pin-dot');
+            dots.forEach((dot, i) => {
                 dot.classList.remove('filled', 'error');
-                if (index < pin.length) {
-                    dot.classList.add('filled');
-                }
+                if (i < pinValue.length) dot.classList.add('filled');
             });
         }
 
-        // ✅ Listen to PIN input
-        document.getElementById('pinInput').addEventListener('input', function(e) {
-            const pin = e.target.value;
-            updatePinDots(pin);
-            
-            // Auto-confirm when 6 digits entered
-            if (pin.length === 6) {
-                setTimeout(() => confirmPin(), 200);
+        function setStatus(text, type) {
+            const status = document.getElementById('pinStatus');
+            status.textContent = text;
+            status.className = 'pin-status' + (type ? ' ' + type : '');
+        }
+
+        function addDigit(d) {
+            if (isProcessing) return;
+            if (pinValue.length >= 6) return;
+            pinValue += d;
+            renderDots();
+            setStatus(pinValue.length < 6 ? `${pinValue.length}/6 digits entered` : 'Verifying...');
+            if (pinValue.length === 6) {
+                setTimeout(() => verifyPin(), 250);
             }
-        });
+        }
 
-        // ✅ Allow only numbers
-        document.getElementById('pinInput').addEventListener('keypress', function(e) {
-            if (!/[0-9]/.test(e.key)) {
-                e.preventDefault();
-            }
-        });
+        function backspace() {
+            if (isProcessing) return;
+            pinValue = pinValue.slice(0, -1);
+            renderDots();
+            setStatus(pinValue.length === 0 ? 'Tap a number to begin' : `${pinValue.length}/6 digits entered`);
+        }
 
-        window.confirmPin = async function() {
-            const pinInput = document.getElementById('pinInput');
-            const errorMsg = document.getElementById('pinErrorMsg');
-            const confirmBtn = document.getElementById('pinConfirmBtn');
-            const enteredPin = pinInput.value;
+        function clearPin() {
+            if (isProcessing) return;
+            pinValue = '';
+            renderDots();
+            setStatus('Tap a number to begin');
+        }
 
-            if (enteredPin.length !== 6) {
-                errorMsg.textContent = 'Please enter 6-digit PIN';
+        function shakeDots() {
+            const dotsWrap = document.getElementById('pinDots');
+            dotsWrap.classList.add('shake');
+            document.querySelectorAll('#pinDots .pin-dot').forEach(d => {
+                d.classList.remove('filled');
+                d.classList.add('error');
+            });
+            setTimeout(() => {
+                dotsWrap.classList.remove('shake');
+                pinValue = '';
+                renderDots();
+            }, 600);
+        }
+
+        async function verifyPin() {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            if (pinValue !== userWithdrawalPin) {
+                setStatus('Wrong PIN. Please try again.', 'error');
+                shakeDots();
+                isProcessing = false;
                 return;
             }
 
-            // ✅ Verify PIN
-            if (enteredPin !== userWithdrawalPin) {
-                // Wrong PIN
-                errorMsg.textContent = 'Wrong PIN. Please try again.';
-                const dots = document.querySelectorAll('.pin-dot');
-                dots.forEach(dot => {
-                    dot.classList.remove('filled');
-                    dot.classList.add('error');
-                });
-                pinInput.value = '';
-                setTimeout(() => updatePinDots(''), 500);
-                return;
-            }
-
-            // ✅ Correct PIN - proceed with withdrawal
-            confirmBtn.disabled = true;
-            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            setStatus('PIN verified! Processing...', 'success');
 
             const asset = document.querySelector('.asset-option.active').dataset.asset;
             const network = document.getElementById('networkSelect').value;
             const address = document.getElementById('addressInput').value.trim();
             const amount = parseFloat(document.getElementById('amountInput').value);
-            const btn = document.getElementById('submitBtn');
-
             const fee = amount * 0.05;
             const receive = amount - fee;
 
@@ -765,30 +796,55 @@
                     createdAt: serverTimestamp()
                 });
 
-                // ✅ Deduct from selected asset's holdings
                 const userRef = doc(db, 'users', currentUser.uid);
                 const deductionAmount = amount / PRICES[asset];
                 await updateDoc(userRef, { [`holdings.${asset}`]: increment(-deductionAmount) });
 
-                // Close PIN modal and show success
                 closePinModal();
                 document.getElementById('successOverlay').classList.add('active');
             } catch (err) {
                 console.error(err);
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Withdrawal';
                 showMessage('Failed to submit. Please try again.', 'error');
             } finally {
-                confirmBtn.disabled = false;
-                confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm';
+                isProcessing = false;
             }
-        };
+        }
 
-        // ✅ Close PIN modal when clicking outside
-        document.getElementById('pinOverlay').addEventListener('click', function(e) {
-            if (e.target.id === 'pinOverlay') {
-                closePinModal();
+        // Keypad button clicks
+        document.querySelectorAll('.key').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const k = btn.dataset.key;
+                if (k === 'back') backspace();
+                else if (k === 'clear') clearPin();
+                else if (k) addDigit(k);
+            });
+        });
+
+        // Click on dots → focus hidden input (for keyboard users)
+        document.getElementById('pinDots').addEventListener('click', () => {
+            document.getElementById('pinRealInput').focus();
+        });
+
+        // Physical keyboard support
+        document.getElementById('pinRealInput').addEventListener('input', (e) => {
+            const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+            pinValue = v;
+            e.target.value = v;
+            renderDots();
+            if (v.length === 6) {
+                setStatus('Verifying...');
+                setTimeout(() => verifyPin(), 250);
+            } else {
+                setStatus(v.length === 0 ? 'Tap a number to begin' : `${v.length}/6 digits entered`);
             }
+        });
+        document.getElementById('pinRealInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace') { backspace(); e.target.value = pinValue; }
+        });
+
+        // Close on backdrop tap
+        document.getElementById('pinOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'pinOverlay') closePinModal();
         });
     </script>
 
@@ -801,15 +857,9 @@
                 { value: 'erc20', label: 'ERC20 (Ethereum)' },
                 { value: 'bep20', label: 'BEP20 (BNB Chain)' }
             ],
-            eth: [
-                { value: 'erc20', label: 'ERC20 (Ethereum)' }
-            ],
-            btc: [
-                { value: 'btc', label: 'Bitcoin Network' }
-            ],
-            sol: [
-                { value: 'sol', label: 'Solana Network' }
-            ]
+            eth: [{ value: 'erc20', label: 'ERC20 (Ethereum)' }],
+            btc: [{ value: 'btc', label: 'Bitcoin Network' }],
+            sol: [{ value: 'sol', label: 'Solana Network' }]
         };
 
         window.selectAsset = function(asset) {
@@ -834,15 +884,9 @@
         window.calculateFee = function() {
             const amount = parseFloat(document.getElementById('amountInput').value);
             const breakdown = document.getElementById('feeBreakdown');
-
-            if (!amount || amount <= 0) {
-                breakdown.style.display = 'none';
-                return;
-            }
-
+            if (!amount || amount <= 0) { breakdown.style.display = 'none'; return; }
             const fee = amount * 0.05;
             const receive = amount - fee;
-
             document.getElementById('fbAmount').textContent = '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             document.getElementById('fbFee').textContent = '-$' + fee.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             document.getElementById('fbReceive').textContent = '$' + receive.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
