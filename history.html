@@ -12,7 +12,7 @@
         .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
         .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
 
-        /* ✅ ANIMATED BACKGROUND */
+        /* ANIMATED BACKGROUND */
         .bg-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; filter: blur(100px); opacity: 0.15; z-index: 0; }
         .bg-glow-1 { top: -100px; right: -100px; background: #6366f1; animation: glowMove1 8s ease-in-out infinite; }
         .bg-glow-2 { bottom: -100px; left: -100px; background: #8b5cf6; animation: glowMove2 10s ease-in-out infinite; }
@@ -77,10 +77,11 @@
         /* SECTION HEADER */
         .section-header { color: rgba(165,180,252,0.5); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both; position: relative; z-index: 1; }
 
-        /* TRANSACTION ITEMS */
-        .tx-item { display: flex; align-items: center; padding: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; margin-bottom: 10px; animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; z-index: 1; }
+        /* ✅ TRANSACTION ITEMS — RESTRUCTURED CARD LAYOUT */
+        .tx-item { padding: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; margin-bottom: 10px; animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; z-index: 1; }
         .tx-item:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); transform: translateX(4px); box-shadow: 0 4px 16px rgba(99,102,241,0.15); }
-        .tx-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 14px; font-size: 18px; flex-shrink: 0; }
+        .tx-top { display: flex; align-items: center; gap: 14px; }
+        .tx-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
         .tx-icon.send { background: rgba(239,68,68,0.15); color: #ef4444; }
         .tx-icon.receive { background: rgba(16,185,129,0.15); color: #10b981; }
         .tx-icon.swap { background: rgba(99,102,241,0.15); color: #818cf8; }
@@ -88,16 +89,66 @@
         .tx-info { flex: 1; min-width: 0; }
         .tx-type { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
         .tx-type .chain-badge { background: rgba(99,102,241,0.2); padding: 2px 8px; border-radius: 6px; font-size: 9px; color: #a5b4fc; font-weight: 600; letter-spacing: 0.3px; }
-        .tx-detail { color: rgba(165,180,252,0.5); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tx-date { font-size: 11px; color: rgba(165,180,252,0.45); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+        .tx-date i { font-size: 10px; color: rgba(129,140,248,0.5); }
         .tx-amount { text-align: right; flex-shrink: 0; }
         .tx-amount-value { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 3px; }
         .tx-amount-value.positive { color: #10b981; }
         .tx-amount-value.negative { color: #ef4444; }
-        .tx-status { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px; }
+        .tx-status { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
         .tx-status.success { color: #10b981; }
         .tx-status.pending { color: #f59e0b; }
         .tx-status.rejected { color: #ef4444; }
-        .tx-time { font-size: 10px; color: rgba(165,180,252,0.4); font-weight: 500; }
+
+        /* ✅ FULL ADDRESS BOX — detailed, wrappable, with copy */
+        .tx-addr-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(99,102,241,0.15);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .tx-addr-content { flex: 1; min-width: 0; }
+        .tx-addr-label {
+            color: rgba(165,180,252,0.5);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tx-addr-label i { color: #818cf8; font-size: 9px; }
+        .tx-addr-value {
+            font-family: 'Courier New', monospace;
+            color: rgba(199,210,254,0.85);
+            font-size: 11px;
+            line-height: 1.5;
+            word-break: break-all;
+            overflow-wrap: anywhere;
+            letter-spacing: 0.2px;
+        }
+        .tx-copy-btn {
+            width: 32px; height: 32px;
+            min-width: 32px;
+            background: rgba(99,102,241,0.12);
+            border: 1px solid rgba(99,102,241,0.25);
+            border-radius: 9px;
+            color: #818cf8;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            margin-top: 14px;
+        }
+        .tx-copy-btn:hover { background: rgba(99,102,241,0.25); color: #fff; transform: scale(1.08); }
+        .tx-copy-btn:active { transform: scale(0.92); }
+        .tx-copy-btn.copied { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); color: #10b981; }
 
         /* EMPTY STATE */
         .empty-state { text-align: center; padding: 50px 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; position: relative; z-index: 1; }
@@ -105,6 +156,10 @@
         .empty-state-icon i { font-size: 32px; color: rgba(129,140,248,0.5); }
         .empty-state h3 { color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
         .empty-state p { color: rgba(165,180,252,0.5); font-size: 12px; line-height: 1.5; }
+
+        /* TOAST */
+        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
+        .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
 
         /* BOTTOM NAV */
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
@@ -120,12 +175,10 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- Animated Background -->
         <div class="bg-glow bg-glow-1"></div>
         <div class="bg-glow bg-glow-2"></div>
         <div class="bg-glow bg-glow-3"></div>
 
-        <!-- Particles -->
         <div class="particles">
             <div class="particle"></div><div class="particle"></div><div class="particle"></div>
             <div class="particle"></div><div class="particle"></div><div class="particle"></div>
@@ -182,6 +235,8 @@
             <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
         </div>
     </div>
+
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Copied!</span></div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -286,15 +341,18 @@
             const d = new Date(ts);
             const now = new Date();
             const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+            // ✅ FULL DATE: "Dec 14, 2026"
+            const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const fullDateTime = `${dateStr} · ${timeStr}`;
 
             const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             const txDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
             const diffDays = Math.floor((today - txDate) / (1000 * 60 * 60 * 24));
 
-            if (diffDays === 0) return { group: 'TODAY', time: timeStr };
-            if (diffDays === 1) return { group: 'YESTERDAY', time: timeStr };
-            if (diffDays < 7) return { group: 'THIS WEEK', time: timeStr };
-            return { group: 'OLDER', time: d.toLocaleDateString() + ' ' + timeStr };
+            if (diffDays === 0) return { group: 'TODAY', time: fullDateTime };
+            if (diffDays === 1) return { group: 'YESTERDAY', time: fullDateTime };
+            if (diffDays < 7) return { group: 'THIS WEEK', time: fullDateTime };
+            return { group: 'OLDER', time: fullDateTime };
         }
 
         function renderTransactions() {
@@ -315,6 +373,7 @@
                     (t.type || '').includes(q) ||
                     (t.network || '').toLowerCase().includes(q) ||
                     (t.address || '').toLowerCase().includes(q) ||
+                    (t.txHash || '').toLowerCase().includes(q) ||
                     (t.asset || '').toLowerCase().includes(q) ||
                     (t.fromAsset || '').toLowerCase().includes(q) ||
                     (t.toAsset || '').toLowerCase().includes(q)
@@ -363,33 +422,42 @@
             let iconClass = 'send';
             let icon = 'fa-arrow-up';
             let title = '';
-            let detail = '';
             let amountStr = '';
             let amountClass = '';
             let statusStr = '';
             let statusClass = '';
+            let addrLabel = '';
+            let addrValue = '';
+            let addrIcon = 'fa-wallet';
 
             if (tx.type === 'send') {
                 iconClass = 'send';
                 icon = 'fa-arrow-up';
                 title = 'Send';
-                detail = `To: ${tx.address?.substring(0, 6) || '...'}...${tx.address?.slice(-4) || ''}`;
                 amountStr = `-${tx.amount || 0} ${tx.asset || 'USD'}`;
                 amountClass = 'negative';
+                // ✅ FULL wallet address
+                addrLabel = 'Wallet Address';
+                addrValue = tx.address || '—';
             } else if (tx.type === 'receive') {
                 iconClass = 'receive';
                 icon = 'fa-arrow-down';
                 title = 'Receive';
-                detail = `From: ${tx.address?.substring(0, 6) || '...'}...${tx.address?.slice(-4) || ''}`;
                 amountStr = `+${tx.amount || 0} ${tx.asset || 'USD'}`;
                 amountClass = 'positive';
+                // ✅ FULL TX hash (deposits walang address field)
+                addrLabel = 'Transaction Hash';
+                addrValue = tx.txHash || tx.hash || tx.txId || '—';
+                addrIcon = 'fa-hashtag';
             } else if (tx.type === 'swap') {
                 iconClass = 'swap';
                 icon = 'fa-exchange-alt';
                 title = 'Swap';
-                detail = `${tx.fromAsset || ''} → ${tx.toAsset || ''}`;
                 amountStr = `+${(tx.receiveAmount || 0).toFixed(4)} ${tx.toAsset || ''}`;
                 amountClass = 'positive';
+                addrLabel = 'Swap Pair';
+                addrValue = `${tx.fromAsset || '?'} → ${tx.toAsset || '?'}`;
+                addrIcon = 'fa-right-left';
             }
 
             if (tx.status === 'pending') {
@@ -404,20 +472,57 @@
                 statusClass = 'rejected';
             }
 
+            const canCopy = addrValue && addrValue !== '—' && tx.type !== 'swap';
+
             item.innerHTML = `
-                <div class="tx-icon ${iconClass}"><i class="fas ${icon}"></i></div>
-                <div class="tx-info">
-                    <div class="tx-type">${title} <span class="chain-badge">${tx.network || 'USD'}</span></div>
-                    <div class="tx-detail">${detail}</div>
+                <div class="tx-top">
+                    <div class="tx-icon ${iconClass}"><i class="fas ${icon}"></i></div>
+                    <div class="tx-info">
+                        <div class="tx-type">${title} <span class="chain-badge">${tx.network || 'USD'}</span></div>
+                        <div class="tx-date"><i class="fas fa-calendar-day"></i> ${tx.displayTime}</div>
+                    </div>
+                    <div class="tx-amount">
+                        <div class="tx-amount-value ${amountClass}">${amountStr}</div>
+                        <div class="tx-status ${statusClass}">${statusStr}</div>
+                    </div>
                 </div>
-                <div class="tx-amount">
-                    <div class="tx-amount-value ${amountClass}">${amountStr}</div>
-                    <div class="tx-status ${statusClass}">${statusStr}</div>
-                    <div class="tx-time">${tx.displayTime}</div>
+                <div class="tx-addr-box">
+                    <div class="tx-addr-content">
+                        <div class="tx-addr-label"><i class="fas ${addrIcon}"></i> ${addrLabel}</div>
+                        <div class="tx-addr-value">${addrValue}</div>
+                    </div>
+                    ${canCopy ? `<button class="tx-copy-btn" onclick="copyAddr(this, '${addrValue.replace(/'/g, "\\'")}')"><i class="fas fa-copy"></i></button>` : ''}
                 </div>
             `;
 
             return item;
+        }
+
+        // ✅ Copy address to clipboard
+        window.copyAddr = function(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                showToast('Copied to clipboard!');
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '<i class="fas fa-copy"></i>';
+                }, 2000);
+            }).catch(() => {
+                // Fallback
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); showToast('Copied!'); } catch (e) {}
+                document.body.removeChild(ta);
+            });
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
         document.querySelectorAll('.filter-tab').forEach(tab => {
