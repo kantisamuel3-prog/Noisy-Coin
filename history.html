@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Noisy Coin - History</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -21,7 +21,6 @@
         @keyframes glowMove2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,-40px); } }
         @keyframes glowMove3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.3); } }
 
-        /* PARTICLES */
         .particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
         .particle { position: absolute; width: 3px; height: 3px; background: rgba(129,140,248,0.4); border-radius: 50%; }
         .particle:nth-child(1) { left: 15%; top: 25%; animation: float1 12s infinite ease-in-out; }
@@ -36,7 +35,17 @@
         @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes iconPulse { 0%,100% { box-shadow: 0 4px 20px rgba(99,102,241,0.3); } 50% { box-shadow: 0 4px 35px rgba(99,102,241,0.6); } }
+
+        /* ✅ CARD REVEAL — staggered slide-in */
+        @keyframes cardReveal {
+            0% { opacity: 0; transform: translateY(24px) scale(0.97); }
+            60% { opacity: 1; transform: translateY(-2px) scale(1.005); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes groupReveal {
+            0% { opacity: 0; transform: translateX(-12px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
 
         /* HEADER */
         .header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; animation: slideDown 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; z-index: 1; }
@@ -51,115 +60,115 @@
 
         /* STATS ROW */
         .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; z-index: 1; }
-        .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 18px; padding: 16px 10px; text-align: center; transition: all 0.3s; backdrop-filter: blur(10px); }
+        .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 18px; padding: 16px 10px; text-align: center; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
+        .stat-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, var(--accent, rgba(99,102,241,0.15)), transparent 70%); opacity: 0; transition: opacity 0.4s; }
+        .stat-card:hover::after { opacity: 1; }
+        .stat-card.sent { --accent: rgba(239,68,68,0.18); }
+        .stat-card.received { --accent: rgba(16,185,129,0.18); }
+        .stat-card.swapped { --accent: rgba(99,102,241,0.18); }
         .stat-card:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.35); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(99,102,241,0.2); }
-        .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 16px; }
+        .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 16px; position: relative; z-index: 1; transition: transform 0.3s; }
+        .stat-card:hover .stat-icon { transform: scale(1.1) rotate(-5deg); }
         .stat-icon.sent { background: rgba(239,68,68,0.15); color: #ef4444; }
         .stat-icon.received { background: rgba(16,185,129,0.15); color: #10b981; }
         .stat-icon.swapped { background: rgba(99,102,241,0.15); color: #818cf8; }
-        .stat-num { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 2px; }
-        .stat-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-num { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 2px; position: relative; z-index: 1; }
+        .stat-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; position: relative; z-index: 1; }
 
         /* SEARCH BOX */
-        .search-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; backdrop-filter: blur(10px); position: relative; z-index: 1; }
-        .search-box i { color: rgba(129,140,248,0.5); font-size: 14px; }
+        .search-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; backdrop-filter: blur(10px); position: relative; z-index: 1; transition: all 0.3s; }
+        .search-box:focus-within { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 8px 20px rgba(99,102,241,0.15); background: rgba(255,255,255,0.06); }
+        .search-box i { color: rgba(129,140,248,0.5); font-size: 14px; transition: all 0.3s; }
+        .search-box:focus-within i { color: #818cf8; transform: scale(1.1); }
         .search-box input { flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; }
         .search-box input::placeholder { color: rgba(165,180,252,0.4); }
-        .search-box input:focus { color: #fff; }
 
-        /* FILTER TABS */
-        .filter-tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; position: relative; z-index: 1; }
+        /* FILTER TABS with sliding indicator */
+        .filter-tabs { position: relative; display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; z-index: 1; }
         .filter-tabs::-webkit-scrollbar { display: none; }
-        .filter-tab { padding: 10px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: rgba(199,210,254,0.6); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-family: 'Inter', sans-serif; }
-        .filter-tab:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); }
-        .filter-tab.active { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: #6366f1; color: #fff; box-shadow: 0 4px 15px rgba(99,102,241,0.4); }
+        .filter-tab { padding: 10px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: rgba(199,210,254,0.6); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-family: 'Inter', sans-serif; position: relative; z-index: 1; }
+        .filter-tab:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); color: #c7d2fe; }
+        .filter-tab.active { color: #fff; border-color: transparent; }
+        .filter-tab.active::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 12px; z-index: -1; box-shadow: 0 4px 15px rgba(99,102,241,0.4); animation: tabPop 0.35s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes tabPop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
         /* SECTION HEADER */
-        .section-header { color: rgba(165,180,252,0.5); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both; position: relative; z-index: 1; }
+        .section-header { color: rgba(165,180,252,0.5); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px; animation: groupReveal 0.5s cubic-bezier(0.16,1,0.3,1) both; position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
+        .section-header::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(99,102,241,0.25), transparent); }
 
-        /* ✅ TRANSACTION ITEMS — RESTRUCTURED CARD LAYOUT */
-        .tx-item { padding: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; margin-bottom: 10px; animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1) both; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; z-index: 1; }
-        .tx-item:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); transform: translateX(4px); box-shadow: 0 4px 16px rgba(99,102,241,0.15); }
+        /* ✅ TRANSACTION ITEMS — PREMIUM CARD */
+        .tx-item { padding: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.1); border-radius: 16px; margin-bottom: 10px; animation: cardReveal 0.55s cubic-bezier(0.16,1,0.3,1) both; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); backdrop-filter: blur(10px); position: relative; z-index: 1; overflow: hidden; }
+        /* ✅ Left accent bar */
+        .tx-item::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent, #6366f1); box-shadow: 0 0 12px var(--accent, #6366f1); opacity: 0.7; transition: all 0.35s; }
+        .tx-item:hover::before { top: 0; bottom: 0; opacity: 1; box-shadow: 0 0 18px var(--accent, #6366f1); }
+        .tx-item[data-type="send"] { --accent: #ef4444; }
+        .tx-item[data-type="receive"] { --accent: #10b981; }
+        .tx-item[data-type="swap"] { --accent: #8b5cf6; }
+        .tx-item[data-type="pending"] { --accent: #f59e0b; }
+        /* ✅ Shimmer sweep on hover */
+        .tx-item::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent); transition: left 0.7s; pointer-events: none; }
+        .tx-item:hover::after { left: 100%; }
+        .tx-item:hover { background: rgba(99,102,241,0.07); border-color: rgba(99,102,241,0.28); transform: translateX(5px); box-shadow: 0 6px 22px rgba(99,102,241,0.18); }
+
         .tx-top { display: flex; align-items: center; gap: 14px; }
-        .tx-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .tx-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; position: relative; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); }
+        .tx-icon::after { content: ''; position: absolute; inset: 0; border-radius: 12px; background: inherit; filter: blur(10px); opacity: 0.35; z-index: -1; transition: opacity 0.35s; }
+        .tx-item:hover .tx-icon { transform: scale(1.08) rotate(-4deg); }
+        .tx-item:hover .tx-icon::after { opacity: 0.6; }
         .tx-icon.send { background: rgba(239,68,68,0.15); color: #ef4444; }
         .tx-icon.receive { background: rgba(16,185,129,0.15); color: #10b981; }
-        .tx-icon.swap { background: rgba(99,102,241,0.15); color: #818cf8; }
+        .tx-icon.swap { background: rgba(139,92,246,0.15); color: #a78bfa; }
         .tx-icon.pending { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        /* ✅ Pending icon pulse */
+        .tx-icon.pending i { animation: pendingPulse 1.8s ease-in-out infinite; }
+        @keyframes pendingPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.7; } }
+
         .tx-info { flex: 1; min-width: 0; }
-        .tx-type { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
-        .tx-type .chain-badge { background: rgba(99,102,241,0.2); padding: 2px 8px; border-radius: 6px; font-size: 9px; color: #a5b4fc; font-weight: 600; letter-spacing: 0.3px; }
+        .tx-type { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .tx-type .chain-badge { background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.25); padding: 2px 8px; border-radius: 6px; font-size: 9px; color: #a5b4fc; font-weight: 600; letter-spacing: 0.3px; }
         .tx-date { font-size: 11px; color: rgba(165,180,252,0.45); font-weight: 500; display: flex; align-items: center; gap: 5px; }
         .tx-date i { font-size: 10px; color: rgba(129,140,248,0.5); }
+
         .tx-amount { text-align: right; flex-shrink: 0; }
-        .tx-amount-value { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+        .tx-amount-value { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
         .tx-amount-value.positive { color: #10b981; }
         .tx-amount-value.negative { color: #ef4444; }
-        .tx-status { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+        .tx-status { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; display: inline-flex; align-items: center; gap: 5px; }
+        .tx-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
         .tx-status.success { color: #10b981; }
+        .tx-status.success::before { box-shadow: 0 0 8px rgba(16,185,129,0.6); }
         .tx-status.pending { color: #f59e0b; }
+        .tx-status.pending::before { animation: statusBlink 1.4s ease-in-out infinite; }
+        @keyframes statusBlink { 0%,100% { opacity: 1; box-shadow: 0 0 8px rgba(245,158,11,0.6); } 50% { opacity: 0.3; box-shadow: 0 0 2px rgba(245,158,11,0.3); } }
         .tx-status.rejected { color: #ef4444; }
 
-        /* ✅ FULL ADDRESS BOX — detailed, wrappable, with copy */
-        .tx-addr-box {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px dashed rgba(99,102,241,0.15);
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
+        /* ✅ ADDRESS BOX */
+        .tx-addr-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(99,102,241,0.18); display: flex; align-items: flex-start; gap: 10px; }
         .tx-addr-content { flex: 1; min-width: 0; }
-        .tx-addr-label {
-            color: rgba(165,180,252,0.5);
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .tx-addr-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
         .tx-addr-label i { color: #818cf8; font-size: 9px; }
-        .tx-addr-value {
-            font-family: 'Courier New', monospace;
-            color: rgba(199,210,254,0.85);
-            font-size: 11px;
-            line-height: 1.5;
-            word-break: break-all;
-            overflow-wrap: anywhere;
-            letter-spacing: 0.2px;
-        }
-        .tx-copy-btn {
-            width: 32px; height: 32px;
-            min-width: 32px;
-            background: rgba(99,102,241,0.12);
-            border: 1px solid rgba(99,102,241,0.25);
-            border-radius: 9px;
-            color: #818cf8;
-            font-size: 12px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-            margin-top: 14px;
-        }
-        .tx-copy-btn:hover { background: rgba(99,102,241,0.25); color: #fff; transform: scale(1.08); }
-        .tx-copy-btn:active { transform: scale(0.92); }
-        .tx-copy-btn.copied { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); color: #10b981; }
+        .tx-addr-value { font-family: 'JetBrains Mono', 'Courier New', monospace; color: rgba(199,210,254,0.85); font-size: 11px; line-height: 1.55; word-break: break-all; overflow-wrap: anywhere; letter-spacing: 0.2px; background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(99,102,241,0.12); transition: all 0.3s; }
+        .tx-item:hover .tx-addr-value { border-color: rgba(99,102,241,0.25); background: rgba(0,0,0,0.35); color: #c7d2fe; }
+
+        .tx-copy-btn { width: 34px; height: 34px; min-width: 34px; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); border-radius: 9px; color: #818cf8; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s cubic-bezier(0.16,1,0.3,1); margin-top: 20px; }
+        .tx-copy-btn:hover { background: rgba(99,102,241,0.25); color: #fff; transform: scale(1.1); box-shadow: 0 4px 14px rgba(99,102,241,0.3); }
+        .tx-copy-btn:active { transform: scale(0.9); }
+        .tx-copy-btn.copied { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); color: #10b981; animation: copySuccess 0.4s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes copySuccess { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
         /* EMPTY STATE */
-        .empty-state { text-align: center; padding: 50px 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.3s both; position: relative; z-index: 1; }
-        .empty-state-icon { width: 80px; height: 80px; border-radius: 50%; background: rgba(99,102,241,0.1); border: 2px dashed rgba(99,102,241,0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+        .empty-state { text-align: center; padding: 50px 20px; animation: cardReveal 0.6s cubic-bezier(0.16,1,0.3,1) both; position: relative; z-index: 1; }
+        .empty-state-icon { width: 80px; height: 80px; border-radius: 50%; background: rgba(99,102,241,0.1); border: 2px dashed rgba(99,102,241,0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; animation: emptyFloat 3s ease-in-out infinite; }
+        @keyframes emptyFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
         .empty-state-icon i { font-size: 32px; color: rgba(129,140,248,0.5); }
         .empty-state h3 { color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
         .empty-state p { color: rgba(165,180,252,0.5); font-size: 12px; line-height: 1.5; }
 
         /* TOAST */
-        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
-        .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px) scale(0.9); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
+        .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0) scale(1); }
+        .toast i { animation: toastIconPop 0.4s cubic-bezier(0.16,1,0.3,1) 0.1s both; }
+        @keyframes toastIconPop { 0% { transform: scale(0) rotate(-90deg); } 100% { transform: scale(1) rotate(0); } }
 
         /* BOTTOM NAV */
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
@@ -167,7 +176,7 @@
         .nav-item:hover { background: rgba(99,102,241,0.1); }
         .nav-item.active { background: rgba(99,102,241,0.15); }
         .nav-item i { font-size: 20px; color: rgba(165,180,252,0.4); transition: all 0.3s; }
-        .nav-item.active i { color: #818cf8; }
+        .nav-item.active i { color: #818cf8; transform: translateY(-2px); }
         .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; }
         .nav-item.active span { color: #818cf8; }
         @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
@@ -195,17 +204,17 @@
             </div>
 
             <div class="stats-row">
-                <div class="stat-card">
+                <div class="stat-card sent">
                     <div class="stat-icon sent"><i class="fas fa-arrow-up"></i></div>
                     <div class="stat-num" id="statSent">0</div>
                     <div class="stat-label">Sent</div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card received">
                     <div class="stat-icon received"><i class="fas fa-arrow-down"></i></div>
                     <div class="stat-num" id="statReceived">0</div>
                     <div class="stat-label">Received</div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card swapped">
                     <div class="stat-icon swapped"><i class="fas fa-exchange-alt"></i></div>
                     <div class="stat-num" id="statSwapped">0</div>
                     <div class="stat-label">Swapped</div>
@@ -260,6 +269,7 @@
         let allTransactions = [];
         let currentFilter = 'all';
         let searchQuery = '';
+        let lastStats = { sent: -1, received: -1, swapped: -1 };
 
         onAuthStateChanged(auth, (user) => {
             if (!user) {
@@ -283,32 +293,17 @@
 
         function loadTransactions(uid) {
             onSnapshot(query(collection(db, 'deposits'), where('userId', '==', uid)), (snap) => {
-                const deposits = snap.docs.map(d => ({
-                    id: d.id,
-                    type: 'receive',
-                    ...d.data(),
-                    timestamp: parseTimestamp(d.data())
-                }));
+                const deposits = snap.docs.map(d => ({ id: d.id, type: 'receive', ...d.data(), timestamp: parseTimestamp(d.data()) }));
                 mergeAndRender(deposits, 'deposits');
             });
 
             onSnapshot(query(collection(db, 'withdrawals'), where('userId', '==', uid)), (snap) => {
-                const withdrawals = snap.docs.map(d => ({
-                    id: d.id,
-                    type: 'send',
-                    ...d.data(),
-                    timestamp: parseTimestamp(d.data())
-                }));
+                const withdrawals = snap.docs.map(d => ({ id: d.id, type: 'send', ...d.data(), timestamp: parseTimestamp(d.data()) }));
                 mergeAndRender(withdrawals, 'withdrawals');
             });
 
             onSnapshot(query(collection(db, 'swaps'), where('userId', '==', uid)), (snap) => {
-                const swaps = snap.docs.map(d => ({
-                    id: d.id,
-                    type: 'swap',
-                    ...d.data(),
-                    timestamp: parseTimestamp(d.data())
-                }));
+                const swaps = snap.docs.map(d => ({ id: d.id, type: 'swap', ...d.data(), timestamp: parseTimestamp(d.data()) }));
                 mergeAndRender(swaps, 'swaps');
             });
         }
@@ -327,21 +322,35 @@
             renderTransactions();
         }
 
+        // ✅ Animated count-up for stats
+        function animateCount(el, from, to) {
+            if (from === to) { el.textContent = to; return; }
+            const duration = 600;
+            const start = performance.now();
+            function tick(now) {
+                const p = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.round(from + (to - from) * eased);
+                if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
         function updateStats() {
             const sent = allTransactions.filter(t => t.type === 'send' && t.status === 'approved').length;
             const received = allTransactions.filter(t => t.type === 'receive' && t.status === 'approved').length;
             const swapped = allTransactions.filter(t => t.type === 'swap').length;
 
-            document.getElementById('statSent').textContent = sent;
-            document.getElementById('statReceived').textContent = received;
-            document.getElementById('statSwapped').textContent = swapped;
+            animateCount(document.getElementById('statSent'), lastStats.sent < 0 ? 0 : lastStats.sent, sent);
+            animateCount(document.getElementById('statReceived'), lastStats.received < 0 ? 0 : lastStats.received, received);
+            animateCount(document.getElementById('statSwapped'), lastStats.swapped < 0 ? 0 : lastStats.swapped, swapped);
+            lastStats = { sent, received, swapped };
         }
 
         function formatTime(ts) {
             const d = new Date(ts);
             const now = new Date();
             const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-            // ✅ FULL DATE: "Dec 14, 2026"
             const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
             const fullDateTime = `${dateStr} · ${timeStr}`;
 
@@ -401,16 +410,22 @@
             });
 
             const order = ['TODAY', 'YESTERDAY', 'THIS WEEK', 'OLDER'];
+            let delay = 0;
             order.forEach(group => {
                 if (!grouped[group]) return;
 
                 const header = document.createElement('div');
                 header.className = 'section-header';
                 header.textContent = group;
+                header.style.animationDelay = delay + 'ms';
                 container.appendChild(header);
+                delay += 60;
 
                 grouped[group].forEach(tx => {
-                    container.appendChild(createTxItem(tx));
+                    const el = createTxItem(tx);
+                    el.style.animationDelay = delay + 'ms';
+                    container.appendChild(el);
+                    delay += 70;
                 });
             });
         }
@@ -429,6 +444,7 @@
             let addrLabel = '';
             let addrValue = '';
             let addrIcon = 'fa-wallet';
+            let accentType = tx.type;
 
             if (tx.type === 'send') {
                 iconClass = 'send';
@@ -436,7 +452,6 @@
                 title = 'Send';
                 amountStr = `-${tx.amount || 0} ${tx.asset || 'USD'}`;
                 amountClass = 'negative';
-                // ✅ FULL wallet address
                 addrLabel = 'Wallet Address';
                 addrValue = tx.address || '—';
             } else if (tx.type === 'receive') {
@@ -445,7 +460,6 @@
                 title = 'Receive';
                 amountStr = `+${tx.amount || 0} ${tx.asset || 'USD'}`;
                 amountClass = 'positive';
-                // ✅ FULL TX hash (deposits walang address field)
                 addrLabel = 'Transaction Hash';
                 addrValue = tx.txHash || tx.hash || tx.txId || '—';
                 addrIcon = 'fa-hashtag';
@@ -464,6 +478,7 @@
                 statusStr = 'Pending';
                 statusClass = 'pending';
                 iconClass = 'pending';
+                accentType = 'pending';
             } else if (tx.status === 'approved') {
                 statusStr = 'Successful';
                 statusClass = 'success';
@@ -472,6 +487,7 @@
                 statusClass = 'rejected';
             }
 
+            item.dataset.type = accentType;
             const canCopy = addrValue && addrValue !== '—' && tx.type !== 'swap';
 
             item.innerHTML = `
@@ -498,7 +514,6 @@
             return item;
         }
 
-        // ✅ Copy address to clipboard
         window.copyAddr = function(btn, text) {
             navigator.clipboard.writeText(text).then(() => {
                 btn.classList.add('copied');
@@ -509,7 +524,6 @@
                     btn.innerHTML = '<i class="fas fa-copy"></i>';
                 }, 2000);
             }).catch(() => {
-                // Fallback
                 const ta = document.createElement('textarea');
                 ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
                 document.body.appendChild(ta); ta.select();
