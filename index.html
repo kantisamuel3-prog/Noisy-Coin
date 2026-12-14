@@ -11,6 +11,7 @@
 :root{
   --primary:#6366f1; --primary-light:#818cf8; --primary-dark:#4f46e5;
   --accent:#a855f7; --accent-light:#c084fc;
+  --gold:#fbbf24; --gold-light:#fcd34d; --gold-dark:#d97706;
   --success:#10b981; --danger:#ef4444;
   --bg:#0a0e27; --card:rgba(255,255,255,0.04); --line:rgba(99,102,241,0.18);
   --muted:rgba(165,180,252,0.55);
@@ -23,20 +24,31 @@ body{font-family:'Inter',sans-serif;background:#050820;min-height:100vh;display:
 .scroll-area{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .scroll-area::-webkit-scrollbar{display:none}
 
-/* ===== BEAUTIFUL BACKGROUND ===== */
+/* ===== ENHANCED BACKGROUND ===== */
 .fx{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;animation:drift 22s ease-in-out infinite}
 .orb.o1{width:320px;height:320px;background:radial-gradient(circle,#6366f1,transparent);top:-100px;left:-120px}
 .orb.o2{width:280px;height:280px;background:radial-gradient(circle,#a855f7,transparent);top:35%;right:-120px;animation-delay:-8s;animation-duration:28s}
 .orb.o3{width:240px;height:240px;background:radial-gradient(circle,#818cf8,transparent);bottom:-80px;left:20%;opacity:.2;animation-delay:-14s;animation-duration:32s}
 .orb.o4{width:180px;height:180px;background:radial-gradient(circle,#c084fc,transparent);top:60%;left:-60px;opacity:.15;animation-delay:-5s;animation-duration:24s}
+.orb.gold{width:260px;height:260px;background:radial-gradient(circle,rgba(251,191,36,.5),transparent);top:18%;left:50%;transform:translateX(-50%);opacity:.1;animation:drift 26s ease-in-out infinite -3s}
 @keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,-50px) scale(1.15)}66%{transform:translate(-50px,60px) scale(.88)}}
 
 .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(99,102,241,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.04) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(circle at 50% 20%,#000 15%,transparent 75%)}
 
 .stars{position:absolute;inset:0}
 .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:0;animation:twinkle linear infinite}
+.star.gold{background:#fcd34d;box-shadow:0 0 6px rgba(252,211,77,.8)}
 @keyframes twinkle{0%,100%{opacity:0}50%{opacity:.8}}
+
+.shooting-star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:0;box-shadow:0 0 6px 2px rgba(255,255,255,.6)}
+.shooting-star::after{content:'';position:absolute;top:50%;right:0;width:90px;height:1px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(255,255,255,.7),transparent);transform-origin:right center}
+.shooting-star.indigo::after{background:linear-gradient(90deg,rgba(129,140,248,.8),transparent)}
+.shooting-star.indigo{background:#818cf8;box-shadow:0 0 8px 2px rgba(129,140,248,.7)}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(-35deg)}8%{opacity:1}100%{opacity:0;transform:translate(-320px,220px) rotate(-35deg)}}
+
+.float-symbol{position:absolute;font-weight:900;opacity:0;animation:symbolFloat linear infinite;text-shadow:0 0 20px currentColor}
+@keyframes symbolFloat{0%{opacity:0;transform:translateY(0) rotate(0deg)}12%{opacity:.18}88%{opacity:.18}100%{opacity:0;transform:translateY(-520px) rotate(360deg)}}
 
 .particle{position:absolute;border-radius:50%;opacity:0;animation:rise linear infinite}
 @keyframes rise{0%{opacity:0;transform:translateY(0) scale(.3)}10%{opacity:.7}90%{opacity:.7}100%{opacity:0;transform:translateY(-460px) scale(1)}}
@@ -48,48 +60,57 @@ body{font-family:'Inter',sans-serif;background:#050820;min-height:100vh;display:
 .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(10,14,39,.7);backdrop-filter:blur(24px);border-bottom:1px solid rgba(99,102,241,.08);transition:all .3s}
 .topbar.shrunk{padding:11px 20px;background:rgba(10,14,39,.9)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand img{width:38px;height:38px;border-radius:12px;box-shadow:0 4px 18px rgba(99,102,241,.4)}
+.brand-coin{width:38px;height:38px;position:relative;perspective:300px}
+.brand-coin .coin-3d{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:coinSpin3D 5s linear infinite}
+.brand-coin .coin-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:50%;box-shadow:0 4px 18px rgba(251,191,36,.4)}
+.brand-coin .coin-face svg{width:100%;height:100%;display:block}
+.brand-coin .coin-face.back{transform:rotateY(180deg)}
 .brand b{font-size:17px;font-weight:800;letter-spacing:-.4px}
 .brand b span{background:linear-gradient(135deg,var(--primary-light),var(--accent-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .top-btn{padding:9px 16px;border-radius:12px;border:1px solid rgba(99,102,241,.25);background:rgba(99,102,241,.08);color:var(--primary-light);font:600 12px 'Inter';cursor:pointer;transition:.25s;text-decoration:none;display:inline-block}
-.top-btn:hover{background:rgba(99,102,241,.18);border-color:var(--primary);transform:translateY(-1px)}
+.top-btn:hover{background:rgba(99,102,241,.18);border-color:var(--primary);transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.25)}
 
 /* ===== HERO ===== */
 .hero{position:relative;z-index:1;text-align:center;padding:52px 24px 42px}
-.logo-stage{position:relative;width:128px;height:128px;margin:0 auto 26px;animation:floaty 5s ease-in-out infinite}
+.logo-stage{position:relative;width:140px;height:140px;margin:0 auto 30px;animation:floaty 5s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-.logo-ring{position:absolute;inset:-14px;border-radius:50%;border:2px dashed rgba(129,140,248,.3);animation:spin 18s linear infinite}
-.logo-ring.r2{inset:-28px;border-color:rgba(168,85,247,.18);border-style:solid;animation:spin 26s linear infinite reverse}
-.logo-ring.r3{inset:-42px;border-color:rgba(99,102,241,.1);border-style:dotted;animation:spin 34s linear infinite}
+.logo-ring{position:absolute;inset:-14px;border-radius:50%;border:2px dashed rgba(251,191,36,.35);animation:spin 18s linear infinite}
+.logo-ring.r2{inset:-28px;border-color:rgba(245,158,11,.22);border-style:solid;animation:spin 26s linear infinite reverse}
+.logo-ring.r3{inset:-42px;border-color:rgba(252,211,77,.14);border-style:dotted;animation:spin 34s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.logo-stage img{width:100%;height:100%;border-radius:50%;position:relative;z-index:2;filter:drop-shadow(0 14px 36px rgba(99,102,241,.5))}
-.logo-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.5),transparent 70%);filter:blur(18px);z-index:1;animation:glowPulse 3s ease-in-out infinite}
-@keyframes glowPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.9;transform:scale(1.15)}}
+.logo-glow{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.5),transparent 70%);filter:blur(22px);z-index:1;animation:glowPulse 3s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.95;transform:scale(1.18)}}
+
+.coin-3d{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:coinSpin3D 5s linear infinite;z-index:2}
+@keyframes coinSpin3D{0%{transform:rotateY(0deg)}100%{transform:rotateY(360deg)}}
+.coin-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border-radius:50%;filter:drop-shadow(0 14px 36px rgba(251,191,36,.5))}
+.coin-face svg{width:100%;height:100%;display:block}
+.coin-face.back{transform:rotateY(180deg)}
 
 .badge{display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:50px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);font:600 11px 'Inter';color:var(--primary-light);margin-bottom:18px;letter-spacing:.3px}
 .badge i{animation:spin 3s linear infinite;font-size:10px}
-h1.title{font-size:32px;font-weight:900;letter-spacing:-1.4px;line-height:1.12;margin-bottom:14px}
-h1.title .grad{background:linear-gradient(120deg,var(--primary-light),#fff,var(--accent-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% auto;animation:shine 4s linear infinite}
+h1.title{font-size:34px;font-weight:900;letter-spacing:-1.4px;line-height:1.12;margin-bottom:14px}
+h1.title .grad{background:linear-gradient(120deg,var(--primary-light),#fff,var(--accent-light),var(--primary-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% auto;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:200% center}}
 .sub{font-size:14px;color:var(--muted);line-height:1.7;max-width:320px;margin:0 auto 32px}
 
-/* ===== PREMIUM BUTTONS ===== */
+/* ===== BUTTONS — SAME AS more.html / team.html ===== */
 .cta-row{display:flex;flex-direction:column;gap:12px;max-width:290px;margin:0 auto 32px}
 .btn{padding:16px;border:none;border-radius:16px;font:700 14px 'Inter';cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .3s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden;text-decoration:none}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:0 10px 30px rgba(99,102,241,.4),inset 0 1px 0 rgba(255,255,255,.15)}
-.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 50%);pointer-events:none}
-.btn-primary::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,.2) 0%,transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
-.btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(99,102,241,.55),inset 0 1px 0 rgba(255,255,255,.2)}
-.btn-primary:hover::after{opacity:1}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 8px 25px rgba(99,102,241,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.btn-primary::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transition:left .6s}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(99,102,241,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn-primary:hover::before{left:100%}
 .btn-primary:active{transform:translateY(-1px)}
-.btn-ghost{background:rgba(255,255,255,.04);color:#fff;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
-.btn-ghost:hover{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.3);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.btn-ghost{background:rgba(255,255,255,.04);color:#fff;border:1px solid rgba(99,102,241,.2);backdrop-filter:blur(10px)}
+.btn-ghost:hover{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.4);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 
 .stats{display:flex;justify-content:center;gap:10px}
 .stat{flex:1;max-width:120px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px 8px;opacity:0;transform:translateY(18px);transition:.65s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(10px)}
 .stat.in{opacity:1;transform:none}
 .stat:nth-child(2){transition-delay:.1s}
 .stat:nth-child(3){transition-delay:.2s}
+.stat:hover{border-color:rgba(99,102,241,.3);transform:translateY(-3px)}
 .stat b{display:block;font-size:18px;font-weight:800;background:linear-gradient(135deg,#fff,var(--primary-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .stat small{font-size:10px;color:var(--muted);font-weight:500;display:block;margin-top:2px}
 
@@ -105,8 +126,8 @@ h1.title .grad{background:linear-gradient(120deg,var(--primary-light),#fff,var(-
 .feat.in{opacity:1;transform:none}
 .feat:nth-child(2n){transition-delay:.08s}
 .feat:nth-child(3n){transition-delay:.16s}
-.feat:hover{border-color:rgba(99,102,241,.25);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.3),0 0 0 1px rgba(99,102,241,.1)}
-.feat .ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(168,85,247,.1));color:var(--primary-light)}
+.feat:hover{border-color:rgba(99,102,241,.3);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.3),0 0 0 1px rgba(99,102,241,.1)}
+.feat .ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;background:linear-gradient(135deg,rgba(99,102,241,.18),rgba(139,92,246,.12));color:var(--primary-light)}
 .feat h3{font-size:14px;font-weight:700;margin-bottom:6px;letter-spacing:-.2px}
 .feat p{font-size:11.5px;color:var(--muted);line-height:1.6}
 .feat .spark{position:absolute;top:-40px;right:-40px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.12),transparent);pointer-events:none}
@@ -119,11 +140,11 @@ h1.title .grad{background:linear-gradient(120deg,var(--primary-light),#fff,var(-
 .step:nth-child(3){transition-delay:.2s}
 .step-num{width:42px;height:42px;min-width:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font:800 16px 'Inter';color:#fff;z-index:1;box-shadow:0 0 0 5px #0d1137,0 6px 18px rgba(99,102,241,.4)}
 .step-body{flex:1;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;transition:.3s;backdrop-filter:blur(10px)}
-.step-body:hover{border-color:rgba(99,102,241,.2);transform:translateX(4px)}
+.step-body:hover{border-color:rgba(99,102,241,.25);transform:translateX(4px)}
 .step-body h3{font-size:14px;font-weight:700;margin-bottom:5px;letter-spacing:-.2px}
 .step-body p{font-size:12px;color:var(--muted);line-height:1.6}
 
-.trust{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 20px;margin:0 20px 10px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,.06),rgba(168,85,247,.06));border:1px solid rgba(99,102,241,.15);font-size:12px;color:var(--primary-light);font-weight:600}
+.trust{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 20px;margin:0 20px 10px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,.06),rgba(168,85,247,.06));border:1px solid rgba(99,102,241,.18);font-size:12px;color:var(--primary-light);font-weight:600}
 .trust i{font-size:16px;color:var(--primary-light)}
 
 footer{position:relative;z-index:1;text-align:center;padding:28px 20px 36px;border-top:1px solid rgba(255,255,255,.04);font-size:11.5px;color:var(--muted)}
@@ -136,15 +157,40 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
   <div class="fx">
     <div class="aurora"></div>
     <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
+    <div class="orb gold"></div>
     <div class="grid-bg"></div>
     <div class="stars" id="stars"></div>
+    <div id="shooters"></div>
+    <div id="symbols"></div>
     <div id="parts"></div>
   </div>
 
   <div class="scroll-area" id="scrollArea">
 
     <div class="topbar" id="topbar">
-      <a class="brand" href="#"><img src="" alt="logo" id="brandLogo"><b>Noisy<span>Coin</span></b></a>
+      <a class="brand" href="#">
+        <div class="brand-coin">
+          <div class="coin-3d">
+            <div class="coin-face front">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="cbF" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fde68a"/><stop offset="40%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+                <circle cx="50" cy="50" r="44" fill="url(#cbF)" stroke="#fcd34d" stroke-width="3"/>
+                <circle cx="50" cy="50" r="35" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.5"/>
+                <text x="50" y="64" font-size="38" text-anchor="middle" fill="#78350f" font-family="Arial" font-weight="900">N</text>
+              </svg>
+            </div>
+            <div class="coin-face back">
+              <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="cbB" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fde68a"/><stop offset="40%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+                <circle cx="50" cy="50" r="44" fill="url(#cbB)" stroke="#fcd34d" stroke-width="3"/>
+                <circle cx="50" cy="50" r="35" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.5"/>
+                <text x="50" y="64" font-size="38" text-anchor="middle" fill="#78350f" font-family="Arial" font-weight="900">N</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <b>Noisy<span>Coin</span></b>
+      </a>
       <a href="login.html" class="top-btn">Log In</a>
     </div>
 
@@ -152,7 +198,44 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
       <div class="logo-stage">
         <div class="logo-ring"></div><div class="logo-ring r2"></div><div class="logo-ring r3"></div>
         <div class="logo-glow"></div>
-        <img src="" alt="Noisy Coin" id="heroLogo">
+        <div class="coin-3d">
+          <div class="coin-face front">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="coinBodyF" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde68a"/><stop offset="35%" stop-color="#fbbf24"/>
+                  <stop offset="65%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <linearGradient id="coinShineF" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.5)"/><stop offset="45%" stop-color="rgba(255,255,255,0.08)"/>
+                  <stop offset="55%" stop-color="rgba(255,255,255,0)"/><stop offset="100%" stop-color="rgba(120,53,15,0.18)"/>
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="44" fill="url(#coinBodyF)" stroke="#fcd34d" stroke-width="3"/>
+              <circle cx="50" cy="50" r="35" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.55"/>
+              <circle cx="50" cy="50" r="44" fill="url(#coinShineF)"/>
+              <text x="50" y="64" font-size="38" text-anchor="middle" fill="#78350f" font-family="Arial" font-weight="900">N</text>
+            </svg>
+          </div>
+          <div class="coin-face back">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="coinBodyB" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fde68a"/><stop offset="35%" stop-color="#fbbf24"/>
+                  <stop offset="65%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <linearGradient id="coinShineB" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.5)"/><stop offset="45%" stop-color="rgba(255,255,255,0.08)"/>
+                  <stop offset="55%" stop-color="rgba(255,255,255,0)"/><stop offset="100%" stop-color="rgba(120,53,15,0.18)"/>
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="44" fill="url(#coinBodyB)" stroke="#fcd34d" stroke-width="3"/>
+              <circle cx="50" cy="50" r="35" fill="none" stroke="#fcd34d" stroke-width="1.5" opacity="0.55"/>
+              <circle cx="50" cy="50" r="44" fill="url(#coinShineB)"/>
+              <text x="50" y="64" font-size="38" text-anchor="middle" fill="#78350f" font-family="Arial" font-weight="900">N</text>
+            </svg>
+          </div>
+        </div>
       </div>
       <div class="badge"><i class="fas fa-bolt"></i> Smart Crypto Trading Platform</div>
       <h1 class="title">Trade Smarter with<br><span class="grad">Noisy Coin</span></h1>
@@ -178,8 +261,8 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
         <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-bolt"></i></div><h3>Signal Codes</h3><p>Validated codes unlock automated 2-min trading sessions.</p></div>
         <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-chart-line"></i></div><h3>Live Analytics</h3><p>Real-time candlesticks, BTC feed & portfolio tracking.</p></div>
         <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-shield-halved"></i></div><h3>Secure Auth</h3><p>Firebase-backed login with per-user protected data.</p></div>
-        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-coins"></i></div><h3>Multi-Asset</h3><p>BNB, USDT, ETH, SOL & TRX in one unified wallet.</p></div>
-        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-percentage"></i></div><h3>Auto Profits</h3><p>Pre-decided 0.20%–2.00% returns based on balance.</p></div>
+        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-coins"></i></div><h3>Multi-Asset</h3><p>USDT, ETH, BTC & SOL in one unified wallet.</p></div>
+        <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-percentage"></i></div><h3>Referral Rewards</h3><p>Earn 10% commission on every team deposit.</p></div>
         <div class="feat"><div class="spark"></div><div class="ic"><i class="fas fa-mobile-screen"></i></div><h3>Mobile First</h3><p>Smooth 60fps experience on any phone or tablet.</p></div>
       </div>
     </section>
@@ -192,8 +275,8 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
       </div>
       <div class="steps">
         <div class="step"><div class="step-num">1</div><div class="step-body"><h3>Create Your Account</h3><p>Sign up with email & password. Instantly secured by Firebase.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-body"><h3>Fund Your Wallet</h3><p>Swap USDT → BNB. You need $50+ worth of BNB to trade.</p></div></div>
-        <div class="step"><div class="step-num">3</div><div class="step-body"><h3>Run a Signal Code</h3><p>Enter a valid code, watch the live session, collect your profit.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><h3>Deposit & Trade</h3><p>Fund your wallet with USDT, then swap or run signal codes.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><h3>Earn & Withdraw</h3><p>Collect profits, invite friends for 10% commission, withdraw anytime.</p></div></div>
       </div>
     </section>
 
@@ -204,38 +287,46 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
 </div>
 
 <script>
-/* ===== LOGO SVG — Modern app icon style ===== */
-const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#6366f1"/>
-<stop offset="0.5" stop-color="#8b5cf6"/>
-<stop offset="1" stop-color="#a855f7"/>
-</linearGradient>
-<radialGradient id="shine" cx="0.3" cy="0.25" r="0.7">
-<stop offset="0" stop-color="rgba(255,255,255,0.4)"/>
-<stop offset="1" stop-color="rgba(255,255,255,0)"/>
-</radialGradient>
-<linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="rgba(255,255,255,0.15)"/>
-<stop offset="1" stop-color="rgba(255,255,255,0)"/>
-</linearGradient>
-</defs>
-<rect width="128" height="128" rx="32" fill="url(#bg)"/>
-<rect width="128" height="128" rx="32" fill="url(#shine)"/>
-<circle cx="64" cy="64" r="38" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
-<circle cx="64" cy="64" r="28" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="3 4"/>
-<text x="64" y="82" font-family="Arial Black,Arial" font-size="58" font-weight="900" fill="white" text-anchor="middle" letter-spacing="-3">N</text>
-<ellipse cx="48" cy="36" rx="20" ry="12" fill="url(#inner)" transform="rotate(-25 48 36)"/>
-</svg>`;
-const LOGO_DATA='data:image/svg+xml,'+encodeURIComponent(LOGO_SVG);
-['brandLogo','heroLogo'].forEach(id=>{const el=document.getElementById(id);if(el)el.src=LOGO_DATA;});
-
 /* Stars */
-(function(){const c=document.getElementById('stars');for(let i=0;i<40;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDuration=(2+Math.random()*4)+'s';s.style.animationDelay=(Math.random()*5)+'s';const sz=1+Math.random()*2;s.style.width=s.style.height=sz+'px';c.appendChild(s);}})();
+(function(){const c=document.getElementById('stars');for(let i=0;i<50;i++){const s=document.createElement('div');s.className='star'+(Math.random()>.88?' gold':'');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDuration=(2+Math.random()*4)+'s';s.style.animationDelay=(Math.random()*5)+'s';const sz=1+Math.random()*2;s.style.width=s.style.height=sz+'px';c.appendChild(s);}})();
 
-/* Particles */
-(function(){const c=document.getElementById('parts');for(let i=0;i<26;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.bottom='0';p.style.animationDuration=(9+Math.random()*13)+'s';p.style.animationDelay=(Math.random()*10)+'s';const s=2+Math.random()*2.5;p.style.width=p.style.height=s+'px';p.style.background=Math.random()>.5?'#818cf8':'#c084fc';c.appendChild(p);}})();
+/* Shooting stars — indigo/white */
+(function(){
+  const c=document.getElementById('shooters');
+  function spawn(){
+    const s=document.createElement('div');
+    s.className='shooting-star'+(Math.random()>.5?' indigo':'');
+    s.style.left=(40+Math.random()*60)+'%';
+    s.style.top=(Math.random()*45)+'%';
+    s.style.animation='shoot '+(1.1+Math.random()*0.9)+'s linear forwards';
+    c.appendChild(s);
+    setTimeout(()=>s.remove(),2200);
+  }
+  setInterval(()=>{if(Math.random()>.4)spawn();},2600);
+  setTimeout(spawn,800);
+})();
+
+/* Floating crypto symbols — indigo/purple/green mix */
+(function(){
+  const c=document.getElementById('symbols');
+  const syms=['₿','Ξ','◎','₮','◈','⟠'];
+  const cols=['#818cf8','#a855f7','#10b981','#6366f1','#c084fc','#8b5cf6'];
+  for(let i=0;i<10;i++){
+    const d=document.createElement('div');
+    d.className='float-symbol';
+    d.textContent=syms[i%syms.length];
+    d.style.color=cols[i%cols.length];
+    d.style.left=Math.random()*100+'%';
+    d.style.top=(60+Math.random()*50)+'%';
+    d.style.fontSize=(14+Math.random()*22)+'px';
+    d.style.animationDuration=(16+Math.random()*14)+'s';
+    d.style.animationDelay=(Math.random()*12)+'s';
+    c.appendChild(d);
+  }
+})();
+
+/* Particles — indigo/purple */
+(function(){const c=document.getElementById('parts');for(let i=0;i<30;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.bottom='0';p.style.animationDuration=(9+Math.random()*13)+'s';p.style.animationDelay=(Math.random()*10)+'s';const s=2+Math.random()*2.5;p.style.width=p.style.height=s+'px';const r=Math.random();p.style.background=r>.66?'#818cf8':(r>.33?'#a855f7':'#c084fc');c.appendChild(p);}})();
 
 /* Scroll */
 const area=document.getElementById('scrollArea');
