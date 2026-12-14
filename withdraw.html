@@ -224,6 +224,169 @@
         }
         .success-overlay .back-home:hover { background: rgba(99,102,241,0.3); transform: translateY(-2px); }
 
+        /* ✅ PIN VERIFICATION MODAL */
+        .pin-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5,8,25,0.9);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .pin-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+        .pin-modal {
+            width: 100%;
+            max-width: 340px;
+            background: linear-gradient(160deg, #1a1f4a 0%, #0f1338 60%, #0b0f2c 100%);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 24px;
+            padding: 32px 24px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transform: scale(0.8) translateY(20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 80px rgba(99,102,241,0.15);
+        }
+        .pin-overlay.show .pin-modal {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        .pin-modal::before {
+            content: '';
+            position: absolute;
+            top: -60%; left: -60%;
+            width: 220%; height: 120%;
+            background: radial-gradient(ellipse, rgba(99,102,241,0.12), transparent 60%);
+            pointer-events: none;
+        }
+        .pin-icon-wrap {
+            width: 80px; height: 80px;
+            margin: 0 auto 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pin-icon-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid #8b5cf6;
+            opacity: 0.35;
+            animation: ringPulse 2s infinite;
+        }
+        @keyframes ringPulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
+        .pin-icon-ring.r2 { animation-delay: 0.6s; }
+        .pin-icon-circle {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 30px rgba(139,92,246,0.5);
+        }
+        .pin-icon-circle i {
+            font-size: 26px;
+            color: #fff;
+        }
+        .pin-modal h2 {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+        .pin-modal .pin-sub {
+            color: rgba(199,210,254,0.7);
+            font-size: 12px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+        .pin-dots {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        .pin-dot {
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: rgba(99,102,241,0.15);
+            border: 2px solid rgba(99,102,241,0.3);
+            transition: all 0.3s;
+        }
+        .pin-dot.filled {
+            background: #8b5cf6;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 12px rgba(139,92,246,0.5);
+        }
+        .pin-dot.error {
+            background: #ef4444;
+            border-color: #ef4444;
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .pin-input-hidden {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .pin-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .pin-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .pin-btn.cancel {
+            background: rgba(255,255,255,0.08);
+            color: rgba(199,210,254,0.8);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .pin-btn.cancel:hover {
+            background: rgba(255,255,255,0.12);
+        }
+        .pin-btn.confirm {
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(139,92,246,0.4);
+        }
+        .pin-btn.confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(139,92,246,0.55);
+        }
+        .pin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .pin-error-msg {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 12px;
+            min-height: 16px;
+        }
+
         /* Bottom Nav */
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
         .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
@@ -355,6 +518,37 @@
         </div>
     </div>
 
+    <!-- ✅ PIN VERIFICATION MODAL -->
+    <div class="pin-overlay" id="pinOverlay">
+        <div class="pin-modal">
+            <div class="pin-icon-wrap">
+                <div class="pin-icon-ring"></div>
+                <div class="pin-icon-ring r2"></div>
+                <div class="pin-icon-circle">
+                    <i class="fas fa-fingerprint"></i>
+                </div>
+            </div>
+            <h2>Enter Withdrawal PIN</h2>
+            <p class="pin-sub">Verify your identity to complete this withdrawal</p>
+            <div class="pin-dots" id="pinDots">
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+            </div>
+            <input type="password" id="pinInput" class="pin-input-hidden" maxlength="6" inputmode="numeric" pattern="[0-9]*">
+            <div class="pin-actions">
+                <button class="pin-btn cancel" onclick="closePinModal()">Cancel</button>
+                <button class="pin-btn confirm" id="pinConfirmBtn" onclick="confirmPin()">
+                    <i class="fas fa-check"></i> Confirm
+                </button>
+            </div>
+            <div class="pin-error-msg" id="pinErrorMsg"></div>
+        </div>
+    </div>
+
     <!-- Success Overlay -->
     <div class="success-overlay" id="successOverlay">
         <div class="success-icon"><i class="fas fa-check"></i></div>
@@ -366,7 +560,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, doc, onSnapshot, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, doc, onSnapshot, updateDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -383,6 +577,7 @@
 
         let currentUser = null;
         let currentHoldings = { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0, btc: 0 };
+        let userWithdrawalPin = null; // ✅ Store user's withdrawal PIN
 
         // ✅ SAME PRICES AS home.html
         const PRICES = { usdt: 1.0001, trx: 0.3002, eth: 3245.62, sol: 142.58, bnb: 562.87, btc: 43250.00 };
@@ -401,12 +596,13 @@
             }
         });
 
-        // ✅ Load holdings from Firestore
+        // ✅ Load holdings AND withdrawal PIN from Firestore
         function loadBalance(uid) {
             const userRef = doc(db, 'users', uid);
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
-                    const h = snap.data().holdings || {};
+                    const data = snap.data();
+                    const h = data.holdings || {};
                     currentHoldings = {
                         usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
                         trx: parseFloat(h.trx ?? h.TRX ?? 0),
@@ -415,6 +611,9 @@
                         bnb: parseFloat(h.bnb ?? h.BNB ?? 0),
                         btc: parseFloat(h.btc ?? h.BTC ?? 0)
                     };
+
+                    // ✅ Store withdrawal PIN
+                    userWithdrawalPin = data.withdrawalPin || null;
 
                     // ✅ Update per-asset balance display (in USD)
                     document.getElementById('bal-usdt').textContent = '$' + (currentHoldings.usdt * PRICES.usdt).toFixed(2);
@@ -430,6 +629,11 @@
             return (currentHoldings[asset] || 0) * PRICES[asset];
         }
 
+        // ✅ Check if user has withdrawal PIN
+        function hasWithdrawalPin() {
+            return userWithdrawalPin !== null && userWithdrawalPin !== undefined;
+        }
+
         window.submitWithdraw = async function() {
             if (!currentUser) { showMessage('Please login first.', 'error'); return; }
 
@@ -437,7 +641,6 @@
             const network = document.getElementById('networkSelect').value;
             const address = document.getElementById('addressInput').value.trim();
             const amount = parseFloat(document.getElementById('amountInput').value);
-            const btn = document.getElementById('submitBtn');
 
             if (!address || address.length < 10) { return showMessage('Please enter a valid withdrawal address.', 'error'); }
             if (!amount || amount < 50) { return showMessage('Minimum withdrawal is $50.00 USD.', 'error'); }
@@ -448,11 +651,104 @@
                 return showMessage(`Insufficient ${asset.toUpperCase()} balance. Available: $${assetBalanceUSD.toFixed(2)}`, 'error');
             }
 
+            // ✅ Check if user has withdrawal PIN
+            if (!hasWithdrawalPin()) {
+                // No PIN yet - redirect to set PIN
+                if (confirm('You need to set a withdrawal PIN first. Go to PIN setup?')) {
+                    window.location.href = 'withdrawalpin.html';
+                }
+                return;
+            }
+
+            // ✅ Has PIN - show PIN verification modal
+            showPinModal();
+        };
+
+        // ✅ PIN Modal Functions
+        function showPinModal() {
+            const overlay = document.getElementById('pinOverlay');
+            const pinInput = document.getElementById('pinInput');
+            const errorMsg = document.getElementById('pinErrorMsg');
+            
+            // Reset
+            errorMsg.textContent = '';
+            pinInput.value = '';
+            updatePinDots('');
+            
+            overlay.classList.add('show');
+            setTimeout(() => pinInput.focus(), 300);
+        }
+
+        window.closePinModal = function() {
+            const overlay = document.getElementById('pinOverlay');
+            overlay.classList.remove('show');
+        };
+
+        function updatePinDots(pin) {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.remove('filled', 'error');
+                if (index < pin.length) {
+                    dot.classList.add('filled');
+                }
+            });
+        }
+
+        // ✅ Listen to PIN input
+        document.getElementById('pinInput').addEventListener('input', function(e) {
+            const pin = e.target.value;
+            updatePinDots(pin);
+            
+            // Auto-confirm when 6 digits entered
+            if (pin.length === 6) {
+                setTimeout(() => confirmPin(), 200);
+            }
+        });
+
+        // ✅ Allow only numbers
+        document.getElementById('pinInput').addEventListener('keypress', function(e) {
+            if (!/[0-9]/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        window.confirmPin = async function() {
+            const pinInput = document.getElementById('pinInput');
+            const errorMsg = document.getElementById('pinErrorMsg');
+            const confirmBtn = document.getElementById('pinConfirmBtn');
+            const enteredPin = pinInput.value;
+
+            if (enteredPin.length !== 6) {
+                errorMsg.textContent = 'Please enter 6-digit PIN';
+                return;
+            }
+
+            // ✅ Verify PIN
+            if (enteredPin !== userWithdrawalPin) {
+                // Wrong PIN
+                errorMsg.textContent = 'Wrong PIN. Please try again.';
+                const dots = document.querySelectorAll('.pin-dot');
+                dots.forEach(dot => {
+                    dot.classList.remove('filled');
+                    dot.classList.add('error');
+                });
+                pinInput.value = '';
+                setTimeout(() => updatePinDots(''), 500);
+                return;
+            }
+
+            // ✅ Correct PIN - proceed with withdrawal
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            const asset = document.querySelector('.asset-option.active').dataset.asset;
+            const network = document.getElementById('networkSelect').value;
+            const address = document.getElementById('addressInput').value.trim();
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const btn = document.getElementById('submitBtn');
+
             const fee = amount * 0.05;
             const receive = amount - fee;
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
 
             try {
                 await addDoc(collection(db, 'withdrawals'), {
@@ -471,17 +767,29 @@
 
                 // ✅ Deduct from selected asset's holdings
                 const userRef = doc(db, 'users', currentUser.uid);
-                const deductionAmount = amount / PRICES[asset]; // Convert USD to crypto units
+                const deductionAmount = amount / PRICES[asset];
                 await updateDoc(userRef, { [`holdings.${asset}`]: increment(-deductionAmount) });
 
+                // Close PIN modal and show success
+                closePinModal();
                 document.getElementById('successOverlay').classList.add('active');
             } catch (err) {
                 console.error(err);
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Withdrawal';
                 showMessage('Failed to submit. Please try again.', 'error');
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm';
             }
         };
+
+        // ✅ Close PIN modal when clicking outside
+        document.getElementById('pinOverlay').addEventListener('click', function(e) {
+            if (e.target.id === 'pinOverlay') {
+                closePinModal();
+            }
+        });
     </script>
 
     <script>
