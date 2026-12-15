@@ -81,7 +81,6 @@
         .header-title p { color: rgba(165,180,252,0.5); font-size: 12px; margin-top: 3px; font-weight: 500; }
         .header-spacer { width: 42px; }
 
-        /* ✅ COMPACT STATS — PINALIIT NA */
         .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; z-index: 1; }
         .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 12px 8px; text-align: center; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .stat-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, var(--accent, rgba(99,102,241,0.15)), transparent 70%); opacity: 0; transition: opacity 0.4s; }
@@ -97,13 +96,6 @@
         .stat-icon.swapped { background: rgba(99,102,241,0.15); color: #818cf8; }
         .stat-num { color: #fff; font-size: 16px; font-weight: 800; margin-bottom: 1px; position: relative; z-index: 1; }
         .stat-label { color: rgba(165,180,252,0.5); font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; position: relative; z-index: 1; }
-
-        .search-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; backdrop-filter: blur(10px); position: relative; z-index: 1; transition: all 0.3s; }
-        .search-box:focus-within { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 8px 20px rgba(99,102,241,0.15); background: rgba(255,255,255,0.06); }
-        .search-box i { color: rgba(129,140,248,0.5); font-size: 14px; transition: all 0.3s; }
-        .search-box:focus-within i { color: #818cf8; transform: scale(1.1); }
-        .search-box input { flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; }
-        .search-box input::placeholder { color: rgba(165,180,252,0.4); }
 
         .filter-tabs { position: relative; display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; z-index: 1; }
         .filter-tabs::-webkit-scrollbar { display: none; }
@@ -277,10 +269,7 @@
                 </div>
             </div>
 
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Search transactions...">
-            </div>
+            <!-- ✅ SEARCH BAR TINAGAL NA -->
 
             <div class="filter-tabs">
                 <button class="filter-tab active" data-filter="all">All</button>
@@ -324,7 +313,6 @@
         let currentUser = null;
         let allTransactions = [];
         let currentFilter = 'all';
-        let searchQuery = '';
         let lastStats = { sent: -1, received: -1, swapped: -1 };
 
         const ASSET_ICONS = {
@@ -542,19 +530,6 @@
                 filtered = allTransactions.filter(t => t.type === currentFilter);
             }
 
-            if (searchQuery) {
-                const q = searchQuery.toLowerCase();
-                filtered = filtered.filter(t =>
-                    (t.type || '').includes(q) ||
-                    (t.network || '').toLowerCase().includes(q) ||
-                    (t.address || '').toLowerCase().includes(q) ||
-                    (t.txHash || '').toLowerCase().includes(q) ||
-                    (t.asset || '').toLowerCase().includes(q) ||
-                    (t.fromAsset || '').toLowerCase().includes(q) ||
-                    (t.toAsset || '').toLowerCase().includes(q)
-                );
-            }
-
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
@@ -718,11 +693,6 @@
                 currentFilter = tab.dataset.filter;
                 renderTransactions();
             });
-        });
-
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            searchQuery = e.target.value;
-            renderTransactions();
         });
     </script>
 </body>
