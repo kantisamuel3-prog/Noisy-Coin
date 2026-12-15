@@ -71,7 +71,7 @@
             100% { opacity: 1; transform: translateX(0); }
         }
 
-        .header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; animation: slideDown 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; z-index: 1; }
+        .header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; animation: slideDown 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; z-index: 1; }
         .back-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(99,102,241,0.25); border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); text-decoration: none; flex-shrink: 0; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .back-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(99,102,241,0.2), transparent); opacity: 0; transition: opacity 0.3s; }
         .back-btn:hover::before { opacity: 1; }
@@ -81,21 +81,22 @@
         .header-title p { color: rgba(165,180,252,0.5); font-size: 12px; margin-top: 3px; font-weight: 500; }
         .header-spacer { width: 42px; }
 
-        .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; z-index: 1; }
-        .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 18px; padding: 16px 10px; text-align: center; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
+        /* ✅ COMPACT STATS — PINALIIT NA */
+        .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; z-index: 1; }
+        .stat-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 12px 8px; text-align: center; transition: all 0.3s; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
         .stat-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, var(--accent, rgba(99,102,241,0.15)), transparent 70%); opacity: 0; transition: opacity 0.4s; }
         .stat-card:hover::after { opacity: 1; }
         .stat-card.sent { --accent: rgba(239,68,68,0.18); }
         .stat-card.received { --accent: rgba(16,185,129,0.18); }
         .stat-card.swapped { --accent: rgba(99,102,241,0.18); }
-        .stat-card:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.35); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(99,102,241,0.2); }
-        .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 16px; position: relative; z-index: 1; transition: transform 0.3s; }
+        .stat-card:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.35); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(99,102,241,0.2); }
+        .stat-icon { width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-size: 12px; position: relative; z-index: 1; transition: transform 0.3s; }
         .stat-card:hover .stat-icon { transform: scale(1.1) rotate(-5deg); }
         .stat-icon.sent { background: rgba(239,68,68,0.15); color: #ef4444; }
         .stat-icon.received { background: rgba(16,185,129,0.15); color: #10b981; }
         .stat-icon.swapped { background: rgba(99,102,241,0.15); color: #818cf8; }
-        .stat-num { color: #fff; font-size: 20px; font-weight: 800; margin-bottom: 2px; position: relative; z-index: 1; }
-        .stat-label { color: rgba(165,180,252,0.5); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; position: relative; z-index: 1; }
+        .stat-num { color: #fff; font-size: 16px; font-weight: 800; margin-bottom: 1px; position: relative; z-index: 1; }
+        .stat-label { color: rgba(165,180,252,0.5); font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; position: relative; z-index: 1; }
 
         .search-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; backdrop-filter: blur(10px); position: relative; z-index: 1; transition: all 0.3s; }
         .search-box:focus-within { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 8px 20px rgba(99,102,241,0.15); background: rgba(255,255,255,0.06); }
@@ -443,12 +444,10 @@
             return ASSET_ICONS[(asset || '').toUpperCase()] || 'fa-coins';
         }
 
-        // ✅ UPDATED: Smart timeline logic
         function buildTimeline(tx, shortTime, baseDelay) {
             const status = tx.status;
             const type = tx.type;
 
-            // ✅ CASE 1: Swap + Approved = "Completed" lang
             if (type === 'swap' && status === 'approved') {
                 const note = `<div class="tl-note done" style="--d3:${baseDelay + 400}ms"><i class="fas fa-circle-check"></i> Swap completed instantly</div>`;
                 return {
@@ -468,7 +467,6 @@
                 };
             }
 
-            // ✅ CASE 2: Rejected (any type) = "Rejected" lang
             if (status === 'rejected') {
                 const note = `<div class="tl-note rejected" style="--d3:${baseDelay + 400}ms"><i class="fas fa-circle-xmark"></i> Rejected by admin — funds were not sent</div>`;
                 return {
@@ -488,7 +486,6 @@
                 };
             }
 
-            // ✅ CASE 3: Send/Receive + Pending = 3-step timeline
             const labels = type === 'send' ? ['Requested', 'Processing', 'Sent']
                            : type === 'receive' ? ['Requested', 'Processing', 'Credited']
                            : ['Requested', 'Processing', 'Completed'];
