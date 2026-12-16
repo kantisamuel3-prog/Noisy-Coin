@@ -524,9 +524,9 @@
             if (status === 'approved') {
                 states = ['done', 'done', 'done'];
                 badge = 'Completed'; badgeClass = 'done';
-                // ✅ FIXED: Fallback logic para hindi mawala ang time
-                stepTimes[1] = fmtShort(tx.processedMs) || fmtShort(tx.reviewedMs) || shortTime;
-                stepTimes[2] = fmtShort(tx.reviewedMs) || fmtShort(tx.processedMs) || shortTime;
+                // ✅ FIXED: DISTINCT times — processedAt para sa Processing, reviewedAt para sa Sent
+                stepTimes[1] = fmtShort(tx.processedMs) || shortTime;
+                stepTimes[2] = fmtShort(tx.reviewedMs) || shortTime;
                 if (type === 'send') {
                     const net = tx.receiveAmount != null ? tx.receiveAmount : (tx.amount || 0) * 0.95;
                     note = `<div class="tl-note done" style="--d3:${baseDelay + 900}ms"><i class="fas fa-circle-check"></i> You will receive · $${Number(net).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>`;
@@ -536,7 +536,8 @@
             } else if (status === 'processing') {
                 states = ['done', 'active blue', 'todo'];
                 badge = 'Processing'; badgeClass = 'processing';
-                stepTimes[1] = fmtShort(tx.processedMs || tx.reviewedMs) || shortTime;
+                // ✅ Processing time = processedAt (kung wala, createdAt fallback)
+                stepTimes[1] = fmtShort(tx.processedMs) || shortTime;
                 note = `<div class="tl-note processing" style="--d3:${baseDelay + 700}ms"><i class="fas fa-spinner fa-spin"></i> Being processed by admin…</div>`;
             } else {
                 states = ['active', 'todo', 'todo'];
