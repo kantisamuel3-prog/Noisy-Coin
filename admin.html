@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Noisy Coin - Admin</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -14,6 +14,7 @@
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes cardReveal { 0% { opacity: 0; transform: translateY(20px) scale(0.97); } 60% { opacity: 1; transform: translateY(-2px) scale(1.004); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
         .header h1 { color: #ffffff; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
         .header h1 i { color: #f59e0b; }
         .header-btn { width: 42px; height: 42px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
@@ -37,49 +38,85 @@
         .main-tab .badge { background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; }
         .main-tab.active .badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
 
-        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
-        .mini-stat { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 12px; text-align: center; }
-        .mini-stat .num { color: #ffffff; font-size: 20px; font-weight: 800; }
-        .mini-stat .lbl { color: rgba(165, 180, 252, 0.5); font-size: 10px; font-weight: 500; margin-top: 2px; }
+        /* ✅ 4 STATS */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+        .mini-stat { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 12px 6px; text-align: center; transition: all 0.3s; }
+        .mini-stat:hover { transform: translateY(-2px); border-color: rgba(99,102,241,0.3); }
+        .mini-stat .num { color: #ffffff; font-size: 18px; font-weight: 800; }
+        .mini-stat .lbl { color: rgba(165, 180, 252, 0.5); font-size: 9px; font-weight: 600; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
         .mini-stat.pending .num { color: #f59e0b; }
+        .mini-stat.processing .num { color: #38bdf8; }
         .mini-stat.approved .num { color: #10b981; }
         .mini-stat.rejected .num { color: #ef4444; }
 
-        .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
-        .filter-tab { flex: 1; padding: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: rgba(165, 180, 252, 0.5); font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
+        /* ✅ 4 FILTER TABS */
+        .filter-tabs { display: flex; gap: 6px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+        .filter-tab { flex: 1; padding: 9px 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: rgba(165, 180, 252, 0.5); font-size: 11px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
         .filter-tab.active { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
 
         .item-list { display: flex; flex-direction: column; gap: 12px; }
-        .item-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px; animation: slideUp 0.4s ease both; }
+        .item-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px; animation: cardReveal 0.5s cubic-bezier(0.16,1,0.3,1) both; position: relative; overflow: hidden; transition: all 0.3s; }
+        .item-card::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent, #6366f1); box-shadow: 0 0 12px var(--accent, #6366f1); opacity: 0.7; }
+        .item-card[data-status="pending"] { --accent: #f59e0b; }
+        .item-card[data-status="processing"] { --accent: #38bdf8; }
+        .item-card[data-status="approved"] { --accent: #10b981; }
+        .item-card[data-status="rejected"] { --accent: #ef4444; }
+        .item-card:hover { border-color: rgba(99,102,241,0.25); box-shadow: 0 6px 22px rgba(99,102,241,0.12); }
+
         .ic-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .ic-amount { color: #ffffff; font-size: 18px; font-weight: 800; }
         .ic-amount.withdraw { color: #ef4444; }
-        .ic-badge { padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+        .ic-badge { padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px; }
+        .ic-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
         .ic-badge.pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .ic-badge.pending::before { animation: blinkDot 1.4s ease-in-out infinite; }
+        .ic-badge.processing { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+        .ic-badge.processing::before { animation: blinkDot 1s ease-in-out infinite; }
+        @keyframes blinkDot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
         .ic-badge.approved { background: rgba(16, 185, 129, 0.15); color: #10b981; }
         .ic-badge.rejected { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
         .ic-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
-        .ic-row .k { color: rgba(165, 180, 252, 0.5); }
-        .ic-row .v { color: rgba(199, 210, 254, 0.85); font-weight: 500; max-width: 60%; text-align: right; word-break: break-all; }
-        .ic-hash { font-family: 'JetBrains Mono', monospace; font-size: 10px !important; color: #818cf8 !important; }
+        .ic-row .k { color: rgba(165, 180, 252, 0.5); flex-shrink: 0; }
+        .ic-row .v { color: rgba(199, 210, 254, 0.85); font-weight: 500; max-width: 65%; text-align: right; word-break: break-all; }
+        .ic-row .v.net { color: #10b981; font-weight: 700; }
+
+        /* ✅ FULL ADDRESS / HASH BOX */
+        .ic-addr { margin-top: 10px; background: rgba(0,0,0,0.25); border: 1px solid rgba(99,102,241,0.12); border-radius: 10px; padding: 10px 12px; }
+        .ic-addr-label { color: rgba(165,180,252,0.5); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+        .ic-addr-label i { color: #818cf8; font-size: 9px; }
+        .ic-addr-row { display: flex; align-items: flex-start; gap: 8px; }
+        .ic-addr-value { flex: 1; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11px; color: rgba(199,210,254,0.85); line-height: 1.5; word-break: break-all; overflow-wrap: anywhere; letter-spacing: 0.2px; }
+        .ic-addr-copy { width: 30px; height: 30px; min-width: 30px; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); border-radius: 8px; color: #818cf8; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        .ic-addr-copy:hover { background: rgba(99,102,241,0.25); color: #fff; transform: scale(1.08); }
+        .ic-addr-copy:active { transform: scale(0.9); }
+        .ic-addr-copy.copied { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); color: #10b981; }
+
         .ic-ref { background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.2); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 11px; }
         .ic-ref .k { color: rgba(192, 132, 252, 0.7); font-weight: 600; }
         .ic-ref .v { color: #c084fc; font-weight: 700; }
         .ic-ref .commission { color: #10b981; font-weight: 700; }
+
         .ic-actions { display: flex; gap: 8px; margin-top: 12px; }
-        .ic-btn { flex: 1; padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
+        .ic-btn { flex: 1; padding: 11px; border: none; border-radius: 10px; font-size: 12px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .ic-btn.process { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; }
+        .ic-btn.process:hover { background: #38bdf8; color: #0a0e27; }
         .ic-btn.approve { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #10b981; }
         .ic-btn.approve:hover { background: #10b981; color: #ffffff; }
         .ic-btn.reject { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; }
         .ic-btn.reject:hover { background: #ef4444; color: #ffffff; }
         .ic-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .ic-done-note { margin-top: 10px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 8px; }
+        .ic-done-note.approved { background: rgba(16,185,129,0.08); color: #10b981; }
+        .ic-done-note.rejected { background: rgba(239,68,68,0.08); color: #f87171; }
+
         .empty-state { text-align: center; padding: 50px 20px; color: rgba(165, 180, 252, 0.4); font-size: 14px; }
         .empty-state i { font-size: 40px; margin-bottom: 12px; display: block; opacity: 0.3; }
         .hidden { display: none !important; }
 
-        /* ✅ FIXED: Toast hidden by default */
-        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
-        .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px) scale(0.9); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
+        .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0) scale(1); }
         .toast.error { background: rgba(239,68,68,0.95); box-shadow: 0 10px 40px rgba(239,68,68,0.3); }
     </style>
 </head>
@@ -115,12 +152,14 @@
 
             <div class="stats-row">
                 <div class="mini-stat pending"><div class="num" id="statPending">0</div><div class="lbl">Pending</div></div>
+                <div class="mini-stat processing"><div class="num" id="statProcessing">0</div><div class="lbl">Processing</div></div>
                 <div class="mini-stat approved"><div class="num" id="statApproved">0</div><div class="lbl">Approved</div></div>
                 <div class="mini-stat rejected"><div class="num" id="statRejected">0</div><div class="lbl">Rejected</div></div>
             </div>
 
             <div class="filter-tabs">
                 <button class="filter-tab active" id="filterPending" onclick="setFilter('pending', this)">Pending</button>
+                <button class="filter-tab" id="filterProcessing" onclick="setFilter('processing', this)">Processing</button>
                 <button class="filter-tab" id="filterApproved" onclick="setFilter('approved', this)">Approved</button>
                 <button class="filter-tab" id="filterRejected" onclick="setFilter('rejected', this)">Rejected</button>
             </div>
@@ -132,7 +171,6 @@
     <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
 
     <script type="module">
-        // ✅ FIXED: Added getDocs, query, where, collection to imports
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -222,8 +260,8 @@
         }
 
         function updateBadges() {
-            const pendingDep = cachedDeposits.filter(d => d.status === 'pending').length;
-            const pendingWd = cachedWithdrawals.filter(d => d.status === 'pending').length;
+            const pendingDep = cachedDeposits.filter(d => d.status === 'pending' || d.status === 'processing').length;
+            const pendingWd = cachedWithdrawals.filter(d => d.status === 'pending' || d.status === 'processing').length;
             document.getElementById('pendingDepBadge').textContent = pendingDep;
             document.getElementById('pendingWdBadge').textContent = pendingWd;
         }
@@ -242,10 +280,28 @@
             render();
         };
 
+        // ✅ Copy helper
+        window.copyVal = function(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<i class="fas fa-copy"></i>'; }, 1800);
+            }).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); btn.classList.add('copied'); btn.innerHTML = '<i class="fas fa-check"></i>'; setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '<i class="fas fa-copy"></i>'; }, 1800); } catch (e) {}
+                document.body.removeChild(ta);
+            });
+        };
+
+        function esc(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
         function render() {
             let items = allItems.filter(i => i.type === currentMainTab);
 
             document.getElementById('statPending').textContent = items.filter(d => d.status === 'pending').length;
+            document.getElementById('statProcessing').textContent = items.filter(d => d.status === 'processing').length;
             document.getElementById('statApproved').textContent = items.filter(d => d.status === 'approved').length;
             document.getElementById('statRejected').textContent = items.filter(d => d.status === 'rejected').length;
 
@@ -258,49 +314,91 @@
                 return;
             }
 
-            list.innerHTML = items.map(d => {
+            list.innerHTML = items.map((d, idx) => {
                 const date = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString() : 'Just now';
-                const hashShort = (d.txHash || d.txId || '').slice(0, 14) + (d.txHash || d.txId ? '...' : '');
                 const isDeposit = d.type === 'deposits';
                 const sign = isDeposit ? '+' : '-';
                 const amountClass = isDeposit ? '' : ' withdraw';
+                const asset = d.asset || 'USDT';
+                const network = d.network || '—';
 
-                const actions = d.status === 'pending' ? `
-                    <div class="ic-actions">
-                        <button class="ic-btn approve" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','approved')"><i class="fas fa-check"></i> Approve</button>
-                        <button class="ic-btn reject" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','rejected')"><i class="fas fa-xmark"></i> Reject</button>
+                // ✅ FULL ADDRESS (withdrawal) / FULL TX HASH (deposit)
+                const addrValue = isDeposit
+                    ? (d.txHash || d.txId || d.hash || '')
+                    : (d.address || d.walletAddress || '');
+                const addrLabel = isDeposit ? 'Transaction Hash' : 'Destination Wallet Address';
+                const addrIcon = isDeposit ? 'fa-hashtag' : 'fa-wallet';
+
+                const addrHtml = addrValue ? `
+                    <div class="ic-addr">
+                        <div class="ic-addr-label"><i class="fas ${addrIcon}"></i> ${addrLabel}</div>
+                        <div class="ic-addr-row">
+                            <div class="ic-addr-value">${addrValue}</div>
+                            <button class="ic-addr-copy" onclick="copyVal(this, '${esc(addrValue)}')"><i class="fas fa-copy"></i></button>
+                        </div>
                     </div>` : '';
 
+                // ✅ ACTIONS — pending: [Process][Reject], processing: [Approve][Reject]
+                let actions = '';
+                if (d.status === 'pending') {
+                    actions = `
+                        <div class="ic-actions">
+                            <button class="ic-btn process" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','processing')"><i class="fas fa-spinner"></i> Process</button>
+                            <button class="ic-btn reject" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','rejected')"><i class="fas fa-xmark"></i> Reject</button>
+                        </div>`;
+                } else if (d.status === 'processing') {
+                    actions = `
+                        <div class="ic-actions">
+                            <button class="ic-btn approve" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','approved')"><i class="fas fa-check"></i> Approve</button>
+                            <button class="ic-btn reject" onclick="reviewItem('${d.id}','${d.userId}',${d.amount},'${d.type}','rejected')"><i class="fas fa-xmark"></i> Reject</button>
+                        </div>`;
+                } else if (d.status === 'approved') {
+                    actions = `<div class="ic-done-note approved"><i class="fas fa-circle-check"></i> Approved${d.reviewedAt?.toDate ? ' · ' + d.reviewedAt.toDate().toLocaleString() : ''}</div>`;
+                } else if (d.status === 'rejected') {
+                    actions = `<div class="ic-done-note rejected"><i class="fas fa-circle-xmark"></i> Rejected${d.reviewedAt?.toDate ? ' · ' + d.reviewedAt.toDate().toLocaleString() : ''}</div>`;
+                }
+
+                // ✅ Withdrawal net amount
+                let netHtml = '';
+                if (!isDeposit && d.amount) {
+                    const fee = Number(d.amount) * 0.05;
+                    const net = Number(d.amount) - fee;
+                    netHtml = `<div class="ic-row"><span class="k">Fee (5%)</span><span class="v" style="color:#ef4444;">-$${fee.toFixed(2)}</span></div>
+                               <div class="ic-row"><span class="k">User receives</span><span class="v net">$${net.toFixed(2)}</span></div>`;
+                }
+
                 let refHtml = '';
-                if (isDeposit && d.referredByUid && d.referredByName) {
+                if (isDeposit && (d.referredByUid || d.referredByName)) {
                     const commission = (Number(d.amount) * 0.10).toFixed(2);
                     refHtml = `
                         <div class="ic-ref">
-                            <div class="ic-row"><span class="k"><i class="fas fa-user-group"></i> Referred by</span><span class="v">${d.referredByName}</span></div>
+                            <div class="ic-row"><span class="k"><i class="fas fa-user-group"></i> Referred by</span><span class="v">${d.referredByName || '—'}</span></div>
                             <div class="ic-row"><span class="k"><i class="fas fa-coins"></i> 10% Commission</span><span class="v commission">+$${commission}</span></div>
                         </div>`;
                 }
 
                 return `
-                <div class="item-card">
+                <div class="item-card" data-status="${d.status}" style="animation-delay:${idx * 60}ms">
                     <div class="ic-top">
-                        <div class="ic-amount${amountClass}">${sign}$${Number(d.amount).toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                        <div class="ic-amount${amountClass}">${sign}$${Number(d.amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2})} <span style="font-size:12px;font-weight:600;color:rgba(165,180,252,0.6);">${asset}</span></div>
                         <div class="ic-badge ${d.status}">${d.status.toUpperCase()}</div>
                     </div>
-                    <div class="ic-row"><span class="k">User</span><span class="v">${d.userEmail || d.userName || '—'}</span></div>
-                    <div class="ic-row"><span class="k">Network</span><span class="v">${d.network || '—'}</span></div>
-                    ${hashShort ? `<div class="ic-row"><span class="k">TX Hash</span><span class="v ic-hash">${hashShort}</span></div>` : ''}
+                    <div class="ic-row"><span class="k">User</span><span class="v">${d.userEmail || d.email || d.userName || '—'}</span></div>
+                    <div class="ic-row"><span class="k">Network</span><span class="v">${network}</span></div>
+                    ${netHtml}
                     <div class="ic-row"><span class="k">Date</span><span class="v">${date}</span></div>
+                    ${addrHtml}
                     ${refHtml}
                     ${actions}
                 </div>`;
             }).join('');
         }
 
-        // ⭐ FIXED REVIEW ITEM — handles both referredByUid AND referredBy (code fallback)
+        // ⭐ REVIEW ITEM — supports processing / approved / rejected
         window.reviewItem = async function(itemId, userId, amount, type, action) {
             const label = type === 'deposits' ? 'DEPOSIT' : 'WITHDRAWAL';
-            if (!confirm(`${action === 'approved' ? 'APPROVE' : 'REJECT'} ${label} of $${amount}?`)) return;
+            const actionLabel = action === 'approved' ? 'APPROVE' : action === 'processing' ? 'MARK PROCESSING' : 'REJECT';
+            if (!confirm(`${actionLabel} ${label} of $${amount}?`)) return;
 
             try {
                 const coll = type === 'deposits' ? 'deposits' : 'withdrawals';
@@ -309,60 +407,47 @@
                     reviewedAt: serverTimestamp()
                 });
 
+                if (action === 'processing') {
+                    showToast('🔄 Marked as Processing — user timeline updated');
+                    return;
+                }
+
                 if (action === 'approved') {
                     if (type === 'deposits') {
-                        // ✅ 1. Add deposit to user's USDT holdings
                         await updateDoc(doc(db, 'users', userId), {
                             'holdings.usdt': increment(Number(amount))
                         });
 
-                        // ✅ 2. Find referrer — check BOTH referredByUid AND referredBy (code fallback)
                         const userSnap = await getDoc(doc(db, 'users', userId));
                         let referrerUid = null;
                         let userData = null;
                         if (userSnap.exists()) {
                             userData = userSnap.data();
                             referrerUid = userData.referredByUid || null;
-
-                            // ⭐ FALLBACK: kung referredBy ay referral CODE string, hanapin ang referrer
                             if (!referrerUid && userData.referredBy && typeof userData.referredBy === 'string') {
                                 const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', userData.referredBy)));
-                                if (!refSnap.empty) {
-                                    referrerUid = refSnap.docs[0].id;
-                                    console.log('🔍 Found referrer via code fallback:', referrerUid);
-                                }
+                                if (!refSnap.empty) referrerUid = refSnap.docs[0].id;
                             }
                         }
 
-                        // ✅ 3. Process 10% commission
                         if (referrerUid && referrerUid !== userId) {
                             const commission = Number(amount) * 0.10;
                             const refSnap = await getDoc(doc(db, 'users', referrerUid));
                             if (refSnap.exists()) {
                                 const refData = refSnap.data();
-
-                                // Commission → referrer's USDT (makikita sa home.html)
                                 await updateDoc(doc(db, 'users', referrerUid), {
                                     'holdings.usdt': increment(commission),
                                     totalCommissionEarned: increment(commission)
                                 });
-
-                                // ✅ 4. Update OR add team member record (makikita sa team.html)
                                 const teamMembers = refData.teamMembers || [];
                                 let found = false;
                                 const updatedTeam = teamMembers.map(m => {
                                     if (m.uid === userId) {
                                         found = true;
-                                        return {
-                                            ...m,
-                                            deposited: (m.deposited || 0) + Number(amount),
-                                            commission: (m.commission || 0) + commission
-                                        };
+                                        return { ...m, deposited: (m.deposited || 0) + Number(amount), commission: (m.commission || 0) + commission };
                                     }
                                     return m;
                                 });
-
-                                // Kung wala pa sa teamMembers array, i-add
                                 if (!found) {
                                     updatedTeam.push({
                                         uid: userId,
@@ -371,20 +456,14 @@
                                         deposited: Number(amount),
                                         commission: commission
                                     });
-                                    console.log('➕ Added new member to teamMembers array');
                                 }
-
-                                await updateDoc(doc(db, 'users', referrerUid), {
-                                    teamMembers: updatedTeam
-                                });
-
+                                await updateDoc(doc(db, 'users', referrerUid), { teamMembers: updatedTeam });
                                 showToast(`✅ Approved! +$${Number(amount)} to user, +$${commission.toFixed(2)} commission to referrer`);
                             }
                         } else {
                             showToast('✅ Deposit approved! Added to USDT balance');
                         }
                     } else {
-                        // Withdrawal: bawasan ang USDT
                         await updateDoc(doc(db, 'users', userId), {
                             'holdings.usdt': increment(-Number(amount))
                         });
@@ -395,7 +474,7 @@
                 }
             } catch (e) {
                 console.error('Review error:', e);
-                alert('Error: ' + e.message);
+                showToast('Error: ' + e.message, true);
             }
         };
 
