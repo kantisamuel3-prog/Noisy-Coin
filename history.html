@@ -99,7 +99,7 @@
 
         .filter-tabs { position: relative; display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; z-index: 1; }
         .filter-tabs::-webkit-scrollbar { display: none; }
-        .filter-tab { padding: 10px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: rgba(199,210,254,0.6); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-family: 'Inter', sans-serif; position: relative; z-index: 1; }
+        .filter-tab { padding: 10px 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: rgba(199,210,254,0.6); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; font-family: 'Inter', sans-serif; position: relative; z-index: 1; }
         .filter-tab:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); color: #c7d2fe; }
         .filter-tab.active { color: #fff; border-color: transparent; }
         .filter-tab.active::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 12px; z-index: -1; box-shadow: 0 4px 15px rgba(99,102,241,0.4); animation: tabPop 0.35s cubic-bezier(0.16,1,0.3,1); }
@@ -129,7 +129,9 @@
         .tx-icon.receive { background: rgba(16,185,129,0.15); color: #10b981; }
         .tx-icon.swap { background: rgba(139,92,246,0.15); color: #a78bfa; }
         .tx-icon.pending { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .tx-icon.processing { background: rgba(56,189,248,0.15); color: #38bdf8; }
         .tx-icon.pending i { animation: pendingPulse 1.8s ease-in-out infinite; }
+        .tx-icon.processing i { animation: pendingPulse 1.4s ease-in-out infinite; }
         @keyframes pendingPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.7; } }
 
         .tx-info { flex: 1; min-width: 0; }
@@ -156,9 +158,10 @@
         .tl-badge.pending { background: rgba(245,158,11,0.12); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
         .tl-badge.pending .dot { animation: statusBlink 1.4s ease-in-out infinite; }
         .tl-badge.processing { background: rgba(56,189,248,0.12); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
-        .tl-badge.processing .dot { animation: statusBlink 1s ease-in-out infinite; }
+        .tl-badge.processing .dot { animation: statusBlinkBlue 1.2s ease-in-out infinite; }
         .tl-badge.rejected { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
         @keyframes statusBlink { 0%,100% { opacity: 1; box-shadow: 0 0 8px rgba(245,158,11,0.6); } 50% { opacity: 0.3; box-shadow: 0 0 2px rgba(245,158,11,0.3); } }
+        @keyframes statusBlinkBlue { 0%,100% { opacity: 1; box-shadow: 0 0 8px rgba(56,189,248,0.6); } 50% { opacity: 0.3; box-shadow: 0 0 2px rgba(56,189,248,0.3); } }
 
         .tl { margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(99,102,241,0.18); }
         .tl-step { display: flex; gap: 12px; }
@@ -184,12 +187,13 @@
         .tl-step.active .tl-bar::after { background: linear-gradient(180deg,#f59e0b,transparent); animation: barGrow 0.9s cubic-bezier(0.16,1,0.3,1) var(--d,0ms) forwards; }
         .tl-step.active .tl-title { color: #fbbf24; }
 
-        /* ✅ NEW: Blue pulsing state for the final step while admin is processing */
-        .tl-step.proc .tl-node { border-color: #38bdf8; background: rgba(56,189,248,0.08); }
-        .tl-step.proc .tl-node::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; animation: corePulse 1.2s ease-in-out infinite; }
-        .tl-step.proc .tl-node::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid rgba(56,189,248,0.5); animation: ringExpand 1.2s ease-out infinite; }
-        .tl-step.proc .tl-bar::after { background: linear-gradient(180deg,#38bdf8,transparent); animation: barGrow 0.9s cubic-bezier(0.16,1,0.3,1) var(--d,0ms) forwards; }
-        .tl-step.proc .tl-title { color: #38bdf8; }
+        /* ✅ BLUE variant for Processing step */
+        .tl-step.active.blue .tl-node { border-color: #38bdf8; background: rgba(56,189,248,0.08); }
+        .tl-step.active.blue .tl-node::before { background: #38bdf8; }
+        .tl-step.active.blue .tl-node::after { border-color: rgba(56,189,248,0.5); }
+        .tl-step.active.blue .tl-bar::after { background: linear-gradient(180deg,#38bdf8,transparent); }
+        .tl-step.active.blue .tl-title { color: #38bdf8; }
+        .tl-step.active.blue .tl-sub { color: rgba(56,189,248,0.6); }
 
         .tl-step.todo .tl-node { border-color: rgba(148,163,184,0.18); }
         .tl-step.todo .tl-title { color: rgba(165,180,252,0.35); }
@@ -286,6 +290,7 @@
                 <button class="filter-tab" data-filter="receive">Receive</button>
                 <button class="filter-tab" data-filter="swap">Swap</button>
                 <button class="filter-tab" data-filter="pending">Pending</button>
+                <button class="filter-tab" data-filter="processing">Processing</button>
             </div>
 
             <div id="txList"></div>
@@ -349,21 +354,49 @@
             }
         });
 
-        function parseTimestamp(data) {
-            const c = data.createdAt;
-            if (c?.seconds) return c.seconds * 1000;
+        // ✅ Generic Firestore Timestamp → ms converter
+        function toMs(c) {
+            if (!c) return null;
+            if (c.seconds) return c.seconds * 1000;
             if (typeof c === 'string') return new Date(c).getTime();
-            return Date.now();
+            if (typeof c.toDate === 'function') return c.toDate().getTime();
+            return null;
+        }
+
+        // ✅ 24-hour short time formatter
+        function fmtShort(ms) {
+            if (!ms) return '';
+            return new Date(ms).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+        }
+
+        function parseTimestamp(data) {
+            return toMs(data.createdAt) || Date.now();
         }
 
         function loadTransactions(uid) {
             onSnapshot(query(collection(db, 'deposits'), where('userId', '==', uid)), (snap) => {
-                const deposits = snap.docs.map(d => ({ id: d.id, type: 'receive', ...d.data(), timestamp: parseTimestamp(d.data()) }));
+                const deposits = snap.docs.map(d => {
+                    const data = d.data();
+                    return {
+                        id: d.id, type: 'receive', ...data,
+                        timestamp: parseTimestamp(data),
+                        processedMs: toMs(data.processedAt),
+                        reviewedMs: toMs(data.reviewedAt)
+                    };
+                });
                 mergeAndRender(deposits, 'deposits');
             });
 
             onSnapshot(query(collection(db, 'withdrawals'), where('userId', '==', uid)), (snap) => {
-                const withdrawals = snap.docs.map(d => ({ id: d.id, type: 'send', ...d.data(), timestamp: parseTimestamp(d.data()) }));
+                const withdrawals = snap.docs.map(d => {
+                    const data = d.data();
+                    return {
+                        id: d.id, type: 'send', ...data,
+                        timestamp: parseTimestamp(data),
+                        processedMs: toMs(data.processedAt),
+                        reviewedMs: toMs(data.reviewedAt)
+                    };
+                });
                 mergeAndRender(withdrawals, 'withdrawals');
             });
 
@@ -487,11 +520,17 @@
                            : type === 'receive' ? ['Requested', 'Processing', 'Credited']
                            : ['Requested', 'Processing', 'Completed'];
 
+            // ✅ Per-step timestamps
+            const stepTimes = [shortTime, '', ''];
+
             let states, badge, badgeClass, note = '';
 
             if (status === 'approved') {
                 states = ['done', 'done', 'done'];
                 badge = 'Completed'; badgeClass = 'done';
+                // Processing time (kung may processedAt) at final time (reviewedAt)
+                if (tx.processedMs) stepTimes[1] = fmtShort(tx.processedMs);
+                if (tx.reviewedMs) stepTimes[2] = fmtShort(tx.reviewedMs);
                 if (type === 'send') {
                     const net = tx.receiveAmount != null ? tx.receiveAmount : (tx.amount || 0) * 0.95;
                     note = `<div class="tl-note done" style="--d3:${baseDelay + 900}ms"><i class="fas fa-circle-check"></i> You will receive · $${Number(net).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>`;
@@ -499,14 +538,14 @@
                     note = `<div class="tl-note done" style="--d3:${baseDelay + 900}ms"><i class="fas fa-circle-check"></i> Amount credited to your USDT balance</div>`;
                 }
             } else if (status === 'processing') {
-                // ✅ FIXED: Requested ✓ + Processing ✓ (checked!) + last step blue pulsing
-                states = ['done', 'done', 'proc'];
+                // ✅ Requested done, Processing active (blue + pulsing), Sent todo
+                states = ['done', 'active blue', 'todo'];
                 badge = 'Processing'; badgeClass = 'processing';
-                note = `<div class="tl-note processing" style="--d3:${baseDelay + 800}ms"><i class="fas fa-spinner fa-spin"></i> Being processed by admin…</div>`;
+                stepTimes[1] = fmtShort(tx.processedMs || tx.reviewedMs) || shortTime;
+                note = `<div class="tl-note processing" style="--d3:${baseDelay + 700}ms"><i class="fas fa-spinner fa-spin"></i> Being processed by admin…</div>`;
             } else {
-                // pending
                 states = ['active', 'todo', 'todo'];
-                badge = 'Pending'; badgeClass = 'pending';
+                badge = 'In Progress'; badgeClass = 'pending';
                 note = `<div class="tl-note pending" style="--d3:${baseDelay + 500}ms"><i class="fas fa-hourglass-half"></i> Awaiting admin approval…</div>`;
             }
 
@@ -514,7 +553,7 @@
             states.forEach((st, i) => {
                 const d = baseDelay + i * 260;
                 const d2 = d + 180;
-                const sub = i === 0 ? `<div class="tl-sub">${shortTime}</div>` : '';
+                const sub = stepTimes[i] ? `<div class="tl-sub">${stepTimes[i]}</div>` : '';
                 const inner = st === 'done' ? CHECK_SVG : '';
                 html += `
                     <div class="tl-step ${st}" style="--d:${d}ms;--d2:${d2}ms">
@@ -540,8 +579,9 @@
             let filtered = allTransactions;
 
             if (currentFilter === 'pending') {
-                // ✅ Pending tab shows BOTH pending AND processing (hindi pa tapos)
-                filtered = allTransactions.filter(t => t.status === 'pending' || t.status === 'processing');
+                filtered = allTransactions.filter(t => t.status === 'pending');
+            } else if (currentFilter === 'processing') {
+                filtered = allTransactions.filter(t => t.status === 'processing');
             } else if (currentFilter !== 'all') {
                 filtered = allTransactions.filter(t => t.type === currentFilter);
             }
@@ -647,6 +687,7 @@
                 accentType = 'pending';
             } else if (tx.status === 'processing') {
                 accentType = 'processing';
+                iconClass = 'processing';
             }
 
             item.dataset.type = accentType;
