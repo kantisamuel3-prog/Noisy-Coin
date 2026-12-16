@@ -187,7 +187,6 @@
         .tl-step.active .tl-bar::after { background: linear-gradient(180deg,#f59e0b,transparent); animation: barGrow 0.9s cubic-bezier(0.16,1,0.3,1) var(--d,0ms) forwards; }
         .tl-step.active .tl-title { color: #fbbf24; }
 
-        /* ✅ BLUE variant for Processing step */
         .tl-step.active.blue .tl-node { border-color: #38bdf8; background: rgba(56,189,248,0.08); }
         .tl-step.active.blue .tl-node::before { background: #38bdf8; }
         .tl-step.active.blue .tl-node::after { border-color: rgba(56,189,248,0.5); }
@@ -354,7 +353,6 @@
             }
         });
 
-        // ✅ Generic Firestore Timestamp → ms converter
         function toMs(c) {
             if (!c) return null;
             if (c.seconds) return c.seconds * 1000;
@@ -363,7 +361,6 @@
             return null;
         }
 
-        // ✅ 24-hour short time formatter
         function fmtShort(ms) {
             if (!ms) return '';
             return new Date(ms).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -520,7 +517,6 @@
                            : type === 'receive' ? ['Requested', 'Processing', 'Credited']
                            : ['Requested', 'Processing', 'Completed'];
 
-            // ✅ Per-step timestamps
             const stepTimes = [shortTime, '', ''];
 
             let states, badge, badgeClass, note = '';
@@ -528,9 +524,9 @@
             if (status === 'approved') {
                 states = ['done', 'done', 'done'];
                 badge = 'Completed'; badgeClass = 'done';
-                // Processing time (kung may processedAt) at final time (reviewedAt)
-                if (tx.processedMs) stepTimes[1] = fmtShort(tx.processedMs);
-                if (tx.reviewedMs) stepTimes[2] = fmtShort(tx.reviewedMs);
+                // ✅ FIXED: Fallback logic para hindi mawala ang time
+                stepTimes[1] = fmtShort(tx.processedMs) || fmtShort(tx.reviewedMs) || shortTime;
+                stepTimes[2] = fmtShort(tx.reviewedMs) || fmtShort(tx.processedMs) || shortTime;
                 if (type === 'send') {
                     const net = tx.receiveAmount != null ? tx.receiveAmount : (tx.amount || 0) * 0.95;
                     note = `<div class="tl-note done" style="--d3:${baseDelay + 900}ms"><i class="fas fa-circle-check"></i> You will receive · $${Number(net).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>`;
@@ -538,7 +534,6 @@
                     note = `<div class="tl-note done" style="--d3:${baseDelay + 900}ms"><i class="fas fa-circle-check"></i> Amount credited to your USDT balance</div>`;
                 }
             } else if (status === 'processing') {
-                // ✅ Requested done, Processing active (blue + pulsing), Sent todo
                 states = ['done', 'active blue', 'todo'];
                 badge = 'Processing'; badgeClass = 'processing';
                 stepTimes[1] = fmtShort(tx.processedMs || tx.reviewedMs) || shortTime;
