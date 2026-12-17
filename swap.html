@@ -42,7 +42,6 @@
         .balance-card .bc-amount { color: #fff; font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; position: relative; z-index: 1; }
         .balance-card .bc-note { color: rgba(165,180,252,0.5); font-size: 11px; margin-top: 6px; position: relative; z-index: 1; }
 
-        /* ✅ LOCK-UP WARNING */
         .lockup-warning {
             background: rgba(245,158,11,0.1);
             border: 1px solid rgba(245,158,11,0.3);
@@ -75,7 +74,8 @@
             gap: 6px;
             cursor: pointer;
             transition: all 0.3s;
-            min-width: 72px;
+            min-width: 76px;
+            position: relative;
         }
         .asset-option:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.3); transform: translateY(-2px); }
         .asset-option.active { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.5); box-shadow: 0 4px 20px rgba(99,102,241,0.2); }
@@ -83,6 +83,51 @@
         .asset-option.active img { transform: scale(1.1); }
         .asset-option .ao-name { color: #fff; font-size: 12px; font-weight: 700; }
         .asset-option .ao-sub { color: rgba(165,180,252,0.5); font-size: 9px; }
+
+        /* ✅ USD value sa cards */
+        .asset-option .ao-usd { color: #10b981; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+        /* ✅ FEE BADGE sa BNB card */
+        .fee-badge {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 8px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            animation: badgePop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .fee-badge.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1200; }
+        .fee-badge.ok { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+        @keyframes badgePop { 0% { transform: scale(0); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+        /* ✅ TOOLTIP kapag na-click ang BNB */
+        .bnb-tooltip {
+            position: fixed;
+            z-index: 999;
+            background: linear-gradient(160deg, #1a1f4a, #0f1338);
+            border: 1px solid rgba(245,158,11,0.45);
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 20px rgba(245,158,11,0.12);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16,1,0.3,1);
+            transform: translateX(-50%) translateY(8px);
+            white-space: nowrap;
+        }
+        .bnb-tooltip.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .bnb-tooltip.ok { border-color: rgba(16,185,129,0.45); box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 20px rgba(16,185,129,0.12); }
+        .bnb-tooltip .bt-row { display: flex; align-items: center; gap: 7px; font-size: 11px; color: rgba(199,210,254,0.85); }
+        .bnb-tooltip .bt-row i { font-size: 12px; color: #f59e0b; }
+        .bnb-tooltip.ok .bt-row i { color: #10b981; }
+        .bnb-tooltip .bt-row b { color: #fff; font-weight: 800; }
+        .bnb-tooltip .bt-sep { color: rgba(165,180,252,0.35); }
+        .bnb-tooltip .bt-fee { font-weight: 800; color: #fbbf24; }
+        .bnb-tooltip.ok .bt-fee { color: #10b981; }
 
         .swap-card {
             background: rgba(255,255,255,0.04);
@@ -104,8 +149,8 @@
         .swap-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .swap-box-label { color: rgba(165,180,252,0.6); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
         .swap-box-balance { color: rgba(165,180,252,0.5); font-size: 11px; }
-        .swap-box-balance span { color: #818cf8; font-weight: 600; cursor: pointer; }
-        .swap-box-balance span:hover { color: #a5b4fc; }
+        .swap-box-balance span { color: #10b981; font-weight: 700; cursor: pointer; }
+        .swap-box-balance span:hover { color: #34d399; }
         .swap-input-row { display: flex; align-items: center; gap: 10px; }
         .swap-input {
             flex: 1;
@@ -119,6 +164,7 @@
             min-width: 0;
         }
         .swap-input::placeholder { color: rgba(165,180,252,0.3); }
+        .usd-hint { color: rgba(165,180,252,0.45); font-size: 11px; margin-top: 6px; font-variant-numeric: tabular-nums; }
         .asset-selector-btn {
             display: flex;
             align-items: center;
@@ -212,7 +258,7 @@
         .modal-asset-item .mai-info { flex: 1; }
         .modal-asset-item .mai-name { color: #fff; font-size: 14px; font-weight: 600; }
         .modal-asset-item .mai-chain { color: rgba(165,180,252,0.5); font-size: 11px; }
-        .modal-asset-item .mai-balance { color: #818cf8; font-size: 13px; font-weight: 700; }
+        .modal-asset-item .mai-balance { color: #10b981; font-size: 13px; font-weight: 700; }
 
         .success-overlay { position: fixed; inset: 0; background: rgba(10,14,39,0.95); backdrop-filter: blur(10px); z-index: 1000; display: none; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 30px; }
         .success-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
@@ -248,7 +294,6 @@
                 <div class="bc-note">Swap fee: 1% per transaction</div>
             </div>
 
-            <!-- ✅ LOCK-UP WARNING -->
             <div class="lockup-warning" id="lockupWarning">
                 <div class="lw-header">
                     <i class="fas fa-lock"></i>
@@ -276,6 +321,7 @@
                             <i class="fas fa-chevron-down"></i>
                         </div>
                     </div>
+                    <div class="usd-hint" id="fromUsdHint"></div>
                 </div>
 
                 <div class="swap-arrow-wrap">
@@ -308,7 +354,6 @@
                     <span class="fr-label"><i class="fas fa-percentage"></i> Swap Fee (1%)</span>
                     <span class="fr-value" id="fbFee" style="color:#ef4444;">-$0.00</span>
                 </div>
-                <!-- ✅ LOCK-UP FEE ROW -->
                 <div class="fee-row" id="lockupFeeRow" style="display:none;">
                     <span class="fr-label"><i class="fas fa-lock"></i> Lock-up Fee (<span id="lockupFeePercent">25</span>%)</span>
                     <span class="fr-value" id="fbLockupFee" style="color:#ef4444;">-$0.00</span>
@@ -346,6 +391,9 @@
         </div>
     </div>
 
+    <!-- ✅ BNB FEE TOOLTIP -->
+    <div class="bnb-tooltip" id="bnbTooltip"></div>
+
     <div class="success-overlay" id="successOverlay">
         <div class="success-icon"><i class="fas fa-check"></i></div>
         <h2>Swap Successful!</h2>
@@ -382,15 +430,30 @@
         }
 
         let modalTarget = null;
+        let tooltipTimer = null;
+
+        function fmtUSD(v) {
+            return '$' + (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ✅ GET LOCK-UP FEE PERCENTAGE — BNB-OUT ONLY
+        function getLockupFeePercent() {
+            if (window.selectedFrom === 'bnb' && window.accountAgeDays < 31) return 25;
+            return 0;
+        }
+        // ✅ EXPOSE TO WINDOW (para magamit sa module script)
+        window.getLockupFeePercent = getLockupFeePercent;
 
         function renderAssetSelector() {
             const selector = document.getElementById('assetSelector');
             selector.innerHTML = '';
             SWAP_ASSETS.forEach(asset => {
                 const holding = window.currentHoldings[asset.key] || 0;
+                const holdingUSD = holding * asset.price;
                 const item = document.createElement('div');
                 item.className = 'asset-option' + (asset.key === window.selectedFrom ? ' active' : '');
-                item.onclick = () => {
+                item.dataset.key = asset.key;
+                item.onclick = (e) => {
                     window.selectedFrom = asset.key;
                     if (window.selectedTo === asset.key) {
                         window.selectedTo = SWAP_ASSETS.find(a => a.key !== asset.key).key;
@@ -398,15 +461,57 @@
                     document.getElementById('fromAmount').value = '';
                     renderAssetSelector();
                     updateAssetDisplay();
+                    // ✅ KUNG BNB — mag-show ng fee tooltip
+                    if (asset.key === 'bnb') showBnbTooltip(item);
+                    else hideBnbTooltip();
                 };
+
+                // ✅ FEE BADGE para sa BNB card
+                let feeBadge = '';
+                if (asset.key === 'bnb' && window.accountCreatedAt) {
+                    const pct = window.accountAgeDays < 31 ? 25 : 1;
+                    feeBadge = `<span class="fee-badge ${pct === 25 ? 'warn' : 'ok'}">${pct}%</span>`;
+                }
+
                 item.innerHTML = `
+                    ${feeBadge}
                     <img src="${asset.logo}" alt="${asset.name}">
                     <div class="ao-name">${asset.symbol}</div>
-                    <div class="ao-sub">${holding.toFixed(4)}</div>
+                    <div class="ao-usd">${fmtUSD(holdingUSD)}</div>
                 `;
                 selector.appendChild(item);
             });
         }
+
+        // ✅ BNB FEE TOOLTIP
+        function showBnbTooltip(cardEl) {
+            const tip = document.getElementById('bnbTooltip');
+            const days = window.accountAgeDays >= 999 ? '—' : window.accountAgeDays;
+            const pct = window.accountAgeDays < 31 ? 25 : 1;
+            const warn = pct === 25;
+            tip.className = 'bnb-tooltip show ' + (warn ? 'warn' : 'ok');
+            tip.innerHTML = `
+                <div class="bt-row">
+                    <i class="fas ${warn ? 'fa-lock' : 'fa-circle-check'}"></i>
+                    <span><b>${days} days</b> old</span>
+                    <span class="bt-sep">·</span>
+                    <span class="bt-fee">${pct}% fee</span>
+                </div>
+            `;
+            const r = cardEl.getBoundingClientRect();
+            tip.style.left = (r.left + r.width / 2) + 'px';
+            tip.style.top = (r.bottom + 10) + 'px';
+            clearTimeout(tooltipTimer);
+            tooltipTimer = setTimeout(hideBnbTooltip, 3500);
+        }
+        function hideBnbTooltip() {
+            const tip = document.getElementById('bnbTooltip');
+            if (tip) tip.classList.remove('show');
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.asset-option[data-key="bnb"]')) hideBnbTooltip();
+        });
+        window.addEventListener('scroll', hideBnbTooltip, true);
 
         function updateAssetDisplay() {
             const fromAsset = SWAP_ASSETS.find(a => a.key === window.selectedFrom);
@@ -420,13 +525,15 @@
         }
 
         function updateBalanceDisplays() {
+            const fromAsset = SWAP_ASSETS.find(a => a.key === window.selectedFrom);
+            const toAsset = SWAP_ASSETS.find(a => a.key === window.selectedTo);
             const fromHolding = window.currentHoldings[window.selectedFrom] || 0;
             const toHolding = window.currentHoldings[window.selectedTo] || 0;
-            document.getElementById('fromBalanceDisplay').textContent = fromHolding.toFixed(4) + ' ' + window.selectedFrom.toUpperCase();
-            document.getElementById('toBalanceDisplay').textContent = toHolding.toFixed(4) + ' ' + window.selectedTo.toUpperCase();
+            // ✅ USD ang makikita sa balance lines
+            document.getElementById('fromBalanceDisplay').textContent = fmtUSD(fromHolding * fromAsset.price);
+            document.getElementById('toBalanceDisplay').textContent = fmtUSD(toHolding * toAsset.price);
         }
 
-        // ✅ CHECK LOCK-UP STATUS
         function checkLockupStatus() {
             const warning = document.getElementById('lockupWarning');
             if (!window.accountCreatedAt) {
@@ -435,14 +542,11 @@
             }
 
             const created = new Date(window.accountCreatedAt);
-            const now = new Date();
-            const diffMs = now - created;
-            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const diffDays = Math.floor((Date.now() - created) / (1000 * 60 * 60 * 24));
             window.accountAgeDays = diffDays;
 
             document.getElementById('accountAgeDisplay').textContent = diffDays + ' days';
 
-            // Show warning if account is less than 31 days old AND user is swapping FROM BNB
             if (diffDays < 31 && window.selectedFrom === 'bnb') {
                 warning.classList.add('show');
             } else {
@@ -450,43 +554,34 @@
             }
         }
 
-        // ✅ GET LOCK-UP FEE PERCENTAGE — BNB-OUT ONLY
-        function getLockupFeePercent() {
-            // ✅ 25% fee ONLY kapag FROM BNB at account < 31 days
-            // Kapag TO BNB (buying BNB) — 0% lock-up fee (1% swap fee lang)
-            if (window.selectedFrom === 'bnb' && window.accountAgeDays < 31) {
-                return 25;
-            }
-            return 0;
-        }
-
         function calculateSwap() {
             const amount = parseFloat(document.getElementById('fromAmount').value);
             const breakdown = document.getElementById('feeBreakdown');
             const toInput = document.getElementById('toAmount');
+            const usdHint = document.getElementById('fromUsdHint');
             if (!amount || amount <= 0) {
                 breakdown.style.display = 'none';
                 toInput.value = '';
+                usdHint.textContent = '';
                 return;
             }
             const fromPrice = window.assetPrices[window.selectedFrom];
             const toPrice = window.assetPrices[window.selectedTo];
             const amountUSD = amount * fromPrice;
 
-            // Standard 1% swap fee
             const swapFee = amountUSD * 0.01;
-
-            // ✅ Lock-up fee (BNB-out only)
             const lockupFeePercent = getLockupFeePercent();
             const lockupFee = amountUSD * (lockupFeePercent / 100);
 
             const receiveUSD = amountUSD - swapFee - lockupFee;
             const receiveAmount = receiveUSD / toPrice;
 
+            // ✅ USD hint sa ilalim ng input
+            usdHint.textContent = '≈ ' + fmtUSD(amountUSD);
+
             document.getElementById('fbSend').textContent = amount.toFixed(4) + ' ' + window.selectedFrom.toUpperCase();
             document.getElementById('fbFee').textContent = '-$' + swapFee.toFixed(2);
 
-            // ✅ Show/hide lock-up fee row
             const lockupFeeRow = document.getElementById('lockupFeeRow');
             if (lockupFeePercent > 0) {
                 lockupFeeRow.style.display = 'flex';
@@ -543,7 +638,7 @@
                 item.innerHTML = `
                     <img src="${asset.logo}" alt="${asset.name}">
                     <div class="mai-info"><div class="mai-name">${asset.name}</div><div class="mai-chain">${asset.chain}</div></div>
-                    <div class="mai-balance">${holding.toFixed(4)}</div>
+                    <div class="mai-balance">${fmtUSD(holding * asset.price)}</div>
                 `;
                 list.appendChild(item);
             });
@@ -611,7 +706,7 @@
                 const stored = localStorage.getItem('noisyCoinUser');
                 if (!stored) { window.location.href = 'login.html'; return; }
                 const u = JSON.parse(stored);
-                currentUser = { uid: u.uid, email: user?.email || u.email };
+                currentUser = { uid: u.uid, email: u.email };
                 loadUserData(u.uid);
             } else {
                 currentUser = { uid: user.uid, email: user.email };
@@ -639,13 +734,9 @@
 
                     document.getElementById('availBalance').textContent = '$' + window.currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-                    // ✅ STORE ACCOUNT CREATION DATE
                     if (data.createdAt) {
                         window.accountCreatedAt = data.createdAt;
                     }
-
-                    console.log('📊 Swap - Holdings:', window.currentHoldings, '→ Balance: $' + window.currentBalance.toFixed(2));
-                    console.log('📅 Account created:', window.accountCreatedAt, '→ Age:', window.accountAgeDays, 'days');
 
                     if (typeof window.refreshSwapUI === 'function') window.refreshSwapUI();
                 }
@@ -669,11 +760,10 @@
             const toPrice = PRICES[toAsset];
             const amountUSD = amount * fromPrice;
 
-            // Standard 1% swap fee
             const swapFee = amountUSD * 0.01;
 
-            // ✅ Lock-up fee (BNB-out only)
-            const lockupFeePercent = window.getLockupFeePercent();
+            // ✅ Lock-up fee: 25% lang kapag FROM BNB at < 31 days
+            const lockupFeePercent = (fromAsset === 'bnb' && window.accountAgeDays < 31) ? 25 : 0;
             const lockupFee = amountUSD * (lockupFeePercent / 100);
 
             const receiveUSD = amountUSD - swapFee - lockupFee;
@@ -707,9 +797,7 @@
                     createdAt: serverTimestamp()
                 });
 
-                await updateDoc(userRef, {
-                    holdings: newHoldings
-                });
+                await updateDoc(userRef, { holdings: newHoldings });
 
                 document.getElementById('successOverlay').classList.add('active');
             } catch (err) {
