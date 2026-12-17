@@ -18,25 +18,36 @@
         .header h1 { color: #ffffff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
         .period-btn { padding: 8px 16px; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 10px; color: #818cf8; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; }
         .period-btn:hover { background: rgba(99, 102, 241, 0.25); }
-        .signal-section { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+
+        /* ✅ SIGNAL SECTION — compact, moved below chart */
+        .signal-section { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 14px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .signal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-        .signal-title { color: #ffffff; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .signal-title i { color: #818cf8; font-size: 14px; }
+        .signal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .signal-title { color: #ffffff; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+        .signal-title i { color: #818cf8; font-size: 13px; }
         .mode-badge { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; transition: all 0.3s; }
         .mode-badge.active { background: rgba(16, 185, 129, 0.15); color: #10b981; animation: pulseBadge 2s infinite; }
         .mode-badge.weak { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
         .mode-badge.ended { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
         .mode-badge.invalid { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        /* ✅ NEW: used badge state */
+        .mode-badge.used { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
         @keyframes pulseBadge { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } }
         .signal-input-row { display: flex; gap: 8px; }
-        .signal-input { flex: 1; padding: 12px 14px; background: rgba(0, 0, 0, 0.3); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 10px; color: #ffffff; font-size: 13px; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 1px; transition: all 0.3s; outline: none; }
+        /* ✅ SHRUNK input */
+        .signal-input { flex: 1; padding: 10px 12px; background: rgba(0, 0, 0, 0.3); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 9px; color: #ffffff; font-size: 12px; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 1px; transition: all 0.3s; outline: none; }
         .signal-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
         .signal-input::placeholder { color: rgba(165, 180, 252, 0.3); font-weight: 400; letter-spacing: 0; }
         .signal-input:disabled { opacity: 0.4; }
-        .signal-btn { padding: 12px 20px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 10px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; white-space: nowrap; letter-spacing: 0.5px; }
+        /* ✅ SHRUNK button */
+        .signal-btn { padding: 10px 16px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 9px; color: white; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; white-space: nowrap; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
         .signal-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4); }
         .signal-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; background: rgba(99, 102, 241, 0.3); }
+        /* ✅ NEW: one-time use hint */
+        .signal-hint { margin-top: 9px; display: flex; align-items: center; gap: 6px; color: rgba(165, 180, 252, 0.4); font-size: 10px; font-weight: 500; }
+        .signal-hint i { color: #818cf8; font-size: 9px; }
+        .signal-hint .lock { color: #f59e0b; }
+
         .session-bar { display: none; margin-top: 12px; }
         .session-bar.active { display: block; }
         .session-bar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -76,7 +87,7 @@
         .chart-hint { display: flex; justify-content: center; gap: 16px; margin-top: 10px; }
         .chart-hint span { color: rgba(165, 180, 252, 0.35); font-size: 10px; display: flex; align-items: center; gap: 5px; }
         .chart-hint i { font-size: 9px; }
-        .market-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 16px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+        .market-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 16px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
         .market-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
         .market-logo { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 1.5px solid rgba(247, 147, 26, 0.3); flex-shrink: 0; }
         .market-logo img { width: 100%; height: 100%; object-fit: cover; }
@@ -99,7 +110,7 @@
         .market-row .val.ask { color: #ef4444; }
         .market-row .val.vol { color: #818cf8; }
         .market-row .val.high { color: #ffffff; }
-        .distribution-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+        .distribution-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both; }
         .distribution-title { color: #ffffff; font-size: 14px; font-weight: 700; margin-bottom: 14px; }
         .pie-section { display: flex; align-items: center; gap: 16px; }
         .pie-chart { width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(#6366f1 0deg 108deg, #8b5cf6 108deg 198deg, #10b981 198deg 288deg, #f59e0b 288deg 360deg); position: relative; flex-shrink: 0; animation: rotatePie 20s linear infinite; }
@@ -120,6 +131,8 @@
         .nmodal-box::before { content: ''; position: absolute; top: -60%; left: -60%; width: 220%; height: 120%; background: radial-gradient(ellipse, var(--nm-glow, rgba(245,158,11,0.12)), transparent 60%); pointer-events: none; }
         .nmodal-box.success { --nm-glow: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); }
         .nmodal-box.warning { --nm-glow: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.3); }
+        /* ✅ NEW: used modal styling */
+        .nmodal-box.used { --nm-glow: rgba(148,163,184,0.14); border-color: rgba(148,163,184,0.3); }
         .nm-icon-wrap { width: 76px; height: 76px; margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center; }
         .nm-icon-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--nm-accent, #f59e0b); opacity: 0.35; animation: ringPulse 2s infinite; }
         .nm-icon-ring.r2 { animation-delay: 0.6s; }
@@ -127,6 +140,7 @@
         .nm-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--nm-accent-bg, rgba(245,158,11,0.15)); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--nm-accent, #f59e0b); position: relative; z-index: 1; }
         .nmodal-box.warning .nm-icon { animation: iconShake 0.6s ease 0.3s; }
         .nmodal-box.success .nm-icon { animation: iconPop 0.5s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
+        .nmodal-box.used .nm-icon { animation: iconPop 0.5s cubic-bezier(0.16,1,0.3,1) 0.3s both; }
         @keyframes iconShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
         @keyframes iconPop { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
         .nm-title { color: #fff; font-size: 19px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
@@ -140,12 +154,15 @@
         .nm-det-row .v.bad { color: #ef4444; }
         .nm-det-row .v.good { color: #10b981; }
         .nm-det-row .v.gold { color: #f59e0b; }
+        .nm-det-row .v.muted { color: #94a3b8; }
         .nm-tip { display: flex; gap: 10px; text-align: left; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 12px; padding: 11px 13px; margin-bottom: 16px; font-size: 11.5px; color: rgba(253, 230, 138, 0.85); line-height: 1.5; }
         .nm-tip i { color: #f59e0b; font-size: 14px; margin-top: 1px; flex-shrink: 0; animation: bulbGlow 2s infinite; }
         @keyframes bulbGlow { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
         .nm-btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 14px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; letter-spacing: 0.3px; }
         .nm-btn.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1200; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); }
         .nm-btn.ok { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4); }
+        /* ✅ NEW: used button style */
+        .nm-btn.gray { background: linear-gradient(135deg, #475569, #334155); color: #e2e8f0; box-shadow: 0 8px 24px rgba(71, 85, 105, 0.35); }
         .nm-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
         .nm-btn:active { transform: translateY(0) scale(0.98); }
 
@@ -167,26 +184,6 @@
                 <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
                 <h1>Analytics</h1>
                 <button class="period-btn">Trading System</button>
-            </div>
-
-            <div class="signal-section">
-                <div class="signal-header">
-                    <div class="signal-title"><i class="fas fa-bolt"></i> Signal Code</div>
-                    <div class="mode-badge weak" id="modeBadge">READY</div>
-                </div>
-                <div class="signal-input-row">
-                    <input type="text" class="signal-input" id="signalInput" placeholder="Enter signal code..." autocomplete="off">
-                    <button class="signal-btn" id="signalBtn" onclick="executeSignal()"><i class="fas fa-bolt"></i> Execute</button>
-                </div>
-                <div class="session-bar" id="sessionBar">
-                    <div class="session-bar-header">
-                        <div class="session-bar-label"><i class="fas fa-circle-notch"></i> SESSION ACTIVE</div>
-                        <div class="session-bar-percent" id="sessionPercent">0%</div>
-                    </div>
-                    <div class="loading-track">
-                        <div class="loading-fill" id="loadingFill" style="width: 0%"></div>
-                    </div>
-                </div>
             </div>
 
             <div class="stats-grid">
@@ -222,6 +219,31 @@
                 <div class="chart-hint">
                     <span><i class="fas fa-hand-pointer"></i> Drag to pan</span>
                     <span><i class="fas fa-search-plus"></i> Pinch to zoom</span>
+                </div>
+            </div>
+
+            <!-- ✅ SIGNAL SECTION — MOVED BELOW CHART, compact size -->
+            <div class="signal-section">
+                <div class="signal-header">
+                    <div class="signal-title"><i class="fas fa-bolt"></i> Signal Code</div>
+                    <div class="mode-badge weak" id="modeBadge">READY</div>
+                </div>
+                <div class="signal-input-row">
+                    <input type="text" class="signal-input" id="signalInput" placeholder="Enter signal code..." autocomplete="off">
+                    <button class="signal-btn" id="signalBtn" onclick="executeSignal()"><i class="fas fa-bolt"></i> Execute</button>
+                </div>
+                <div class="signal-hint">
+                    <i class="fas fa-lock lock"></i>
+                    <span>Single-use code — can only be redeemed once</span>
+                </div>
+                <div class="session-bar" id="sessionBar">
+                    <div class="session-bar-header">
+                        <div class="session-bar-label"><i class="fas fa-circle-notch"></i> SESSION ACTIVE</div>
+                        <div class="session-bar-percent" id="sessionPercent">0%</div>
+                    </div>
+                    <div class="loading-track">
+                        <div class="loading-fill" id="loadingFill" style="width: 0%"></div>
+                    </div>
                 </div>
             </div>
 
@@ -293,7 +315,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, updateDoc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -336,23 +358,48 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
-        // ⭐ VALIDATE SIGNAL CODE FROM FIRESTORE
-        // Firestore structure: signalCodes/{code} → { code: "7YHSADAWE", active: true }
+        // ⭐ VALIDATE SIGNAL CODE FROM FIRESTORE (with single-use check)
         window.validateSignalCode = async function(code) {
             try {
                 const ref = doc(db, 'signalCodes', code);
                 const snap = await getDoc(ref);
                 if (!snap.exists()) {
-                    return { valid: false, reason: 'Invalid code' };
+                    return { valid: false, reason: 'invalid' };
                 }
                 const data = snap.data();
+                // ✅ SINGLE-USE CHECK: kung nagamit na, i-reject
+                if (data.used === true) {
+                    return { valid: false, reason: 'already_used', usedBy: data.usedBy || null, usedAt: data.usedAt || null };
+                }
                 if (data.active !== true) {
-                    return { valid: false, reason: 'Code is not active' };
+                    return { valid: false, reason: 'not_active' };
                 }
                 return { valid: true };
             } catch (e) {
                 console.error('[Firebase] validateSignalCode error:', e);
-                return { valid: false, reason: 'Validation error' };
+                return { valid: false, reason: 'error' };
+            }
+        };
+
+        // ⭐ MARK CODE AS USED (one-time redemption)
+        window.markCodeUsed = async function(code) {
+            let uid = null;
+            if (auth.currentUser) uid = auth.currentUser.uid;
+            else {
+                const stored = localStorage.getItem('noisyCoinUser');
+                if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
+            }
+            try {
+                await updateDoc(doc(db, 'signalCodes', code), {
+                    used: true,
+                    usedBy: uid || 'unknown',
+                    usedAt: serverTimestamp()
+                });
+                console.log('[Firebase] Signal code marked as USED:', code);
+                return true;
+            } catch (e) {
+                console.error('[Firebase] markCodeUsed error:', e);
+                return false;
             }
         };
 
@@ -385,7 +432,6 @@
             if (!uid) return;
             try {
                 const ref = doc(db, 'users', uid);
-                // OVERWRITE — single field, palitan yung dati
                 await updateDoc(ref, { lastSignalResult: result });
                 console.log('[Firebase] Signal result saved (overwritten):', result);
             } catch (e) { console.error('[Firebase] saveSignalResult error:', e); }
@@ -445,7 +491,7 @@
 
             const btn = document.getElementById('nmBtn');
             btn.textContent = opts.btnText || 'OK';
-            btn.className = 'nm-btn ' + (opts.type === 'success' ? 'ok' : 'warn');
+            btn.className = 'nm-btn ' + (opts.type === 'success' ? 'ok' : (opts.type === 'used' ? 'gray' : 'warn'));
             pendingReset = opts.onConfirm || null;
             bd.classList.add('show');
         }
@@ -492,21 +538,15 @@
             return isNaN(cached) ? 0 : cached;
         }
 
-        // ⭐ DECIDE RANDOM PROFIT PERCENT (0.20% to 2.00%) + CALCULATE BASED ON BALANCE
         function decideProfitPercent() {
-            // Random between 0.20 and 2.00
             const rawPercent = MIN_PROFIT_PERCENT + Math.random() * (MAX_PROFIT_PERCENT - MIN_PROFIT_PERCENT);
-            predeterminedPercent = Math.round(rawPercent * 100) / 100; // round to 2 decimals
+            predeterminedPercent = Math.round(rawPercent * 100) / 100;
 
-            // Get current balance in USD
             bnbUsdAtSessionStart = getBnbUsd();
             bnbAtSessionStart = getBnbAmount();
 
-            // Profit USD = Balance USD × (percent / 100)
-            // Example: $130 × 1.08% = $1.404
             predeterminedProfitUsd = bnbUsdAtSessionStart * (predeterminedPercent / 100);
 
-            // Convert to BNB for balance update
             const bnbPrice = window.BNB_PRICE || 562.87;
             predeterminedProfitBnb = predeterminedProfitUsd / bnbPrice;
 
@@ -641,7 +681,6 @@
             document.getElementById('sessionPercent').textContent = Math.floor(percent) + '%';
         }
 
-        // ⭐ END SESSION — SINGLE SAVE (OVERWRITE) + RANDOM PROFIT
         async function endSession() {
             sessionActive = false;
             isTradingMode = false;
@@ -655,12 +694,10 @@
             const initialBalanceUsd = bnbUsdAtSessionStart;
             const newBalanceUsd = bnbUsdAtSessionStart + finalProfitUsd;
 
-            // Add profit to BNB balance in Firebase
             if (finalProfitBnb > 0 && typeof window.addProfitToBnb === 'function') {
                 await window.addProfitToBnb(finalProfitBnb);
             }
 
-            // ⭐ SINGLE SAVE — OVERWRITE previous result (hindi append)
             if (typeof window.saveSignalResult === 'function') {
                 await window.saveSignalResult({
                     timestamp: Date.now(),
@@ -722,7 +759,7 @@
             });
         }
 
-        // ⭐ EXECUTE SIGNAL — VALIDATE FROM FIRESTORE FIRST
+        // ⭐ EXECUTE SIGNAL — validate + single-use enforcement
         async function executeSignal() {
             if (sessionActive) return;
 
@@ -741,32 +778,54 @@
                 return;
             }
 
-            // ⭐ DISABLE BUTTON WHILE VALIDATING
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Validating...';
 
-            // ⭐ CHECK FIRESTORE: signalCodes/{code} → { active: true }
             let validation;
             if (typeof window.validateSignalCode === 'function') {
                 validation = await window.validateSignalCode(code);
             } else {
-                validation = { valid: false, reason: 'Firebase not ready' };
+                validation = { valid: false, reason: 'error' };
             }
 
             if (!validation.valid) {
-                // INVALID CODE — show error, do NOT start session
-                badge.textContent = 'INVALID';
-                badge.className = 'mode-badge invalid';
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
 
+                // ✅ ALREADY USED — special design
+                if (validation.reason === 'already_used') {
+                    badge.textContent = 'ALREADY USED';
+                    badge.className = 'mode-badge used';
+                    showModal({
+                        type: 'used',
+                        icon: 'fa-ban',
+                        title: 'Code Already Used',
+                        msg: 'This signal code has already been redeemed. Each code can only be used once.',
+                        rows: [
+                            { k: 'Code Entered', v: code, cls: 'muted' },
+                            { k: 'Status', v: '✕ Already Redeemed', cls: 'bad' }
+                        ],
+                        btnText: 'Got it',
+                        tip: 'Contact admin to get a fresh signal code.'
+                    });
+                    return;
+                }
+
+                // INVALID / NOT ACTIVE
+                badge.textContent = 'INVALID';
+                badge.className = 'mode-badge invalid';
+                const reasonMap = {
+                    'invalid': 'Code not found in system',
+                    'not_active': 'Code is not active',
+                    'error': 'Validation error — check connection'
+                };
                 showModal({
                     type: 'warning', icon: 'fa-circle-xmark',
                     title: 'Invalid Signal Code',
                     msg: 'This code is not valid or not active. Please check your signal code and try again.',
                     rows: [
                         { k: 'Code Entered', v: code, cls: 'bad' },
-                        { k: 'Status', v: validation.reason || 'Not found', cls: 'bad' }
+                        { k: 'Status', v: reasonMap[validation.reason] || 'Not found', cls: 'bad' }
                     ],
                     btnText: 'OK',
                     tip: 'Contact admin to get a valid signal code.'
@@ -793,12 +852,16 @@
                 return;
             }
 
-            // Decide random profit (0.20% to 2.00%)
+            // ✅ MARK CODE AS USED IMMEDIATELY (single-use enforcement)
+            if (typeof window.markCodeUsed === 'function') {
+                await window.markCodeUsed(code);
+            }
+
             decideProfitPercent();
             sessionLoss = 0;
             updateLossDisplay();
 
-            proMode = predeterminedPercent >= 1.0; // Pro mode if 1% or higher
+            proMode = predeterminedPercent >= 1.0;
             badge.textContent = proMode ? 'PRO MODE' : 'ACTIVE';
             badge.className = 'mode-badge active';
 
