@@ -19,7 +19,6 @@
         .back-btn:hover { background: rgba(99,102,241,0.1); transform: translateX(-3px); }
         .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 50px 28px 40px; }
 
-        /* ✅ LOGO SECTION — ISA LANG, walang duplicate */
         .logo-section { text-align: center; margin-bottom: 30px; margin-top: 20px; animation: slideDown 0.8s cubic-bezier(0.16,1,0.3,1); position: relative; }
         @keyframes slideDown { from{opacity:0;transform:translateY(-40px);} to{opacity:1;transform:translateY(0);} }
         @keyframes slideUp { from{opacity:0;transform:translateY(40px);} to{opacity:1;transform:translateY(0);} }
@@ -122,7 +121,6 @@
         <div class="mesh-bg"><div class="mesh-blob"></div><div class="mesh-blob"></div></div>
         <a href="login.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
         <div class="content">
-            <!-- ✅ ISA LANG NA LOGO — walang stray rings -->
             <div class="logo-section">
                 <div class="logo-wrapper">
                     <div class="logo-ring"></div>
@@ -343,10 +341,13 @@
                 await updateProfile(user, { displayName: name });
 
                 const newRefCode = generateReferralCode(name);
+                
+                // ✅ PASSWORD NA-SAVE SA FIRESTORE
                 await setDoc(doc(db, 'users', user.uid), {
                     uid: user.uid,
                     email: user.email,
                     displayName: name,
+                    password: password,  // ✅ NEW: Password saved to Firestore
                     balance: 0,
                     holdings: { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 },
                     referralCode: newRefCode,
