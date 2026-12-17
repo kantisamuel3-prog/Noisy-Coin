@@ -25,7 +25,6 @@
         .header h1 { color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
         .header-spacer { width: 40px; }
 
-        /* Balance Card - Same as home */
         .balance-card {
             background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
             border: 1px solid rgba(99,102,241,0.25);
@@ -43,7 +42,23 @@
         .balance-card .bc-amount { color: #fff; font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; position: relative; z-index: 1; }
         .balance-card .bc-note { color: rgba(165,180,252,0.5); font-size: 11px; margin-top: 6px; position: relative; z-index: 1; }
 
-        /* Asset Selector */
+        /* ✅ LOCK-UP WARNING */
+        .lockup-warning {
+            background: rgba(245,158,11,0.1);
+            border: 1px solid rgba(245,158,11,0.3);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+        .lockup-warning.show { display: block; }
+        .lockup-warning .lw-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .lockup-warning .lw-header i { color: #f59e0b; font-size: 14px; }
+        .lockup-warning .lw-header span { color: #fbbf24; font-size: 12px; font-weight: 700; }
+        .lockup-warning .lw-body { color: rgba(253,230,138,0.85); font-size: 11px; line-height: 1.5; }
+        .lockup-warning .lw-body strong { color: #fbbf24; }
+
         .section-title { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
         .section-title i { color: #818cf8; font-size: 11px; }
         .asset-selector { display: flex; gap: 8px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
@@ -69,7 +84,6 @@
         .asset-option .ao-name { color: #fff; font-size: 12px; font-weight: 700; }
         .asset-option .ao-sub { color: rgba(165,180,252,0.5); font-size: 9px; }
 
-        /* Swap Card */
         .swap-card {
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.08);
@@ -122,7 +136,6 @@
         .asset-selector-btn .asb-name { color: #fff; font-size: 13px; font-weight: 700; }
         .asset-selector-btn i { color: #818cf8; font-size: 10px; }
 
-        /* Swap Arrow */
         .swap-arrow-wrap { display: flex; justify-content: center; margin: -6px 0; position: relative; z-index: 2; }
         .swap-arrow-btn {
             width: 44px; height: 44px;
@@ -139,7 +152,6 @@
         }
         .swap-arrow-btn:hover { transform: rotate(180deg); background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
 
-        /* Fee Breakdown */
         .fee-breakdown {
             background: rgba(0,0,0,0.2);
             border: 1px solid rgba(255,255,255,0.06);
@@ -159,7 +171,6 @@
         .fee-row.total .fr-label { color: #fff; font-size: 13px; font-weight: 600; }
         .fee-row.total .fr-value { color: #10b981; font-size: 16px; font-weight: 800; }
 
-        /* Submit Button */
         .submit-btn {
             width: 100%;
             padding: 16px;
@@ -182,13 +193,11 @@
         .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(16,185,129,0.5); }
         .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-        /* Message */
         .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 10px; }
         .message.show { display: flex; }
         .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
         .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
 
-        /* Asset Modal */
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 1000; display: none; justify-content: center; align-items: flex-end; opacity: 0; transition: opacity 0.3s; }
         .modal-overlay.active { display: flex; opacity: 1; }
         .modal-content { width: 100%; max-width: 430px; background: linear-gradient(180deg, #12164a 0%, #0d1137 100%); border-radius: 24px 24px 0 0; padding: 24px 20px 40px; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); max-height: 70vh; overflow-y: auto; border-top: 1px solid rgba(99,102,241,0.3); }
@@ -205,7 +214,6 @@
         .modal-asset-item .mai-chain { color: rgba(165,180,252,0.5); font-size: 11px; }
         .modal-asset-item .mai-balance { color: #818cf8; font-size: 13px; font-weight: 700; }
 
-        /* Success Overlay */
         .success-overlay { position: fixed; inset: 0; background: rgba(10,14,39,0.95); backdrop-filter: blur(10px); z-index: 1000; display: none; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 30px; }
         .success-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
         .success-icon { width: 100px; height: 100px; border-radius: 50%; background: rgba(16,185,129,0.15); border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; font-size: 44px; color: #10b981; animation: successPop 0.5s cubic-bezier(0.16,1,0.3,1); }
@@ -234,18 +242,26 @@
                 <div class="header-spacer"></div>
             </div>
 
-            <!-- Balance Card - SAME as home.html -->
             <div class="balance-card">
                 <div class="bc-label"><i class="fas fa-wallet"></i> Available Balance <span class="usd-tag">USD</span></div>
                 <div class="bc-amount" id="availBalance">$0.00</div>
                 <div class="bc-note">Swap fee: 1% per transaction</div>
             </div>
 
-            <!-- Asset Selector -->
+            <!-- ✅ LOCK-UP WARNING -->
+            <div class="lockup-warning" id="lockupWarning">
+                <div class="lw-header">
+                    <i class="fas fa-lock"></i>
+                    <span>Lock-up Period Active</span>
+                </div>
+                <div class="lw-body">
+                    Your account is <strong id="accountAgeDisplay">0 days</strong> old. Swapping BNB incurs a <strong>25% lock-up fee</strong> until your account reaches <strong>31 days</strong>. After 31 days, only 1% fee applies.
+                </div>
+            </div>
+
             <div class="section-title"><i class="fas fa-coins"></i> Select Asset to Swap</div>
             <div class="asset-selector" id="assetSelector"></div>
 
-            <!-- Swap Card -->
             <div class="swap-card">
                 <div class="swap-box">
                     <div class="swap-box-header">
@@ -282,7 +298,6 @@
                 </div>
             </div>
 
-            <!-- Fee Breakdown -->
             <div class="fee-breakdown" id="feeBreakdown" style="display:none;">
                 <div class="fb-title"><i class="fas fa-receipt"></i> Swap Summary</div>
                 <div class="fee-row">
@@ -292,6 +307,11 @@
                 <div class="fee-row">
                     <span class="fr-label"><i class="fas fa-percentage"></i> Swap Fee (1%)</span>
                     <span class="fr-value" id="fbFee" style="color:#ef4444;">-$0.00</span>
+                </div>
+                <!-- ✅ LOCK-UP FEE ROW -->
+                <div class="fee-row" id="lockupFeeRow" style="display:none;">
+                    <span class="fr-label"><i class="fas fa-lock"></i> Lock-up Fee (<span id="lockupFeePercent">25</span>%)</span>
+                    <span class="fr-value" id="fbLockupFee" style="color:#ef4444;">-$0.00</span>
                 </div>
                 <div class="fee-row">
                     <span class="fr-label"><i class="fas fa-exchange-alt"></i> Rate</span>
@@ -333,7 +353,6 @@
         <a href="home.html" class="back-home">Back to Home</a>
     </div>
 
-    <!-- Classic script: UI logic -->
     <script>
         const SWAP_ASSETS = [
             { key: 'usdt', name: 'USDT', symbol: 'USDT', chain: 'Tron Network (TRC20)', logo: 'https://assets.coingecko.com/coins/images/325/large/Tether.png', price: 1.0001 },
@@ -350,6 +369,8 @@
         window.currentBalance = 0;
         window.selectedFrom = 'usdt';
         window.selectedTo = 'trx';
+        window.accountAgeDays = 999; // Default: old enough (no lock-up)
+        window.accountCreatedAt = null;
 
         const urlParams = new URLSearchParams(window.location.search);
         const preFrom = urlParams.get('from');
@@ -405,6 +426,40 @@
             document.getElementById('toBalanceDisplay').textContent = toHolding.toFixed(4) + ' ' + window.selectedTo.toUpperCase();
         }
 
+        // ✅ CHECK LOCK-UP STATUS
+        function checkLockupStatus() {
+            const warning = document.getElementById('lockupWarning');
+            if (!window.accountCreatedAt) {
+                warning.classList.remove('show');
+                return;
+            }
+
+            const created = new Date(window.accountCreatedAt);
+            const now = new Date();
+            const diffMs = now - created;
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            window.accountAgeDays = diffDays;
+
+            document.getElementById('accountAgeDisplay').textContent = diffDays + ' days';
+
+            // Show warning if account is less than 31 days old
+            if (diffDays < 31) {
+                warning.classList.add('show');
+            } else {
+                warning.classList.remove('show');
+            }
+        }
+
+        // ✅ GET LOCK-UP FEE PERCENTAGE
+        function getLockupFeePercent() {
+            // Only apply to BNB swaps
+            if (window.selectedFrom !== 'bnb' && window.selectedTo !== 'bnb') {
+                return 0;
+            }
+            // 25% if less than 31 days, 1% if 31+ days
+            return window.accountAgeDays < 31 ? 25 : 1;
+        }
+
         function calculateSwap() {
             const amount = parseFloat(document.getElementById('fromAmount').value);
             const breakdown = document.getElementById('feeBreakdown');
@@ -417,11 +472,30 @@
             const fromPrice = window.assetPrices[window.selectedFrom];
             const toPrice = window.assetPrices[window.selectedTo];
             const amountUSD = amount * fromPrice;
-            const fee = amountUSD * 0.01;
-            const receiveUSD = amountUSD - fee;
+
+            // Standard 1% swap fee
+            const swapFee = amountUSD * 0.01;
+
+            // ✅ Lock-up fee (only for BNB)
+            const lockupFeePercent = getLockupFeePercent();
+            const lockupFee = amountUSD * (lockupFeePercent / 100);
+
+            const receiveUSD = amountUSD - swapFee - lockupFee;
             const receiveAmount = receiveUSD / toPrice;
+
             document.getElementById('fbSend').textContent = amount.toFixed(4) + ' ' + window.selectedFrom.toUpperCase();
-            document.getElementById('fbFee').textContent = '-$' + fee.toFixed(2);
+            document.getElementById('fbFee').textContent = '-$' + swapFee.toFixed(2);
+
+            // ✅ Show/hide lock-up fee row
+            const lockupFeeRow = document.getElementById('lockupFeeRow');
+            if (lockupFeePercent > 0) {
+                lockupFeeRow.style.display = 'flex';
+                document.getElementById('lockupFeePercent').textContent = lockupFeePercent;
+                document.getElementById('fbLockupFee').textContent = '-$' + lockupFee.toFixed(2);
+            } else {
+                lockupFeeRow.style.display = 'none';
+            }
+
             document.getElementById('fbRate').textContent = '1 ' + window.selectedFrom.toUpperCase() + ' = ' + (fromPrice / toPrice).toFixed(4) + ' ' + window.selectedTo.toUpperCase();
             document.getElementById('fbReceive').textContent = receiveAmount.toFixed(4) + ' ' + window.selectedTo.toUpperCase();
             toInput.value = receiveAmount.toFixed(4);
@@ -499,13 +573,13 @@
         window.refreshSwapUI = function() {
             renderAssetSelector();
             updateAssetDisplay();
+            checkLockupStatus(); // ✅ Check lock-up on every refresh
         };
 
         renderAssetSelector();
         updateAssetDisplay();
     </script>
 
-    <!-- Module script: Firebase -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -526,10 +600,8 @@
 
         let currentUser = null;
 
-        // ✅ SAME PRICES AS HOME.HTML
         const PRICES = { usdt: 1.0001, trx: 0.3002, eth: 3245.62, sol: 142.58, bnb: 562.87 };
 
-        // ✅ SAME COMPUTE FUNCTION AS HOME.HTML
         function computeBalance(h) {
             return (h.usdt * PRICES.usdt) + (h.trx * PRICES.trx) + (h.eth * PRICES.eth) + (h.sol * PRICES.sol) + (h.bnb * PRICES.bnb);
         }
@@ -555,7 +627,6 @@
                     const data = snap.data();
                     const h = data.holdings || {};
 
-                    // ✅ SAME HOLDINGS READING AS HOME.HTML
                     window.currentHoldings = {
                         usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
                         trx: parseFloat(h.trx ?? h.TRX ?? 0),
@@ -564,19 +635,23 @@
                         bnb: parseFloat(h.bnb ?? h.BNB ?? 0)
                     };
 
-                    // ✅ BALANCE = COMPUTED FROM HOLDINGS (SAME AS HOME)
                     window.currentBalance = computeBalance(window.currentHoldings);
 
                     document.getElementById('availBalance').textContent = '$' + window.currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+                    // ✅ STORE ACCOUNT CREATION DATE
+                    if (data.createdAt) {
+                        window.accountCreatedAt = data.createdAt;
+                    }
+
                     console.log('📊 Swap - Holdings:', window.currentHoldings, '→ Balance: $' + window.currentBalance.toFixed(2));
+                    console.log('📅 Account created:', window.accountCreatedAt, '→ Age:', window.accountAgeDays, 'days');
 
                     if (typeof window.refreshSwapUI === 'function') window.refreshSwapUI();
                 }
             });
         }
 
-        // ✅ FIXED: Save swap transaction to Firestore so it shows in history.html
         window.submitSwap = async function() {
             if (!currentUser) { window.showMessage('Please login first.', 'error'); return; }
 
@@ -593,8 +668,16 @@
             const fromPrice = PRICES[fromAsset];
             const toPrice = PRICES[toAsset];
             const amountUSD = amount * fromPrice;
-            const fee = amountUSD * 0.01;
-            const receiveAmount = (amountUSD - fee) / toPrice;
+
+            // Standard 1% swap fee
+            const swapFee = amountUSD * 0.01;
+
+            // ✅ Lock-up fee (only for BNB)
+            const lockupFeePercent = window.getLockupFeePercent();
+            const lockupFee = amountUSD * (lockupFeePercent / 100);
+
+            const receiveUSD = amountUSD - swapFee - lockupFee;
+            const receiveAmount = receiveUSD / toPrice;
 
             const btn = document.getElementById('submitBtn');
             btn.disabled = true;
@@ -606,7 +689,6 @@
                 newHoldings[fromAsset] = (newHoldings[fromAsset] || 0) - amount;
                 newHoldings[toAsset] = (newHoldings[toAsset] || 0) + receiveAmount;
 
-                // ✅ NEW: Save swap transaction to 'swaps' collection for history.html
                 await addDoc(collection(db, 'swaps'), {
                     userId: currentUser.uid,
                     email: currentUser.email,
@@ -615,14 +697,15 @@
                     toAsset: toAsset.toUpperCase(),
                     amount: amount,
                     receiveAmount: receiveAmount,
-                    fee: fee,
-                    feeUSD: fee,
+                    fee: swapFee,
+                    lockupFee: lockupFee,
+                    lockupFeePercent: lockupFeePercent,
+                    feeUSD: swapFee + lockupFee,
                     network: 'Internal',
-                    status: 'approved',  // ✅ Swaps are always successful immediately
+                    status: 'approved',
                     createdAt: serverTimestamp()
                 });
 
-                // ✅ ONLY UPDATE HOLDINGS - DO NOT TOUCH BALANCE FIELD
                 await updateDoc(userRef, {
                     holdings: newHoldings
                 });
