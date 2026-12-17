@@ -19,7 +19,6 @@
         .period-btn { padding: 8px 16px; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 10px; color: #818cf8; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; }
         .period-btn:hover { background: rgba(99, 102, 241, 0.25); }
 
-        /* ✅ SIGNAL SECTION — compact, moved below chart */
         .signal-section { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 14px; margin-bottom: 14px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         .signal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -30,20 +29,16 @@
         .mode-badge.weak { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
         .mode-badge.ended { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
         .mode-badge.invalid { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-        /* ✅ NEW: used badge state */
         .mode-badge.used { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
         @keyframes pulseBadge { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } }
         .signal-input-row { display: flex; gap: 8px; }
-        /* ✅ SHRUNK input */
         .signal-input { flex: 1; padding: 10px 12px; background: rgba(0, 0, 0, 0.3); border: 1.5px solid rgba(99, 102, 241, 0.2); border-radius: 9px; color: #ffffff; font-size: 12px; font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: 1px; transition: all 0.3s; outline: none; }
         .signal-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
         .signal-input::placeholder { color: rgba(165, 180, 252, 0.3); font-weight: 400; letter-spacing: 0; }
         .signal-input:disabled { opacity: 0.4; }
-        /* ✅ SHRUNK button */
         .signal-btn { padding: 10px 16px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; border-radius: 9px; color: white; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; white-space: nowrap; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
         .signal-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4); }
         .signal-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; background: rgba(99, 102, 241, 0.3); }
-        /* ✅ NEW: one-time use hint */
         .signal-hint { margin-top: 9px; display: flex; align-items: center; gap: 6px; color: rgba(165, 180, 252, 0.4); font-size: 10px; font-weight: 500; }
         .signal-hint i { color: #818cf8; font-size: 9px; }
         .signal-hint .lock { color: #f59e0b; }
@@ -131,7 +126,6 @@
         .nmodal-box::before { content: ''; position: absolute; top: -60%; left: -60%; width: 220%; height: 120%; background: radial-gradient(ellipse, var(--nm-glow, rgba(245,158,11,0.12)), transparent 60%); pointer-events: none; }
         .nmodal-box.success { --nm-glow: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); }
         .nmodal-box.warning { --nm-glow: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.3); }
-        /* ✅ NEW: used modal styling */
         .nmodal-box.used { --nm-glow: rgba(148,163,184,0.14); border-color: rgba(148,163,184,0.3); }
         .nm-icon-wrap { width: 76px; height: 76px; margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center; }
         .nm-icon-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--nm-accent, #f59e0b); opacity: 0.35; animation: ringPulse 2s infinite; }
@@ -161,7 +155,6 @@
         .nm-btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 14px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; letter-spacing: 0.3px; }
         .nm-btn.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1200; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); }
         .nm-btn.ok { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4); }
-        /* ✅ NEW: used button style */
         .nm-btn.gray { background: linear-gradient(135deg, #475569, #334155); color: #e2e8f0; box-shadow: 0 8px 24px rgba(71, 85, 105, 0.35); }
         .nm-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
         .nm-btn:active { transform: translateY(0) scale(0.98); }
@@ -222,7 +215,6 @@
                 </div>
             </div>
 
-            <!-- ✅ SIGNAL SECTION — MOVED BELOW CHART, compact size -->
             <div class="signal-section">
                 <div class="signal-header">
                     <div class="signal-title"><i class="fas fa-bolt"></i> Signal Code</div>
@@ -358,7 +350,6 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
-        // ⭐ VALIDATE SIGNAL CODE FROM FIRESTORE (with single-use check)
         window.validateSignalCode = async function(code) {
             try {
                 const ref = doc(db, 'signalCodes', code);
@@ -367,7 +358,6 @@
                     return { valid: false, reason: 'invalid' };
                 }
                 const data = snap.data();
-                // ✅ SINGLE-USE CHECK: kung nagamit na, i-reject
                 if (data.used === true) {
                     return { valid: false, reason: 'already_used', usedBy: data.usedBy || null, usedAt: data.usedAt || null };
                 }
@@ -381,7 +371,6 @@
             }
         };
 
-        // ⭐ MARK CODE AS USED (one-time redemption)
         window.markCodeUsed = async function(code) {
             let uid = null;
             if (auth.currentUser) uid = auth.currentUser.uid;
@@ -403,7 +392,6 @@
             }
         };
 
-        // ⭐ ADD PROFIT TO BNB
         window.addProfitToBnb = async function(profitBnbAmount) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -423,7 +411,6 @@
             } catch (e) { console.error('[Firebase] addProfit error:', e); return false; }
         };
 
-        // ⭐ SINGLE SAVE — OVERWRITE previous signal result (hindi append)
         window.saveSignalResult = async function(result) {
             let uid = null;
             const stored = localStorage.getItem('noisyCoinUser');
@@ -505,7 +492,6 @@
         const MIN_BNB_USD = 50;
         const SESSION_KEY = 'noisyCoinTradingSession';
 
-        // ⭐ RANDOM PROFIT BETWEEN 0.20% AND 2.00%
         const MIN_PROFIT_PERCENT = 0.20;
         const MAX_PROFIT_PERCENT = 2.00;
 
@@ -759,7 +745,7 @@
             });
         }
 
-        // ⭐ EXECUTE SIGNAL — validate + single-use enforcement
+        // ⭐ EXECUTE SIGNAL — validate + single-use enforcement WITH ERROR HANDLING
         async function executeSignal() {
             if (sessionActive) return;
 
@@ -792,7 +778,6 @@
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
 
-                // ✅ ALREADY USED — special design
                 if (validation.reason === 'already_used') {
                     badge.textContent = 'ALREADY USED';
                     badge.className = 'mode-badge used';
@@ -811,7 +796,6 @@
                     return;
                 }
 
-                // INVALID / NOT ACTIVE
                 badge.textContent = 'INVALID';
                 badge.className = 'mode-badge invalid';
                 const reasonMap = {
@@ -833,7 +817,6 @@
                 return;
             }
 
-            // ⭐ VALID CODE — proceed
             const bnbUsd = getBnbUsd();
             if (bnbUsd < MIN_BNB_USD) {
                 btn.disabled = false;
@@ -852,9 +835,31 @@
                 return;
             }
 
-            // ✅ MARK CODE AS USED IMMEDIATELY (single-use enforcement)
+            // ✅ MARK CODE AS USED — with error handling (THE FIX!)
+            let markedSuccess = false;
             if (typeof window.markCodeUsed === 'function') {
-                await window.markCodeUsed(code);
+                markedSuccess = await window.markCodeUsed(code);
+            }
+
+            // ❌ Kung hindi na-mark as used, ibig sabihin ay used na — i-stop ang session!
+            if (!markedSuccess) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
+                badge.textContent = 'ALREADY USED';
+                badge.className = 'mode-badge used';
+                showModal({
+                    type: 'used',
+                    icon: 'fa-ban',
+                    title: 'Code Already Used',
+                    msg: 'This signal code has already been redeemed. Each code can only be used once.',
+                    rows: [
+                        { k: 'Code Entered', v: code, cls: 'muted' },
+                        { k: 'Status', v: '✕ Already Redeemed', cls: 'bad' }
+                    ],
+                    btnText: 'Got it',
+                    tip: 'Contact admin to get a fresh signal code.'
+                });
+                return;  // 🛑 STOP — hindi magsisimula ang session!
             }
 
             decideProfitPercent();
