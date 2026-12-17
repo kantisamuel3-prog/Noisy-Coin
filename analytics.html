@@ -307,7 +307,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, updateDoc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, getDoc, getDocFromServer, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -350,18 +350,22 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
+        // ✅ Tolerant boolean check (tumatanggap ng true o "true")
+        function isTrue(v) { return v === true || v === 'true'; }
+
+        // ✅ FORCE SERVER READ — walang stale cache
         window.validateSignalCode = async function(code) {
             try {
                 const ref = doc(db, 'signalCodes', code);
-                const snap = await getDoc(ref);
+                const snap = await getDocFromServer(ref);
                 if (!snap.exists()) {
                     return { valid: false, reason: 'invalid' };
                 }
                 const data = snap.data();
-                if (data.used === true) {
-                    return { valid: false, reason: 'already_used', usedBy: data.usedBy || null, usedAt: data.usedAt || null };
+                if (isTrue(data.used)) {
+                    return { valid: false, reason: 'already_used' };
                 }
-                if (data.active !== true) {
+                if (!isTrue(data.active)) {
                     return { valid: false, reason: 'not_active' };
                 }
                 return { valid: true };
@@ -371,6 +375,7 @@
             }
         };
 
+        // ✅ ATOMIC TRANSACTION — check + mark used sa isang operation
         window.markCodeUsed = async function(code) {
             let uid = null;
             if (auth.currentUser) uid = auth.currentUser.uid;
@@ -379,16 +384,25 @@
                 if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
             }
             try {
-                await updateDoc(doc(db, 'signalCodes', code), {
-                    used: true,
-                    usedBy: uid || 'unknown',
-                    usedAt: serverTimestamp()
+                const ref = doc(db, 'signalCodes', code);
+                const outcome = await runTransaction(db, async (tx) => {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists()) return { ok: false, reason: 'invalid' };
+                    const data = snap.data();
+                    if (isTrue(data.used)) return { ok: false, reason: 'already_used' };
+                    if (!isTrue(data.active)) return { ok: false, reason: 'not_active' };
+                    tx.update(ref, {
+                        used: true,
+                        usedBy: uid || 'unknown',
+                        usedAt: serverTimestamp()
+                    });
+                    return { ok: true };
                 });
-                console.log('[Firebase] Signal code marked as USED:', code);
-                return true;
+                console.log('[Firebase] markCodeUsed result:', outcome);
+                return outcome;
             } catch (e) {
-                console.error('[Firebase] markCodeUsed error:', e);
-                return false;
+                console.error('[Firebase] markCodeUsed transaction error:', e.code, e.message);
+                return { ok: false, reason: 'permission_denied', detail: e.code };
             }
         };
 
@@ -745,7 +759,7 @@
             });
         }
 
-        // ⭐ EXECUTE SIGNAL — validate + single-use enforcement WITH ERROR HANDLING
+        // ⭐ EXECUTE SIGNAL — validate + atomic single-use enforcement
         async function executeSignal() {
             if (sessionActive) return;
 
@@ -835,31 +849,60 @@
                 return;
             }
 
-            // ✅ MARK CODE AS USED — with error handling (THE FIX!)
-            let markedSuccess = false;
+            // ✅ ATOMIC MARK-AS-USED — hiwalay ang "already used" sa "permission error"
+            let markResult = { ok: false, reason: 'error' };
             if (typeof window.markCodeUsed === 'function') {
-                markedSuccess = await window.markCodeUsed(code);
+                markResult = await window.markCodeUsed(code);
             }
 
-            // ❌ Kung hindi na-mark as used, ibig sabihin ay used na — i-stop ang session!
-            if (!markedSuccess) {
+            if (!markResult.ok) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-bolt"></i> Execute';
-                badge.textContent = 'ALREADY USED';
-                badge.className = 'mode-badge used';
-                showModal({
-                    type: 'used',
-                    icon: 'fa-ban',
-                    title: 'Code Already Used',
-                    msg: 'This signal code has already been redeemed. Each code can only be used once.',
-                    rows: [
-                        { k: 'Code Entered', v: code, cls: 'muted' },
-                        { k: 'Status', v: '✕ Already Redeemed', cls: 'bad' }
-                    ],
-                    btnText: 'Got it',
-                    tip: 'Contact admin to get a fresh signal code.'
-                });
-                return;  // 🛑 STOP — hindi magsisimula ang session!
+
+                if (markResult.reason === 'already_used') {
+                    badge.textContent = 'ALREADY USED';
+                    badge.className = 'mode-badge used';
+                    showModal({
+                        type: 'used', icon: 'fa-ban',
+                        title: 'Code Already Used',
+                        msg: 'This signal code has already been redeemed. Each code can only be used once.',
+                        rows: [
+                            { k: 'Code Entered', v: code, cls: 'muted' },
+                            { k: 'Status', v: '✕ Already Redeemed', cls: 'bad' }
+                        ],
+                        btnText: 'Got it',
+                        tip: 'Contact admin to get a fresh signal code.'
+                    });
+                } else if (markResult.reason === 'permission_denied') {
+                    badge.textContent = 'ERROR';
+                    badge.className = 'mode-badge invalid';
+                    showModal({
+                        type: 'warning', icon: 'fa-shield-halved',
+                        title: 'Security Rules Not Updated',
+                        msg: 'Firestore rules are blocking the code redemption. The admin must publish the updated rules.',
+                        rows: [
+                            { k: 'Code Entered', v: code, cls: 'muted' },
+                            { k: 'Error', v: 'permission-denied', cls: 'bad' }
+                        ],
+                        btnText: 'OK',
+                        tip: 'Fix: Firebase Console → Firestore → Rules → paste the new rules → Publish.'
+                    });
+                } else {
+                    badge.textContent = 'INVALID';
+                    badge.className = 'mode-badge invalid';
+                    showModal({
+                        type: 'warning', icon: 'fa-circle-xmark',
+                        title: 'Cannot Redeem Code',
+                        msg: 'The code could not be redeemed. It may no longer exist or is inactive.',
+                        rows: [
+                            { k: 'Code Entered', v: code, cls: 'bad' },
+                            { k: 'Status', v: markResult.reason || 'unknown', cls: 'bad' }
+                        ],
+                        btnText: 'OK',
+                        tip: 'Contact admin to get a fresh signal code.'
+                    });
+                }
+                return;
             }
 
             decideProfitPercent();
