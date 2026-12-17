@@ -61,7 +61,6 @@
         .section-title { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
         .section-title i { color: #818cf8; font-size: 11px; }
 
-        /* ✅ EQUAL-WIDTH GRID — lahat ng 5 cards kumakabit, walang scroll/cut */
         .asset-selector { display: flex; gap: 6px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; padding: 8px 0 4px; }
         .asset-option {
             flex: 1 1 0;
@@ -85,51 +84,85 @@
         .asset-option .ao-name { color: #fff; font-size: 11px; font-weight: 700; }
         .asset-option .ao-sub { color: rgba(165,180,252,0.5); font-size: 9px; }
 
-        .asset-option .ao-usd { color: #10b981; font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        /* ✅ WHITE dollars na (hindi green) */
+        .asset-option .ao-usd { color: #ffffff; font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-        /* ✅ FEE BADGE — nasa LOOB ng card (hindi na ma-clip) */
+        /* ✅ FEE BADGE — shine sweep + glow pulse */
         .fee-badge {
             position: absolute;
             top: 4px;
             right: 4px;
             font-size: 8px;
             font-weight: 800;
-            padding: 1px 6px;
+            padding: 2px 7px;
             border-radius: 8px;
             letter-spacing: 0.3px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.4);
             animation: badgePop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+            overflow: hidden;
         }
-        .fee-badge.warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1200; }
+        .fee-badge.warn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #1a1200;
+            animation: badgePop 0.4s cubic-bezier(0.34,1.56,0.64,1), badgePulse 1.6s ease-in-out 0.5s infinite;
+        }
         .fee-badge.ok { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+        .fee-badge::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+            animation: badgeShine 2.2s ease-in-out 0.8s infinite;
+        }
         @keyframes badgePop { 0% { transform: scale(0); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+        @keyframes badgeShine { 0% { left: -100%; } 45%,100% { left: 140%; } }
+        @keyframes badgePulse {
+            0%,100% { box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 0 0 rgba(245,158,11,0.5); }
+            50% { box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 12px 2px rgba(245,158,11,0.45); }
+        }
 
-        /* ✅ TOOLTIP — LAGING NASA GITNA ng screen */
+        /* ✅ TOOLTIP — premium animated design, nasa gitna */
         .bnb-tooltip {
             position: fixed;
             z-index: 999;
             left: 50%;
-            transform: translateX(-50%) translateY(8px);
-            background: linear-gradient(160deg, #1a1f4a, #0f1338);
-            border: 1px solid rgba(245,158,11,0.45);
-            border-radius: 12px;
-            padding: 10px 16px;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 20px rgba(245,158,11,0.12);
+            transform: translateX(-50%) translateY(10px) scale(0.92);
+            background: linear-gradient(160deg, #1e2456, #101438);
+            border: 1px solid rgba(245,158,11,0.5);
+            border-radius: 14px;
+            padding: 12px 18px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 24px rgba(245,158,11,0.18), inset 0 1px 0 rgba(255,255,255,0.08);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16,1,0.3,1);
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
             white-space: nowrap;
             max-width: 92vw;
         }
-        .bnb-tooltip.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        .bnb-tooltip.ok { border-color: rgba(16,185,129,0.45); box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 20px rgba(16,185,129,0.12); }
-        .bnb-tooltip .bt-row { display: flex; align-items: center; gap: 7px; font-size: 11px; color: rgba(199,210,254,0.85); }
-        .bnb-tooltip .bt-row i { font-size: 12px; color: #f59e0b; }
-        .bnb-tooltip.ok .bt-row i { color: #10b981; }
-        .bnb-tooltip .bt-row b { color: #fff; font-weight: 800; }
-        .bnb-tooltip .bt-sep { color: rgba(165,180,252,0.35); }
+        .bnb-tooltip.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+        .bnb-tooltip.ok { border-color: rgba(16,185,129,0.5); box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 24px rgba(16,185,129,0.18), inset 0 1px 0 rgba(255,255,255,0.08); }
+        .bnb-tooltip .bt-row { display: flex; align-items: center; gap: 12px; }
+        .bnb-tooltip .bt-icon {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(245,158,11,0.15);
+            border: 1px solid rgba(245,158,11,0.4);
+            display: flex; align-items: center; justify-content: center;
+            color: #fbbf24; font-size: 14px; flex-shrink: 0;
+            animation: btIconPulse 1.5s ease-in-out infinite;
+        }
+        .bnb-tooltip.ok .bt-icon { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: #10b981; animation: none; }
+        @keyframes btIconPulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.35); }
+            50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); }
+        }
+        .bnb-tooltip .bt-main { font-size: 12px; color: rgba(226,232,240,0.95); font-weight: 600; }
+        .bnb-tooltip .bt-main b { color: #fff; font-weight: 800; }
         .bnb-tooltip .bt-fee { font-weight: 800; color: #fbbf24; }
         .bnb-tooltip.ok .bt-fee { color: #10b981; }
+        .bnb-tooltip .bt-sub { font-size: 10px; color: rgba(165,180,252,0.55); margin-top: 3px; }
+        .bnb-tooltip .bt-progress { width: 160px; height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+        .bnb-tooltip .bt-progress-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); border-radius: 4px; transition: width 0.6s ease; box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+        .bnb-tooltip.ok .bt-progress-fill { background: linear-gradient(90deg, #10b981, #34d399); box-shadow: 0 0 8px rgba(16,185,129,0.5); }
 
         .swap-card {
             background: rgba(255,255,255,0.04);
@@ -151,8 +184,9 @@
         .swap-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .swap-box-label { color: rgba(165,180,252,0.6); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
         .swap-box-balance { color: rgba(165,180,252,0.5); font-size: 11px; }
-        .swap-box-balance span { color: #10b981; font-weight: 700; cursor: pointer; }
-        .swap-box-balance span:hover { color: #34d399; }
+        /* ✅ WHITE dollars na (hindi green) */
+        .swap-box-balance span { color: #ffffff; font-weight: 700; cursor: pointer; }
+        .swap-box-balance span:hover { color: #a5b4fc; }
         .swap-input-row { display: flex; align-items: center; gap: 10px; }
         .swap-input {
             flex: 1;
@@ -260,7 +294,8 @@
         .modal-asset-item .mai-info { flex: 1; }
         .modal-asset-item .mai-name { color: #fff; font-size: 14px; font-weight: 600; }
         .modal-asset-item .mai-chain { color: rgba(165,180,252,0.5); font-size: 11px; }
-        .modal-asset-item .mai-balance { color: #10b981; font-size: 13px; font-weight: 700; }
+        /* ✅ WHITE dollars na (hindi green) */
+        .modal-asset-item .mai-balance { color: #ffffff; font-size: 13px; font-weight: 700; }
 
         .success-overlay { position: fixed; inset: 0; background: rgba(10,14,39,0.95); backdrop-filter: blur(10px); z-index: 1000; display: none; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 30px; }
         .success-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
@@ -438,7 +473,6 @@
             return '$' + (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        // ✅ GET LOCK-UP FEE PERCENTAGE — BNB-OUT ONLY
         function getLockupFeePercent() {
             if (window.selectedFrom === 'bnb' && window.accountAgeDays < 31) return 25;
             return 0;
@@ -462,12 +496,10 @@
                     document.getElementById('fromAmount').value = '';
                     renderAssetSelector();
                     updateAssetDisplay();
-                    // ✅ KUNG BNB — mag-show ng fee tooltip
                     if (asset.key === 'bnb') showBnbTooltip();
                     else hideBnbTooltip();
                 };
 
-                // ✅ FEE BADGE para sa BNB card (nasa LOOB)
                 let feeBadge = '';
                 if (asset.key === 'bnb' && window.accountCreatedAt) {
                     const pct = window.accountAgeDays < 31 ? 25 : 1;
@@ -484,26 +516,31 @@
             });
         }
 
-        // ✅ BNB FEE TOOLTIP — nasa GITNA ng screen (CSS ang nagce-center)
+        // ✅ PREMIUM TOOLTIP — may icon, days-left text, at progress bar
         function showBnbTooltip() {
             const tip = document.getElementById('bnbTooltip');
             const days = window.accountAgeDays >= 999 ? '—' : window.accountAgeDays;
             const pct = window.accountAgeDays < 31 ? 25 : 1;
             const warn = pct === 25;
+            const left = Math.max(0, 31 - window.accountAgeDays);
+            const progress = Math.min(100, Math.round((window.accountAgeDays / 31) * 100));
             tip.className = 'bnb-tooltip show ' + (warn ? 'warn' : 'ok');
             tip.innerHTML = `
                 <div class="bt-row">
-                    <i class="fas ${warn ? 'fa-lock' : 'fa-circle-check'}"></i>
-                    <span><b>${days} days</b> old</span>
-                    <span class="bt-sep">·</span>
-                    <span class="bt-fee">${pct}% fee</span>
+                    <span class="bt-icon"><i class="fas ${warn ? 'fa-lock' : 'fa-circle-check'}"></i></span>
+                    <div class="bt-text">
+                        <div class="bt-main"><b>${days} days</b> old · <span class="bt-fee">${pct}% fee</span></div>
+                        ${warn
+                            ? `<div class="bt-sub">${left} day${left === 1 ? '' : 's'} left until fee drops to 1%</div>
+                               <div class="bt-progress"><div class="bt-progress-fill" style="width:${progress}%"></div></div>`
+                            : `<div class="bt-sub">Lock-up period complete — standard 1% fee only</div>`}
+                    </div>
                 </div>
             `;
-            // ✅ I-position lang ang TOP; ang LEFT ay nasa CSS (50% center)
             const row = document.getElementById('assetSelector').getBoundingClientRect();
             tip.style.top = (row.bottom + 12) + 'px';
             clearTimeout(tooltipTimer);
-            tooltipTimer = setTimeout(hideBnbTooltip, 3500);
+            tooltipTimer = setTimeout(hideBnbTooltip, 4000);
         }
         function hideBnbTooltip() {
             const tip = document.getElementById('bnbTooltip');
@@ -760,8 +797,6 @@
             const amountUSD = amount * fromPrice;
 
             const swapFee = amountUSD * 0.01;
-
-            // ✅ Lock-up fee: 25% lang kapag FROM BNB at < 31 days
             const lockupFeePercent = (fromAsset === 'bnb' && window.accountAgeDays < 31) ? 25 : 0;
             const lockupFee = amountUSD * (lockupFeePercent / 100);
 
