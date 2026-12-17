@@ -252,10 +252,10 @@
             <div class="lockup-warning" id="lockupWarning">
                 <div class="lw-header">
                     <i class="fas fa-lock"></i>
-                    <span>Lock-up Period Active</span>
+                    <span>BNB Lock-up Period Active</span>
                 </div>
                 <div class="lw-body">
-                    Your account is <strong id="accountAgeDisplay">0 days</strong> old. Swapping BNB incurs a <strong>25% lock-up fee</strong> until your account reaches <strong>31 days</strong>. After 31 days, only 1% fee applies.
+                    Your account is <strong id="accountAgeDisplay">0 days</strong> old. Swapping <strong>BNB to other assets</strong> incurs a <strong>25% lock-up fee</strong> until your account reaches <strong>31 days</strong>. Buying BNB (from other assets) only has 1% fee.
                 </div>
             </div>
 
@@ -369,7 +369,7 @@
         window.currentBalance = 0;
         window.selectedFrom = 'usdt';
         window.selectedTo = 'trx';
-        window.accountAgeDays = 999; // Default: old enough (no lock-up)
+        window.accountAgeDays = 999;
         window.accountCreatedAt = null;
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -442,22 +442,22 @@
 
             document.getElementById('accountAgeDisplay').textContent = diffDays + ' days';
 
-            // Show warning if account is less than 31 days old
-            if (diffDays < 31) {
+            // Show warning if account is less than 31 days old AND user is swapping FROM BNB
+            if (diffDays < 31 && window.selectedFrom === 'bnb') {
                 warning.classList.add('show');
             } else {
                 warning.classList.remove('show');
             }
         }
 
-        // ✅ GET LOCK-UP FEE PERCENTAGE
+        // ✅ GET LOCK-UP FEE PERCENTAGE — BNB-OUT ONLY
         function getLockupFeePercent() {
-            // Only apply to BNB swaps
-            if (window.selectedFrom !== 'bnb' && window.selectedTo !== 'bnb') {
-                return 0;
+            // ✅ 25% fee ONLY kapag FROM BNB at account < 31 days
+            // Kapag TO BNB (buying BNB) — 0% lock-up fee (1% swap fee lang)
+            if (window.selectedFrom === 'bnb' && window.accountAgeDays < 31) {
+                return 25;
             }
-            // 25% if less than 31 days, 1% if 31+ days
-            return window.accountAgeDays < 31 ? 25 : 1;
+            return 0;
         }
 
         function calculateSwap() {
@@ -476,7 +476,7 @@
             // Standard 1% swap fee
             const swapFee = amountUSD * 0.01;
 
-            // ✅ Lock-up fee (only for BNB)
+            // ✅ Lock-up fee (BNB-out only)
             const lockupFeePercent = getLockupFeePercent();
             const lockupFee = amountUSD * (lockupFeePercent / 100);
 
@@ -573,7 +573,7 @@
         window.refreshSwapUI = function() {
             renderAssetSelector();
             updateAssetDisplay();
-            checkLockupStatus(); // ✅ Check lock-up on every refresh
+            checkLockupStatus();
         };
 
         renderAssetSelector();
@@ -611,7 +611,7 @@
                 const stored = localStorage.getItem('noisyCoinUser');
                 if (!stored) { window.location.href = 'login.html'; return; }
                 const u = JSON.parse(stored);
-                currentUser = { uid: u.uid, email: u.email };
+                currentUser = { uid: u.uid, email: user?.email || u.email };
                 loadUserData(u.uid);
             } else {
                 currentUser = { uid: user.uid, email: user.email };
@@ -672,7 +672,7 @@
             // Standard 1% swap fee
             const swapFee = amountUSD * 0.01;
 
-            // ✅ Lock-up fee (only for BNB)
+            // ✅ Lock-up fee (BNB-out only)
             const lockupFeePercent = window.getLockupFeePercent();
             const lockupFee = amountUSD * (lockupFeePercent / 100);
 
@@ -703,6 +703,7 @@
                     feeUSD: swapFee + lockupFee,
                     network: 'Internal',
                     status: 'approved',
+                    accountAgeDays: window.accountAgeDays,
                     createdAt: serverTimestamp()
                 });
 
