@@ -60,41 +60,41 @@
 
         .section-title { color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
         .section-title i { color: #818cf8; font-size: 11px; }
-        .asset-selector { display: flex; gap: 8px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-        .asset-selector::-webkit-scrollbar { display: none; }
+
+        /* ✅ EQUAL-WIDTH GRID — lahat ng 5 cards kumakabit, walang scroll/cut */
+        .asset-selector { display: flex; gap: 6px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; padding: 8px 0 4px; }
         .asset-option {
-            flex: 0 0 auto;
-            padding: 12px 14px;
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 12px 4px 10px;
             background: rgba(255,255,255,0.04);
             border: 1.5px solid rgba(255,255,255,0.08);
             border-radius: 14px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             cursor: pointer;
             transition: all 0.3s;
-            min-width: 76px;
             position: relative;
         }
         .asset-option:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.3); transform: translateY(-2px); }
         .asset-option.active { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.5); box-shadow: 0 4px 20px rgba(99,102,241,0.2); }
-        .asset-option img { width: 32px; height: 32px; border-radius: 50%; transition: all 0.3s; }
+        .asset-option img { width: 28px; height: 28px; border-radius: 50%; transition: all 0.3s; }
         .asset-option.active img { transform: scale(1.1); }
-        .asset-option .ao-name { color: #fff; font-size: 12px; font-weight: 700; }
+        .asset-option .ao-name { color: #fff; font-size: 11px; font-weight: 700; }
         .asset-option .ao-sub { color: rgba(165,180,252,0.5); font-size: 9px; }
 
-        /* ✅ USD value sa cards */
-        .asset-option .ao-usd { color: #10b981; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .asset-option .ao-usd { color: #10b981; font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-        /* ✅ FEE BADGE sa BNB card */
+        /* ✅ FEE BADGE — nasa LOOB ng card (hindi na ma-clip) */
         .fee-badge {
             position: absolute;
-            top: -7px;
-            right: -7px;
-            font-size: 9px;
+            top: 4px;
+            right: 4px;
+            font-size: 8px;
             font-weight: 800;
-            padding: 2px 7px;
+            padding: 1px 6px;
             border-radius: 8px;
             letter-spacing: 0.3px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.4);
@@ -104,20 +104,22 @@
         .fee-badge.ok { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
         @keyframes badgePop { 0% { transform: scale(0); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
-        /* ✅ TOOLTIP kapag na-click ang BNB */
+        /* ✅ TOOLTIP — LAGING NASA GITNA ng screen */
         .bnb-tooltip {
             position: fixed;
             z-index: 999;
+            left: 50%;
+            transform: translateX(-50%) translateY(8px);
             background: linear-gradient(160deg, #1a1f4a, #0f1338);
             border: 1px solid rgba(245,158,11,0.45);
             border-radius: 12px;
-            padding: 10px 14px;
+            padding: 10px 16px;
             box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 20px rgba(245,158,11,0.12);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16,1,0.3,1);
-            transform: translateX(-50%) translateY(8px);
             white-space: nowrap;
+            max-width: 92vw;
         }
         .bnb-tooltip.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         .bnb-tooltip.ok { border-color: rgba(16,185,129,0.45); box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 20px rgba(16,185,129,0.12); }
@@ -441,7 +443,6 @@
             if (window.selectedFrom === 'bnb' && window.accountAgeDays < 31) return 25;
             return 0;
         }
-        // ✅ EXPOSE TO WINDOW (para magamit sa module script)
         window.getLockupFeePercent = getLockupFeePercent;
 
         function renderAssetSelector() {
@@ -462,11 +463,11 @@
                     renderAssetSelector();
                     updateAssetDisplay();
                     // ✅ KUNG BNB — mag-show ng fee tooltip
-                    if (asset.key === 'bnb') showBnbTooltip(item);
+                    if (asset.key === 'bnb') showBnbTooltip();
                     else hideBnbTooltip();
                 };
 
-                // ✅ FEE BADGE para sa BNB card
+                // ✅ FEE BADGE para sa BNB card (nasa LOOB)
                 let feeBadge = '';
                 if (asset.key === 'bnb' && window.accountCreatedAt) {
                     const pct = window.accountAgeDays < 31 ? 25 : 1;
@@ -483,8 +484,8 @@
             });
         }
 
-        // ✅ BNB FEE TOOLTIP
-        function showBnbTooltip(cardEl) {
+        // ✅ BNB FEE TOOLTIP — nasa GITNA ng screen (CSS ang nagce-center)
+        function showBnbTooltip() {
             const tip = document.getElementById('bnbTooltip');
             const days = window.accountAgeDays >= 999 ? '—' : window.accountAgeDays;
             const pct = window.accountAgeDays < 31 ? 25 : 1;
@@ -498,9 +499,9 @@
                     <span class="bt-fee">${pct}% fee</span>
                 </div>
             `;
-            const r = cardEl.getBoundingClientRect();
-            tip.style.left = (r.left + r.width / 2) + 'px';
-            tip.style.top = (r.bottom + 10) + 'px';
+            // ✅ I-position lang ang TOP; ang LEFT ay nasa CSS (50% center)
+            const row = document.getElementById('assetSelector').getBoundingClientRect();
+            tip.style.top = (row.bottom + 12) + 'px';
             clearTimeout(tooltipTimer);
             tooltipTimer = setTimeout(hideBnbTooltip, 3500);
         }
@@ -529,7 +530,6 @@
             const toAsset = SWAP_ASSETS.find(a => a.key === window.selectedTo);
             const fromHolding = window.currentHoldings[window.selectedFrom] || 0;
             const toHolding = window.currentHoldings[window.selectedTo] || 0;
-            // ✅ USD ang makikita sa balance lines
             document.getElementById('fromBalanceDisplay').textContent = fmtUSD(fromHolding * fromAsset.price);
             document.getElementById('toBalanceDisplay').textContent = fmtUSD(toHolding * toAsset.price);
         }
@@ -576,7 +576,6 @@
             const receiveUSD = amountUSD - swapFee - lockupFee;
             const receiveAmount = receiveUSD / toPrice;
 
-            // ✅ USD hint sa ilalim ng input
             usdHint.textContent = '≈ ' + fmtUSD(amountUSD);
 
             document.getElementById('fbSend').textContent = amount.toFixed(4) + ' ' + window.selectedFrom.toUpperCase();
