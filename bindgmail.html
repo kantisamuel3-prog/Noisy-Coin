@@ -126,7 +126,7 @@
         .info-card h4 { color: #fff; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
         .info-card p { color: rgba(165,180,252,0.6); font-size: 11px; line-height: 1.5; }
 
-        .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: none; align-items: center; gap: 10px; animation: slideUp 0.3s ease; }
+        .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: none; align-items: flex-start; gap: 10px; animation: slideUp 0.3s ease; }
         .message.show { display: flex; }
         .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
         .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
@@ -465,8 +465,12 @@
             onSnapshot(userRef, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
-                    currentGmail = data.recoveryEmail || data.gmail || null;
-                    updateUI();
+                    const newGmail = data.recoveryEmail || data.gmail || null;
+                    // ✅ I-update lang kung iba ang value (para hindi mag-flicker ang UI)
+                    if (newGmail !== currentGmail) {
+                        currentGmail = newGmail;
+                        updateUI();
+                    }
                 }
             });
         }
@@ -490,6 +494,7 @@
                 gmailInput.classList.add('valid');
                 gmailInput.classList.remove('invalid');
 
+                bindBtn.classList.remove('loading');
                 bindBtn.querySelector('.btn-text').innerHTML = '<i class="fas fa-lock"></i> Gmail Permanently Bound';
                 bindBtn.disabled = true;
 
@@ -507,6 +512,7 @@
                 gmailInput.disabled = false;
                 gmailInput.classList.remove('valid', 'invalid');
 
+                bindBtn.classList.remove('loading');
                 bindBtn.querySelector('.btn-text').innerHTML = '<i class="fas fa-link"></i> Bind Gmail';
                 bindBtn.disabled = false;
 
@@ -523,6 +529,7 @@
             const gmail = gmailInput.value.trim().toLowerCase();
 
             hint.className = 'input-hint';
+            document.getElementById('messageBox').className = 'message';
 
             if (!gmail) {
                 hint.className = 'input-hint error';
@@ -545,39 +552,70 @@
             document.getElementById('confirmOverlay').classList.add('show');
         };
 
+        // ✅ FIXED: Optimistic update + timeout safety + mas malinaw na error handling
         window.confirmBindGmail = async function() {
             if (!pendingGmail) return;
 
             const bindBtn = document.getElementById('bindBtn');
             const msg = document.getElementById('messageBox');
+            const gmail = pendingGmail;
 
             closeConfirmModal();
+            msg.className = 'message';
 
             bindBtn.classList.add('loading');
             bindBtn.disabled = true;
 
             try {
                 const userRef = doc(db, 'users', currentUser.uid);
-                await updateDoc(userRef, {
-                    recoveryEmail: pendingGmail,
-                    gmail: pendingGmail,
-                    gmailBoundAt: new Date().toISOString(),
-                    gmailPermanent: true
-                });
 
-                // ✅ I-save sa localStorage para agad makita sa ibang pages
+                // ✅ TIMEOUT SAFETY — 15 seconds max
+                await Promise.race([
+                    updateDoc(userRef, {
+                        recoveryEmail: gmail,
+                        gmail: gmail,
+                        gmailBoundAt: new Date().toISOString(),
+                        gmailPermanent: true
+                    }),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000))
+                ]);
+
+                // ✅ OPTIMISTIC UPDATE — i-set agad bago pa mag-fire ang onSnapshot
+                currentGmail = gmail;
+
+                // ✅ I-save sa localStorage
                 const stored = JSON.parse(localStorage.getItem('noisyCoinUser') || '{}');
-                stored.recoveryEmail = pendingGmail;
+                stored.recoveryEmail = gmail;
                 localStorage.setItem('noisyCoinUser', JSON.stringify(stored));
 
-                showSuccessModal(pendingGmail);
+                // ✅ I-UPDATE ANG UI AGAD
                 updateUI();
+
+                // ✅ SUCCESS MODAL
+                document.getElementById('successEmailDisplay').textContent = gmail;
+                document.getElementById('successOverlay').classList.add('show');
+
             } catch (err) {
-                console.error('Bind Gmail error:', err);
-                msg.className = 'message show error';
-                msg.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Failed to bind Gmail: ' + err.message + '</span>';
+                console.error('Bind Gmail error:', err.code || '', err.message);
+
+                // ✅ I-reset ang button state
                 bindBtn.classList.remove('loading');
                 bindBtn.disabled = false;
+
+                // ✅ Mas malinaw na error messages
+                if (err.code === 'permission-denied') {
+                    msg.className = 'message show error';
+                    msg.innerHTML = '<i class="fas fa-shield-halved"></i><span><strong>Security rules blocked this update.</strong><br>Fix: Firebase Console → Firestore → Rules → paste the new rules → <strong>Publish</strong>. Then refresh this page and try again.</span>';
+                } else if (err.message === 'timeout') {
+                    msg.className = 'message show error';
+                    msg.innerHTML = '<i class="fas fa-wifi"></i><span>Connection timed out. Check your internet and try again.</span>';
+                } else if (err.code === 'not-found') {
+                    msg.className = 'message show error';
+                    msg.innerHTML = '<i class="fas fa-user-slash"></i><span>User document not found. Please contact support.</span>';
+                } else {
+                    msg.className = 'message show error';
+                    msg.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Failed to bind Gmail: ' + (err.message || 'Unknown error') + '</span>';
+                }
             }
 
             pendingGmail = null;
@@ -588,7 +626,6 @@
             pendingGmail = null;
         };
 
-        // ✅ SUCCESS MODAL — walang confetti, walang redirect
         function showSuccessModal(email) {
             document.getElementById('successEmailDisplay').textContent = email;
             document.getElementById('successOverlay').classList.add('show');
@@ -596,7 +633,6 @@
 
         window.closeSuccessModal = function() {
             document.getElementById('successOverlay').classList.remove('show');
-            // ✅ MANATILI sa bindgmail.html — makikita ang "Permanently Bound" state
         };
 
         document.getElementById('confirmOverlay').addEventListener('click', function(e) {
