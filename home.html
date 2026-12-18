@@ -602,7 +602,7 @@
         // ✅ WALANG Firebase Auth session — gamitin ang localStorage (Firestore-based login)
         const stored = localStorage.getItem('noisyCoinUser');
         if (!stored) { 
-            window.location.href = 'login.html'; 
+            window.location.href = 'login'; 
             return; 
         }
         const u = JSON.parse(stored);
@@ -623,7 +623,7 @@
         window.logout = async function() {
             try { await signOut(auth); } catch (e) {}
             localStorage.removeItem('noisyCoinUser');
-            window.location.href = 'login.html';
+            window.location.href = 'login';
         };
     </script>
 
