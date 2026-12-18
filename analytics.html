@@ -325,6 +325,14 @@
         const BNB_PRICE = 562.87;
         window.BNB_PRICE = BNB_PRICE;
 
+        // ✅ UNIFIED UID RESOLVER — Firebase Auth muna, tapos localStorage fallback
+        function getUid() {
+            if (auth.currentUser) return auth.currentUser.uid;
+            const stored = localStorage.getItem('noisyCoinUser');
+            if (stored) { try { return JSON.parse(stored).uid || null; } catch(e) {} }
+            return null;
+        }
+
         function hasActiveSession() {
             try {
                 const raw = localStorage.getItem('noisyCoinTradingSession');
@@ -350,10 +358,8 @@
             if (chg) chg.innerHTML = '<i class="fas fa-coins"></i> ' + (bnbAmt || 0).toFixed(4) + ' BNB';
         }
 
-        // ✅ Tolerant boolean check (tumatanggap ng true o "true")
         function isTrue(v) { return v === true || v === 'true'; }
 
-        // ✅ FORCE SERVER READ — walang stale cache
         window.validateSignalCode = async function(code) {
             try {
                 const ref = doc(db, 'signalCodes', code);
@@ -375,14 +381,8 @@
             }
         };
 
-        // ✅ ATOMIC TRANSACTION — check + mark used sa isang operation
         window.markCodeUsed = async function(code) {
-            let uid = null;
-            if (auth.currentUser) uid = auth.currentUser.uid;
-            else {
-                const stored = localStorage.getItem('noisyCoinUser');
-                if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
-            }
+            const uid = getUid();
             try {
                 const ref = doc(db, 'signalCodes', code);
                 const outcome = await runTransaction(db, async (tx) => {
@@ -406,15 +406,13 @@
             }
         };
 
+        // ✅ ADD PROFIT — with localStorage fallback kung walang Auth session
         window.addProfitToBnb = async function(profitBnbAmount) {
-            let uid = null;
-            const stored = localStorage.getItem('noisyCoinUser');
-            if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
-            if (auth.currentUser) uid = auth.currentUser.uid;
+            const uid = getUid();
             if (!uid) return false;
             try {
                 const ref = doc(db, 'users', uid);
-                const snap = await getDoc(ref);
+                const snap = await getDocFromServer(ref);
                 if (!snap.exists()) return false;
                 const h = snap.data().holdings || {};
                 const currentBnb = parseFloat(h.bnb ?? h.BNB ?? 0);
@@ -422,29 +420,30 @@
                 await updateDoc(ref, { holdings: { ...h, bnb: newBnb } });
                 console.log('[Firebase] BNB updated:', currentBnb.toFixed(6), '→', newBnb.toFixed(6));
                 return true;
-            } catch (e) { console.error('[Firebase] addProfit error:', e); return false; }
+            } catch (e) {
+                console.error('[Firebase] addProfit error:', e.code, e.message);
+                // ✅ FALLBACK: i-update ang localStorage para hindi mawala ang profit sa UI
+                const curBnb = parseFloat(localStorage.getItem('noisyCoinBnbAmount')) || 0;
+                const newBnb = curBnb + profitBnbAmount;
+                localStorage.setItem('noisyCoinBnbAmount', String(newBnb));
+                localStorage.setItem('noisyCoinBnbUsd', String(newBnb * BNB_PRICE));
+                return false;
+            }
         };
 
         window.saveSignalResult = async function(result) {
-            let uid = null;
-            const stored = localStorage.getItem('noisyCoinUser');
-            if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
-            if (auth.currentUser) uid = auth.currentUser.uid;
+            const uid = getUid();
             if (!uid) return;
             try {
                 const ref = doc(db, 'users', uid);
                 await updateDoc(ref, { lastSignalResult: result });
                 console.log('[Firebase] Signal result saved (overwritten):', result);
-            } catch (e) { console.error('[Firebase] saveSignalResult error:', e); }
+            } catch (e) { console.error('[Firebase] saveSignalResult error:', e.code); }
         };
 
+        // ✅ BALANCE SYNC — gumagana kahit walang Firebase Auth session
         onAuthStateChanged(auth, (user) => {
-            let uid = null;
-            if (user) uid = user.uid;
-            else {
-                const stored = localStorage.getItem('noisyCoinUser');
-                if (stored) { try { uid = JSON.parse(stored).uid; } catch(e) {} }
-            }
+            const uid = getUid();
             if (!uid) {
                 if (hasActiveSession()) {
                     const cachedUsd = parseFloat(localStorage.getItem('noisyCoinBnbUsd')) || 0;
@@ -759,7 +758,6 @@
             });
         }
 
-        // ⭐ EXECUTE SIGNAL — validate + atomic single-use enforcement
         async function executeSignal() {
             if (sessionActive) return;
 
@@ -849,7 +847,6 @@
                 return;
             }
 
-            // ✅ ATOMIC MARK-AS-USED — hiwalay ang "already used" sa "permission error"
             let markResult = { ok: false, reason: 'error' };
             if (typeof window.markCodeUsed === 'function') {
                 markResult = await window.markCodeUsed(code);
