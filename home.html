@@ -184,7 +184,7 @@
                 </div>
                 <div class="header-actions">
                     <!-- ✅ QR BUTTON → TEAM PAGE -->
-                    <a href="team.html" class="header-btn" title="My Team"><i class="fas fa-qrcode"></i></a>
+                    <a href="team" class="header-btn" title="My Team"><i class="fas fa-qrcode"></i></a>
                     <!-- ✅ BELL BUTTON → NOTIFICATIONS -->
                     <button class="header-btn" id="bellBtn" title="Notifications">
                         <i class="fas fa-bell"></i>
@@ -201,7 +201,7 @@
                         <div class="notif-list" id="notifList">
                             <div class="notif-empty"><i class="fas fa-inbox"></i>Loading notifications...</div>
                         </div>
-                        <div class="notif-footer"><a href="history.html">View full history <i class="fas fa-arrow-right" style="font-size:9px"></i></a></div>
+                        <div class="notif-footer"><a href="history">View full history <i class="fas fa-arrow-right" style="font-size:9px"></i></a></div>
                     </div>
                 </div>
             </div>
@@ -220,8 +220,8 @@
             <div class="action-buttons">
                 <div class="action-btn" onclick="window.location.href='withdraw.html'"><div class="action-icon"><i class="fas fa-arrow-up"></i></div><span>Send</span></div>
                 <div class="action-btn" onclick="window.location.href='deposit.html'"><div class="action-icon"><i class="fas fa-arrow-down"></i></div><span>Receive</span></div>
-                <div class="action-btn" onclick="window.location.href='swap.html'"><div class="action-icon"><i class="fas fa-exchange-alt"></i></div><span>Swap</span></div>
-                <div class="action-btn" onclick="window.location.href='more.html'"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
+                <div class="action-btn" onclick="window.location.href='swap'"><div class="action-icon"><i class="fas fa-exchange-alt"></i></div><span>Swap</span></div>
+                <div class="action-btn" onclick="window.location.href='more'"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
             </div>
 
             <div class="banner-carousel">
@@ -348,10 +348,10 @@
         </div>
 
         <div class="bottom-nav">
-            <a href="home.html" class="nav-item active"><i class="fas fa-home"></i><span>Home</span></a>
-            <a href="nft.html" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
-            <a href="history.html" class="nav-item"><i class="fas fa-clock"></i><span>History</span></a>
-            <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+            <a href="home" class="nav-item active"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="nft" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
+            <a href="history" class="nav-item"><i class="fas fa-clock"></i><span>History</span></a>
+            <a href="analytics" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
         </div>
     </div>
 
@@ -656,7 +656,7 @@
                 const value = holding * asset.price;
                 const item = document.createElement('div');
                 item.className = 'asset-item';
-                item.onclick = () => { window.location.href = 'swap.html?from=' + asset.key; };
+                item.onclick = () => { window.location.href = 'swap?from=' + asset.key; };
                 item.innerHTML = `
                     <div class="asset-logo">
                         <img src="${asset.logo}" alt="${asset.name}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:16px;font-weight:bold;color:#818cf8\\'>${asset.symbol.substring(0,2)}</span>'">
