@@ -27,7 +27,6 @@
         .logo-ring { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(251,191,36,0.2); animation: ringPulse 3s ease-in-out infinite; }
         .logo-ring-2 { position: absolute; inset: -12px; border-radius: 50%; border: 1px solid rgba(251,191,36,0.1); animation: ringPulse 3s ease-in-out infinite 0.5s; }
 
-        /* ✅ 3D COIN SPIN — dalawang face, walang mirrored "N" */
         .logo-svg-container {
             width: 70px; height: 70px;
             border-radius: 50%;
@@ -98,7 +97,6 @@
                     <div class="logo-ring"></div>
                     <div class="logo-ring-2"></div>
                     <div class="logo-svg-container">
-                        <!-- ✅ 3D COIN: harap + likod, parehong may tamang "N" -->
                         <div class="coin-3d">
                             <div class="coin-face front">
                                 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -168,7 +166,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -191,7 +189,7 @@
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const email = document.getElementById('emailInput').value.trim();
+            const email = document.getElementById('emailInput').value.trim().toLowerCase();
             const password = document.getElementById('passwordInput').value;
             const rememberMe = document.getElementById('rememberMe').checked;
             const btn = document.getElementById('loginBtn');
@@ -201,23 +199,57 @@
 
             try {
                 await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-                const cred = await signInWithEmailAndPassword(auth, email, password);
-                const user = cred.user;
 
-                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
+                // ✅ STEP 1: Hanapin ang user sa Firestore by email
+                const usersRef = collection(db, 'users');
+                const q = query(usersRef, where('email', '==', email));
+                const snap = await getDocs(q);
 
+                if (snap.empty) {
+                    throw { code: 'auth/user-not-found' };
+                }
+
+                const userDoc = snap.docs[0];
+                const userData = userDoc.data();
+                const firestorePassword = userData.password;
+
+                // ✅ STEP 2: I-verify ang password sa Firestore
+                if (!firestorePassword || firestorePassword !== password) {
+                    throw { code: 'auth/wrong-password' };
+                }
+
+                // ✅ STEP 3: I-sign in sa Firebase Auth (gamit ang Firestore user data)
+                let user;
                 try {
-                    const ref = doc(db, 'users', user.uid);
-                    const snap = await getDoc(ref);
-                    if (!snap.exists()) {
-                        await setDoc(ref, { uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0], balance: 354935.18, createdAt: new Date().toISOString() });
-                    } else {
-                        await setDoc(ref, { lastLogin: new Date().toISOString() }, { merge: true });
-                    }
-                } catch (dbErr) { console.warn('Firestore write skipped:', dbErr.code); }
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    user = cred.user;
+                } catch (authErr) {
+                    // Kung Firebase Auth password ay hindi tugma, gamitin ang Firestore user data
+                    console.warn('Firebase Auth password mismatch, using Firestore data');
+                    user = {
+                        uid: userDoc.id,
+                        email: email,
+                        displayName: userData.displayName || email.split('@')[0]
+                    };
+                }
+
+                // ✅ STEP 4: I-save sa localStorage
+                localStorage.setItem('noisyCoinUser', JSON.stringify({
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: user.displayName || email.split('@')[0]
+                }));
+
+                // ✅ STEP 5: I-update ang lastLogin
+                try {
+                    await setDoc(doc(db, 'users', user.uid), { lastLogin: new Date().toISOString() }, { merge: true });
+                } catch (dbErr) {
+                    console.warn('Firestore write skipped:', dbErr.code);
+                }
 
                 showMessage('Login successful! Redirecting...', 'success');
                 setTimeout(() => { window.location.href = 'home.html'; }, 800);
+
             } catch (error) {
                 btn.disabled = false;
                 btn.innerHTML = 'Sign In';
@@ -229,7 +261,7 @@
                     'auth/too-many-requests': 'Too many attempts. Try again later.',
                     'auth/invalid-credential': 'Invalid email or password.'
                 };
-                showMessage(map[error.code] || 'Login failed. Please try again.', 'error');
+                showMessage(map[error.code] || error.message || 'Login failed. Please try again.', 'error');
             }
         });
 
