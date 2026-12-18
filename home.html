@@ -21,10 +21,81 @@
         @keyframes profileGlow { 0%,100% { box-shadow: 0 4px 15px rgba(99,102,241,0.3); } 50% { box-shadow: 0 4px 25px rgba(99,102,241,0.6), 0 0 40px rgba(139,92,246,0.3); } }
         .profile-info h3 { color: #fff; font-size: 15px; font-weight: 600; }
         .profile-info p { color: rgba(165,180,252,0.5); font-size: 12px; }
-        .header-actions { display: flex; gap: 10px; }
-        .header-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(99,102,241,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.3s; text-decoration: none; }
+        .header-actions { display: flex; gap: 10px; position: relative; }
+        .header-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(99,102,241,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.3s; text-decoration: none; position: relative; }
         .header-btn:hover { background: rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.4); transform: translateY(-2px); }
         .header-btn.logout:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.4); color: #ef4444; }
+
+        /* ✅ NOTIFICATION BADGE */
+        .notif-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 800;
+            border-radius: 10px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #0d1137;
+            box-shadow: 0 2px 8px rgba(239,68,68,0.5);
+            animation: badgePop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .notif-badge.show { display: flex; }
+        .notif-badge::after { content: ''; position: absolute; inset: -4px; border-radius: 12px; border: 1.5px solid rgba(239,68,68,0.5); animation: ringExpand 1.6s ease-out infinite; }
+        @keyframes badgePop { 0% { transform: scale(0); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        @keyframes ringExpand { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(1.4); opacity: 0; } }
+
+        /* ✅ NOTIFICATION DROPDOWN */
+        .notif-dropdown {
+            position: absolute;
+            top: 52px;
+            right: 0;
+            width: 300px;
+            background: linear-gradient(160deg, #171c4a 0%, #0f1338 100%);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(99,102,241,0.1);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-10px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+            overflow: hidden;
+        }
+        .notif-dropdown.show { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+        .notif-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid rgba(99,102,241,0.15); }
+        .notif-header h4 { color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .notif-header h4 i { color: #818cf8; font-size: 13px; }
+        .notif-clear { color: #818cf8; font-size: 11px; font-weight: 600; cursor: pointer; background: none; border: none; font-family: 'Inter', sans-serif; transition: color 0.3s; }
+        .notif-clear:hover { color: #a5b4fc; }
+        .notif-list { max-height: 320px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(99,102,241,0.3) transparent; }
+        .notif-item { display: flex; gap: 11px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.2s; animation: notifSlide 0.4s cubic-bezier(0.16,1,0.3,1) both; cursor: default; }
+        .notif-item:hover { background: rgba(99,102,241,0.06); }
+        .notif-item.unread { background: rgba(99,102,241,0.05); }
+        .notif-item.unread:hover { background: rgba(99,102,241,0.1); }
+        @keyframes notifSlide { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+        .notif-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+        .notif-icon.success { background: rgba(16,185,129,0.15); color: #10b981; }
+        .notif-icon.pending { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .notif-icon.error { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .notif-icon.info { background: rgba(99,102,241,0.15); color: #818cf8; }
+        .notif-content { flex: 1; min-width: 0; }
+        .notif-title { color: #fff; font-size: 12px; font-weight: 700; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+        .notif-title .unread-dot { width: 6px; height: 6px; border-radius: 50%; background: #818cf8; flex-shrink: 0; box-shadow: 0 0 6px rgba(129,140,248,0.7); }
+        .notif-msg { color: rgba(165,180,252,0.6); font-size: 11px; line-height: 1.4; }
+        .notif-time { color: rgba(165,180,252,0.35); font-size: 9px; margin-top: 3px; font-weight: 500; }
+        .notif-empty { padding: 34px 16px; text-align: center; color: rgba(165,180,252,0.4); font-size: 12px; }
+        .notif-empty i { font-size: 30px; display: block; margin-bottom: 10px; color: rgba(99,102,241,0.3); }
+        .notif-footer { padding: 10px 16px; border-top: 1px solid rgba(99,102,241,0.15); text-align: center; }
+        .notif-footer a { color: #818cf8; font-size: 11px; font-weight: 600; text-decoration: none; }
+        .notif-footer a:hover { color: #a5b4fc; }
+
         .balance-card { background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15)); border: 1px solid rgba(99,102,241,0.25); border-radius: 20px; padding: 24px; margin-bottom: 24px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both; position: relative; overflow: hidden; }
         .balance-card::before { content: ''; position: absolute; top: -50%; right: -50%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(139,92,246,0.2), transparent); border-radius: 50%; animation: balanceGlow 4s infinite ease-in-out; }
         @keyframes balanceGlow { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.3); opacity: 1; } }
@@ -90,7 +161,7 @@
         .nav-item:hover { background: rgba(99,102,241,0.1); } .nav-item.active { background: rgba(99,102,241,0.15); }
         .nav-item i { font-size: 20px; color: rgba(165,180,252,0.4); transition: all 0.3s; } .nav-item.active i { color: #818cf8; }
         .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; } .nav-item.active span { color: #818cf8; }
-        @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
+        @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } .notif-dropdown { width: calc(100vw - 40px); right: 0; } }
     </style>
 </head>
 <body>
@@ -112,9 +183,26 @@
                     </div>
                 </div>
                 <div class="header-actions">
-                    <a href="#" class="header-btn"><i class="fas fa-qrcode"></i></a>
-                    <a href="#" class="header-btn"><i class="fas fa-bell"></i></a>
+                    <!-- ✅ QR BUTTON → TEAM PAGE -->
+                    <a href="team.html" class="header-btn" title="My Team"><i class="fas fa-qrcode"></i></a>
+                    <!-- ✅ BELL BUTTON → NOTIFICATIONS -->
+                    <button class="header-btn" id="bellBtn" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" id="notifBadge">0</span>
+                    </button>
                     <button class="header-btn logout" onclick="logout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+
+                    <!-- ✅ NOTIFICATION DROPDOWN -->
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-header">
+                            <h4><i class="fas fa-bell"></i> Notifications</h4>
+                            <button class="notif-clear" id="notifClearBtn">Mark all read</button>
+                        </div>
+                        <div class="notif-list" id="notifList">
+                            <div class="notif-empty"><i class="fas fa-inbox"></i>Loading notifications...</div>
+                        </div>
+                        <div class="notif-footer"><a href="history.html">View full history <i class="fas fa-arrow-right" style="font-size:9px"></i></a></div>
+                    </div>
                 </div>
             </div>
 
@@ -133,7 +221,6 @@
                 <div class="action-btn" onclick="window.location.href='withdraw.html'"><div class="action-icon"><i class="fas fa-arrow-up"></i></div><span>Send</span></div>
                 <div class="action-btn" onclick="window.location.href='deposit.html'"><div class="action-icon"><i class="fas fa-arrow-down"></i></div><span>Receive</span></div>
                 <div class="action-btn" onclick="window.location.href='swap.html'"><div class="action-icon"><i class="fas fa-exchange-alt"></i></div><span>Swap</span></div>
-                <!-- ✅ CHANGED: More now navigates directly to more.html -->
                 <div class="action-btn" onclick="window.location.href='more.html'"><div class="action-icon"><i class="fas fa-ellipsis-h"></i></div><span>More</span></div>
             </div>
 
@@ -272,7 +359,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, onSnapshot, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, setDoc, getDoc, updateDoc, collection, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -315,7 +402,6 @@
             };
         }
 
-        // ✅ ADDED: Auto-generate referral code so team.html works
         function generateReferralCode(name) {
             const prefix = (name || 'NC').replace(/[^a-zA-Z0-9]/g, '').substring(0, 3).toUpperCase();
             const random = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -336,6 +422,126 @@
                 }
             } catch (err) { console.warn('Referral init error:', err.code); }
         }
+
+        /* ============ NOTIFICATIONS ============ */
+        const NOTIF_SEEN_KEY = 'noisyCoinNotifSeen';
+        let notifData = { deposits: [], withdrawals: [], swaps: [] };
+
+        function toMs(c) {
+            if (!c) return 0;
+            if (c.seconds) return c.seconds * 1000;
+            if (typeof c === 'string') return new Date(c).getTime();
+            return 0;
+        }
+
+        function fmtNotifTime(ts) {
+            if (!ts) return '';
+            const d = new Date(ts);
+            const diffH = (Date.now() - ts) / 3600000;
+            if (diffH < 1) return Math.max(1, Math.floor(diffH * 60)) + 'm ago';
+            if (diffH < 24) return Math.floor(diffH) + 'h ago';
+            if (diffH < 168) return Math.floor(diffH / 24) + 'd ago';
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function buildNotifications() {
+            const items = [];
+            notifData.deposits.forEach(d => {
+                const ts = toMs(d.createdAt);
+                const amt = '$' + Number(d.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                if (d.status === 'approved') items.push({ ts, icon: 'fa-circle-check', cls: 'success', title: 'Deposit Approved', msg: amt + ' added to your balance' });
+                else if (d.status === 'processing') items.push({ ts, icon: 'fa-spinner', cls: 'pending', title: 'Deposit Processing', msg: 'Your ' + amt + ' deposit is being processed' });
+                else if (d.status === 'pending') items.push({ ts, icon: 'fa-clock', cls: 'pending', title: 'Deposit Submitted', msg: amt + ' awaiting admin approval' });
+                else if (d.status === 'rejected') items.push({ ts, icon: 'fa-circle-xmark', cls: 'error', title: 'Deposit Rejected', msg: amt + ' deposit was rejected by admin' });
+            });
+            notifData.withdrawals.forEach(w => {
+                const ts = toMs(w.createdAt);
+                const amt = '$' + Number(w.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                if (w.status === 'approved') items.push({ ts, icon: 'fa-paper-plane', cls: 'success', title: 'Withdrawal Sent', msg: amt + ' sent to your wallet' });
+                else if (w.status === 'processing') items.push({ ts, icon: 'fa-spinner', cls: 'pending', title: 'Withdrawal Processing', msg: 'Your ' + amt + ' withdrawal is being processed' });
+                else if (w.status === 'pending') items.push({ ts, icon: 'fa-clock', cls: 'pending', title: 'Withdrawal Submitted', msg: amt + ' awaiting admin approval' });
+                else if (w.status === 'rejected') items.push({ ts, icon: 'fa-circle-xmark', cls: 'error', title: 'Withdrawal Rejected', msg: amt + ' withdrawal was rejected' });
+            });
+            notifData.swaps.forEach(s => {
+                const ts = toMs(s.createdAt);
+                items.push({ ts, icon: 'fa-exchange-alt', cls: 'info', title: 'Swap Completed', msg: Number(s.amount || 0).toFixed(4) + ' ' + (s.fromAsset || '') + ' → ' + Number(s.receiveAmount || 0).toFixed(4) + ' ' + (s.toAsset || '') });
+            });
+            items.sort((a, b) => b.ts - a.ts);
+            return items.slice(0, 15);
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notifList');
+            const badge = document.getElementById('notifBadge');
+            if (!list) return;
+            const items = buildNotifications();
+            const seenTime = parseInt(localStorage.getItem(NOTIF_SEEN_KEY) || '0');
+            const unread = items.filter(n => n.ts > seenTime).length;
+
+            if (badge) {
+                badge.textContent = unread > 9 ? '9+' : unread;
+                badge.classList.toggle('show', unread > 0);
+            }
+
+            if (items.length === 0) {
+                list.innerHTML = '<div class="notif-empty"><i class="fas fa-inbox"></i>No notifications yet</div>';
+                return;
+            }
+
+            list.innerHTML = items.map((n, i) => `
+                <div class="notif-item ${n.ts > seenTime ? 'unread' : ''}" style="animation-delay:${i * 50}ms">
+                    <div class="notif-icon ${n.cls}"><i class="fas ${n.icon}"></i></div>
+                    <div class="notif-content">
+                        <div class="notif-title">${n.ts > seenTime ? '<span class="unread-dot"></span>' : ''}${n.title}</div>
+                        <div class="notif-msg">${n.msg}</div>
+                        <div class="notif-time">${fmtNotifTime(n.ts)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function watchNotifications(uid) {
+            onSnapshot(query(collection(db, 'deposits'), where('userId', '==', uid)), (snap) => {
+                notifData.deposits = snap.docs.map(d => d.data());
+                renderNotifications();
+            });
+            onSnapshot(query(collection(db, 'withdrawals'), where('userId', '==', uid)), (snap) => {
+                notifData.withdrawals = snap.docs.map(d => d.data());
+                renderNotifications();
+            });
+            onSnapshot(query(collection(db, 'swaps'), where('userId', '==', uid)), (snap) => {
+                notifData.swaps = snap.docs.map(d => d.data());
+                renderNotifications();
+            });
+        }
+
+        // Dropdown toggle + mark as read
+        const bellBtn = document.getElementById('bellBtn');
+        const notifDropdown = document.getElementById('notifDropdown');
+        if (bellBtn && notifDropdown) {
+            bellBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const opening = !notifDropdown.classList.contains('show');
+                notifDropdown.classList.toggle('show', opening);
+                if (opening) {
+                    // Mark all as read after short delay (para makita muna ang unread state)
+                    setTimeout(() => {
+                        localStorage.setItem(NOTIF_SEEN_KEY, String(Date.now()));
+                        renderNotifications();
+                    }, 800);
+                }
+            });
+            document.addEventListener('click', (e) => {
+                if (!notifDropdown.contains(e.target) && !bellBtn.contains(e.target)) {
+                    notifDropdown.classList.remove('show');
+                }
+            });
+        }
+        const clearBtn = document.getElementById('notifClearBtn');
+        if (clearBtn) clearBtn.addEventListener('click', () => {
+            localStorage.setItem(NOTIF_SEEN_KEY, String(Date.now()));
+            renderNotifications();
+        });
 
         function watchBalance(uid) {
             const userRef = doc(db, 'users', uid);
@@ -388,10 +594,12 @@
                 currentBalance = 0;
                 updateBalanceDisplay();
                 if (typeof renderAssets === 'function') renderAssets();
+                if (u.uid) watchNotifications(u.uid);
             } else {
                 localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
                 updateUserInfo({ displayName: user.displayName || user.email.split('@')[0], email: user.email });
                 watchBalance(user.uid);
+                watchNotifications(user.uid);
             }
         });
 
