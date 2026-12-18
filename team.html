@@ -757,20 +757,25 @@
         }
 
         onAuthStateChanged(auth, (user) => {
-            if (!user) {
-                const stored = localStorage.getItem('noisyCoinUser');
-                if (!stored) { window.location.href = 'login.html'; return; }
-                const u = JSON.parse(stored);
-                myUid = u.uid;
-                const codeEl = document.getElementById('refCodeValue');
-                codeEl.classList.remove('loading');
-                codeEl.textContent = u.referralCode || 'NC-DEMO01';
-                window._currentRefCode = u.referralCode || 'NC-DEMO01';
-                renderMembers([]);
-            } else {
-                watchTeam(user.uid, user.displayName || user.email.split('@')[0]);
-            }
-        });
+    let uid = null;
+    let displayName = 'User';
+
+    if (user) {
+        // ✅ May Firebase Auth session
+        uid = user.uid;
+        displayName = user.displayName || user.email.split('@')[0];
+    } else {
+        // ✅ WALANG Firebase Auth session — gamitin ang localStorage
+        const stored = localStorage.getItem('noisyCoinUser');
+        if (!stored) { window.location.href = 'login.html'; return; }
+        const u = JSON.parse(stored);
+        uid = u.uid;
+        displayName = u.displayName || u.email?.split('@')[0] || 'User';
+    }
+
+    // ✅ TAWAGIN ANG watchTeam PARA SA LAHAT NG CASE
+    watchTeam(uid, displayName);
+});
 
         window.copyCode = function() {
             const code = window._currentRefCode || document.getElementById('refCodeValue').textContent;
