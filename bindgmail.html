@@ -140,7 +140,7 @@
         .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; }
         .nav-item.active span { color: #818cf8; }
 
-        /* ✅ CUSTOM CONFIRMATION MODAL */
+        /* ✅ CONFIRMATION MODAL */
         .confirm-overlay {
             position: fixed;
             inset: 0;
@@ -201,12 +201,12 @@
         .confirm-btn.confirm:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(245,158,11,0.5); filter: brightness(1.1); }
         .confirm-btn:active { transform: translateY(0) scale(0.98); }
 
-        /* ✅ PREMIUM SUCCESS MODAL */
+        /* ✅ CLEAN SUCCESS MODAL — walang confetti, walang redirect */
         .success-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(5, 8, 25, 0.9);
-            backdrop-filter: blur(12px);
+            background: rgba(5, 8, 25, 0.88);
+            backdrop-filter: blur(10px);
             z-index: 3000;
             display: none;
             justify-content: center;
@@ -214,129 +214,68 @@
             padding: 24px;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.4s ease;
+            transition: opacity 0.35s ease;
         }
         .success-overlay.show { display: flex; opacity: 1; pointer-events: auto; }
         .success-box {
             width: 100%;
-            max-width: 360px;
-            background: linear-gradient(160deg, #1a2050 0%, #0f1338 60%, #0a0e27 100%);
-            border: 1px solid rgba(16,185,129,0.4);
-            border-radius: 28px;
-            padding: 36px 28px 28px;
+            max-width: 340px;
+            background: linear-gradient(160deg, #14204a 0%, #0f1338 60%, #0c1030 100%);
+            border: 1px solid rgba(16,185,129,0.35);
+            border-radius: 24px;
+            padding: 30px 24px 24px;
             text-align: center;
             position: relative;
             overflow: hidden;
-            transform: scale(0.8);
+            transform: translateY(30px) scale(0.94);
             opacity: 0;
-            transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease;
-            box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(16,185,129,0.15);
+            transition: transform 0.45s cubic-bezier(0.16,1,0.3,1), opacity 0.35s ease;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.65), 0 0 40px rgba(16,185,129,0.1);
         }
-        .success-overlay.show .success-box { transform: scale(1); opacity: 1; }
+        .success-overlay.show .success-box { transform: translateY(0) scale(1); opacity: 1; }
         .success-box::before {
             content: '';
             position: absolute;
             top: -60%; left: -60%;
             width: 220%; height: 120%;
-            background: radial-gradient(ellipse, rgba(16,185,129,0.12), transparent 60%);
+            background: radial-gradient(ellipse, rgba(16,185,129,0.1), transparent 60%);
             pointer-events: none;
         }
-        .success-icon-wrap {
-            width: 100px;
-            height: 100px;
-            margin: 0 auto 20px;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .success-icon-ring {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            border: 3px solid rgba(16,185,129,0.3);
-            animation: successRingPulse 2s infinite;
-        }
-        .success-icon-ring.r2 { animation-delay: 0.5s; }
-        .success-icon-ring.r3 { animation-delay: 1s; }
-        @keyframes successRingPulse {
-            0% { transform: scale(0.8); opacity: 0.6; }
-            70% { transform: scale(1.4); opacity: 0; }
-            100% { transform: scale(1.4); opacity: 0; }
-        }
-        .success-icon-circle {
-            width: 80px;
-            height: 80px;
+        .success-icon-wrap { width: 76px; height: 76px; margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center; }
+        .success-icon-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(16,185,129,0.35); animation: ringPulse2 2s infinite; }
+        .success-icon-ring.r2 { animation-delay: 0.6s; }
+        .success-icon {
+            width: 56px; height: 56px;
             border-radius: 50%;
             background: linear-gradient(135deg, #10b981, #059669);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            z-index: 1;
-            box-shadow: 0 12px 40px rgba(16,185,129,0.5);
-            animation: successIconPop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.2s both;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; z-index: 1;
+            box-shadow: 0 8px 28px rgba(16,185,129,0.45);
+            animation: iconPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.2s both;
         }
-        @keyframes successIconPop {
-            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
-            60% { transform: scale(1.2) rotate(10deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0); opacity: 1; }
+        @keyframes iconPop { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .success-icon svg { width: 28px; height: 28px; }
+        .success-icon svg path {
+            stroke: #fff; stroke-width: 3; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
+            stroke-dasharray: 30; stroke-dashoffset: 30;
+            animation: drawCheck 0.5s ease 0.5s forwards;
         }
-        .success-icon-circle svg {
-            width: 40px;
-            height: 40px;
-        }
-        .success-icon-circle svg path {
-            stroke: #fff;
-            stroke-width: 3;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-dasharray: 50;
-            stroke-dashoffset: 50;
-            animation: drawCheck 0.6s ease 0.6s forwards;
-        }
-        @keyframes drawCheck {
-            to { stroke-dashoffset: 0; }
-        }
-        .success-title {
-            color: #fff;
-            font-size: 22px;
-            font-weight: 800;
-            margin-bottom: 10px;
-            letter-spacing: -0.5px;
-            animation: slideUp 0.5s ease 0.4s both;
-        }
-        .success-msg {
-            color: rgba(199,210,254,0.75);
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 20px;
-            animation: slideUp 0.5s ease 0.5s both;
-        }
+        @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+        .success-title { color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; animation: slideUp 0.4s ease 0.35s both; }
+        .success-msg { color: rgba(199,210,254,0.7); font-size: 12.5px; line-height: 1.55; margin-bottom: 14px; animation: slideUp 0.4s ease 0.45s both; }
         .success-email {
-            background: rgba(16,185,129,0.1);
-            border: 1px solid rgba(16,185,129,0.3);
+            background: rgba(16,185,129,0.08);
+            border: 1px solid rgba(16,185,129,0.25);
             border-radius: 12px;
-            padding: 12px 16px;
-            margin-bottom: 20px;
+            padding: 11px 14px;
+            margin-bottom: 18px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
-            color: #10b981;
+            font-size: 13px;
+            color: #6ee7b7;
             font-weight: 700;
             word-break: break-all;
-            animation: slideUp 0.5s ease 0.6s both;
-        }
-        .success-redirect {
-            color: rgba(165,180,252,0.5);
-            font-size: 11px;
-            margin-bottom: 20px;
-            animation: slideUp 0.5s ease 0.7s both;
-        }
-        .success-redirect i {
-            color: #818cf8;
-            animation: spin 1s linear infinite;
-            display: inline-block;
+            animation: slideUp 0.4s ease 0.55s both;
         }
         .success-btn {
             width: 100%;
@@ -350,46 +289,12 @@
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 8px 25px rgba(16,185,129,0.4);
-            animation: slideUp 0.5s ease 0.8s both;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+            animation: slideUp 0.4s ease 0.65s both;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
         }
-        .success-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 35px rgba(16,185,129,0.6);
-            filter: brightness(1.1);
-        }
-        .success-btn:active {
-            transform: translateY(0) scale(0.98);
-        }
-
-        /* ✅ CONFETTI PARTICLES */
-        .confetti {
-            position: fixed;
-            width: 10px;
-            height: 10px;
-            pointer-events: none;
-            z-index: 3001;
-        }
-        .confetti-piece {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            animation: confettiFall 3s ease-out forwards;
-        }
-        @keyframes confettiFall {
-            0% {
-                transform: translateY(0) rotate(0deg);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(100vh) rotate(720deg);
-                opacity: 0;
-            }
-        }
+        .success-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(16,185,129,0.5); filter: brightness(1.08); }
+        .success-btn:active { transform: translateY(0) scale(0.98); }
 
         @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
     </style>
@@ -479,7 +384,7 @@
         </div>
     </div>
 
-    <!-- ✅ CUSTOM CONFIRMATION MODAL -->
+    <!-- CONFIRMATION MODAL -->
     <div class="confirm-overlay" id="confirmOverlay">
         <div class="confirm-box">
             <div class="confirm-icon-wrap">
@@ -502,28 +407,20 @@
         </div>
     </div>
 
-    <!-- ✅ PREMIUM SUCCESS MODAL -->
+    <!-- ✅ CLEAN SUCCESS MODAL — walang confetti, walang redirect -->
     <div class="success-overlay" id="successOverlay">
         <div class="success-box">
             <div class="success-icon-wrap">
                 <div class="success-icon-ring"></div>
                 <div class="success-icon-ring r2"></div>
-                <div class="success-icon-ring r3"></div>
-                <div class="success-icon-circle">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M5 13l4 4L19 7"></path>
-                    </svg>
+                <div class="success-icon">
+                    <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg>
                 </div>
             </div>
-            <div class="success-title">Gmail Bound Successfully!</div>
-            <div class="success-msg">Your Gmail has been permanently linked to your account for password recovery.</div>
+            <div class="success-title">Gmail Bound Successfully</div>
+            <div class="success-msg">Your Gmail is now permanently linked to your account for password recovery.</div>
             <div class="success-email" id="successEmailDisplay">—</div>
-            <div class="success-redirect">
-                <i class="fas fa-circle-notch"></i> Redirecting to home page...
-            </div>
-            <button class="success-btn" onclick="closeSuccessModal()">
-                <i class="fas fa-home"></i> Go to Home
-            </button>
+            <button class="success-btn" onclick="closeSuccessModal()"><i class="fas fa-check"></i> Done</button>
         </div>
     </div>
 
@@ -652,8 +549,6 @@
             if (!pendingGmail) return;
 
             const bindBtn = document.getElementById('bindBtn');
-            const gmailInput = document.getElementById('gmailInput');
-            const hint = document.getElementById('inputHint');
             const msg = document.getElementById('messageBox');
 
             closeConfirmModal();
@@ -670,14 +565,12 @@
                     gmailPermanent: true
                 });
 
-                gmailInput.classList.remove('invalid');
-                gmailInput.classList.add('valid');
-                hint.className = 'input-hint success';
-                hint.innerHTML = '<i class="fas fa-check-circle"></i><span>Gmail permanently bound!</span>';
+                // ✅ I-save sa localStorage para agad makita sa ibang pages
+                const stored = JSON.parse(localStorage.getItem('noisyCoinUser') || '{}');
+                stored.recoveryEmail = pendingGmail;
+                localStorage.setItem('noisyCoinUser', JSON.stringify(stored));
 
-                // ✅ SHOW SUCCESS MODAL
                 showSuccessModal(pendingGmail);
-
                 updateUI();
             } catch (err) {
                 console.error('Bind Gmail error:', err);
@@ -695,46 +588,16 @@
             pendingGmail = null;
         };
 
-        // ✅ SHOW SUCCESS MODAL WITH CONFETTI
+        // ✅ SUCCESS MODAL — walang confetti, walang redirect
         function showSuccessModal(email) {
             document.getElementById('successEmailDisplay').textContent = email;
             document.getElementById('successOverlay').classList.add('show');
-            createConfetti();
-
-            // Auto-redirect after 3 seconds
-            setTimeout(() => {
-                window.location.href = 'home.html';
-            }, 3000);
         }
 
         window.closeSuccessModal = function() {
             document.getElementById('successOverlay').classList.remove('show');
-            window.location.href = 'home.html';
+            // ✅ MANATILI sa bindgmail.html — makikita ang "Permanently Bound" state
         };
-
-        // ✅ CONFETTI EFFECT
-        function createConfetti() {
-            const colors = ['#10b981', '#6366f1', '#f59e0b', '#ec4899', '#8b5cf6'];
-            for (let i = 0; i < 50; i++) {
-                setTimeout(() => {
-                    const confetti = document.createElement('div');
-                    confetti.className = 'confetti';
-                    confetti.style.left = Math.random() * 100 + 'vw';
-                    confetti.style.top = '-10px';
-
-                    const piece = document.createElement('div');
-                    piece.className = 'confetti-piece';
-                    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                    piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
-                    piece.style.animationDelay = Math.random() * 0.5 + 's';
-
-                    confetti.appendChild(piece);
-                    document.body.appendChild(confetti);
-
-                    setTimeout(() => confetti.remove(), 4000);
-                }, i * 30);
-            }
-        }
 
         document.getElementById('confirmOverlay').addEventListener('click', function(e) {
             if (e.target.id === 'confirmOverlay') closeConfirmModal();
