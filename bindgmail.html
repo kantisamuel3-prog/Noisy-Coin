@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noisy Coin - Bind Gmail</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0e27; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .app-container { width: 100%; max-width: 430px; min-height: 100vh; background: linear-gradient(180deg, #0a0e27 0%, #0d1137 30%, #0f0f3d 60%, #0a0e27 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: 20px 20px 100px; overflow-y: auto; }
+
+        /* ✅ ANIMATED BACKGROUND */
+        .bg-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; filter: blur(100px); opacity: 0.15; z-index: 0; }
+        .bg-glow-1 { top: -100px; right: -100px; background: #6366f1; animation: glowMove1 8s ease-in-out infinite; }
+        .bg-glow-2 { bottom: -100px; left: -100px; background: #8b5cf6; animation: glowMove2 10s ease-in-out infinite; }
+        .bg-glow-3 { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 200px; height: 200px; background: #ec4899; animation: glowMove3 12s ease-in-out infinite; }
+        @keyframes glowMove1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-40px,40px); } }
+        @keyframes glowMove2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,-40px); } }
+        @keyframes glowMove3 { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.3); } }
+
+        .particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+        .particle { position: absolute; width: 3px; height: 3px; background: rgba(129,140,248,0.4); border-radius: 50%; }
+        .particle:nth-child(1) { left: 15%; top: 25%; animation: float1 12s infinite ease-in-out; }
+        .particle:nth-child(2) { left: 75%; top: 15%; animation: float2 14s infinite ease-in-out; }
+        .particle:nth-child(3) { left: 45%; top: 55%; animation: float1 16s infinite ease-in-out 2s; }
+        .particle:nth-child(4) { left: 85%; top: 65%; animation: float2 13s infinite ease-in-out 1s; }
+        .particle:nth-child(5) { left: 25%; top: 80%; animation: float1 15s infinite ease-in-out 3s; }
+        .particle:nth-child(6) { left: 60%; top: 35%; animation: float2 11s infinite ease-in-out 4s; }
+        @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); opacity: 0.3; } 50% { transform: translate(20px,-25px) scale(1.8); opacity: 0.7; } }
+        @keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); opacity: 0.2; } 50% { transform: translate(-25px,20px) scale(1.5); opacity: 0.6; } }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes iconPulse { 0%,100% { box-shadow: 0 4px 20px rgba(99,102,241,0.3); } 50% { box-shadow: 0 4px 35px rgba(99,102,241,0.6); } }
+        @keyframes emailFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        /* ✅ HEADER */
+        .header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; animation: slideDown 0.7s cubic-bezier(0.16,1,0.3,1); position: relative; z-index: 1; }
+        .back-btn { width: 42px; height: 42px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(99,102,241,0.25); border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #818cf8; font-size: 16px; cursor: pointer; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); text-decoration: none; flex-shrink: 0; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
+        .back-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(99,102,241,0.2), transparent); opacity: 0; transition: opacity 0.3s; }
+        .back-btn:hover::before { opacity: 1; }
+        .back-btn:hover { background: rgba(99,102,241,0.15); transform: translateX(-4px); box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+        .back-btn:active { transform: translateX(-4px) scale(0.95); }
+        .header-title h1 { color: #fff; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .header-title p { color: rgba(165,180,252,0.5); font-size: 12px; margin-top: 3px; font-weight: 500; }
+        .header-spacer { width: 42px; }
+
+        /* ✅ EMAIL ILLUSTRATION CARD */
+        .email-illustration {
+            background: linear-gradient(145deg, rgba(26,31,74,0.6), rgba(13,17,55,0.8));
+            border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 20px;
+            padding: 28px 20px;
+            margin-bottom: 18px;
+            text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+            position: relative;
+            overflow: hidden;
+        }
+        .email-illustration::before {
+            content: '';
+            position: absolute;
+            top: -60%; left: -60%;
+            width: 220%; height: 120%;
+            background: radial-gradient(ellipse, rgba(99,102,241,0.08), transparent 60%);
+            pointer-events: none;
+        }
+        .email-icon-wrap {
+            width: 80px; height: 80px;
+            margin: 0 auto 16px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: emailFloat 3s ease-in-out infinite;
+        }
+        .email-icon-ring {
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 2px solid rgba(99,102,241,0.2);
+            animation: ringPulse 3s ease-in-out infinite;
+        }
+        .email-icon-ring.r2 { animation-delay: 0.5s; }
+        @keyframes ringPulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
+        .email-icon-circle {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 30px rgba(99,102,241,0.5);
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+        .email-icon-circle i { font-size: 28px; color: #fff; }
+        .email-illustration h2 {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: -0.3px;
+        }
+        .email-illustration p {
+            color: rgba(165,180,252,0.6);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* ✅ STATUS CARD */
+        .status-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(99,102,241,0.15);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 18px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both;
+            backdrop-filter: blur(10px);
+        }
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .status-label {
+            color: rgba(199,210,254,0.7);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-label i { color: #818cf8; font-size: 10px; }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .status-badge.bound {
+            background: rgba(16,185,129,0.15);
+            color: #10b981;
+            border: 1px solid rgba(16,185,129,0.3);
+        }
+        .status-badge.bound::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16,185,129,0.6);
+        }
+        .status-badge.unbound {
+            background: rgba(245,158,11,0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245,158,11,0.3);
+        }
+        .status-badge.unbound::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #fbbf24;
+            animation: statusBlink 1.4s ease-in-out infinite;
+        }
+        @keyframes statusBlink { 0%,100% { opacity: 1; box-shadow: 0 0 8px rgba(245,158,11,0.6); } 50% { opacity: 0.3; box-shadow: 0 0 2px rgba(245,158,11,0.3); } }
+        .status-email {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 12px;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(99,102,241,0.12);
+            border-radius: 10px;
+            word-break: break-all;
+        }
+        .status-email.empty {
+            color: rgba(165,180,252,0.4);
+            font-style: italic;
+        }
+
+        /* ✅ FORM CARD */
+        .form-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(99,102,241,0.15);
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 18px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7);
+            border-radius: 20px 20px 0 0;
+            opacity: 0.6;
+        }
+        .input-group { margin-bottom: 16px; }
+        .input-group label {
+            display: block;
+            color: rgba(199,210,254,0.7);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .input-group label i { color: #818cf8; font-size: 11px; }
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrap > i {
+            position: absolute;
+            left: 14px;
+            color: rgba(129,140,248,0.4);
+            font-size: 14px;
+            z-index: 2;
+        }
+        .input-wrap input {
+            width: 100%;
+            padding: 14px 14px 14px 42px;
+            background: rgba(0,0,0,0.3);
+            border: 1.5px solid rgba(99,102,241,0.2);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+            outline: none;
+        }
+        .input-wrap input:focus {
+            border-color: #8b5cf6;
+            background: rgba(139,92,246,0.08);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+        }
+        .input-wrap input::placeholder { color: rgba(165,180,252,0.3); }
+        .input-wrap input:disabled { opacity: 0.4; cursor: not-allowed; }
+        .input-wrap input.invalid { border-color: #ef4444; background: rgba(239,68,68,0.05); }
+        .input-wrap input.valid { border-color: #10b981; background: rgba(16,185,129,0.05); }
+        .input-hint {
+            font-size: 11px;
+            color: rgba(165,180,252,0.5);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .input-hint i { color: #818cf8; font-size: 10px; }
+        .input-hint.error { color: #f87171; }
+        .input-hint.error i { color: #ef4444; }
+        .input-hint.success { color: #6ee7b7; }
+        .input-hint.success i { color: #10b981; }
+
+        /* ✅ ACTION BUTTONS */
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .action-btn.primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            box-shadow: 0 8px 25px rgba(99,102,241,0.35);
+        }
+        .action-btn.primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(99,102,241,0.5);
+        }
+        .action-btn.primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .action-btn.secondary {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(99,102,241,0.25);
+            color: #a5b4fc;
+        }
+        .action-btn.secondary:hover:not(:disabled) {
+            background: rgba(99,102,241,0.1);
+            border-color: rgba(99,102,241,0.4);
+        }
+        .action-btn.danger {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.3);
+            color: #f87171;
+        }
+        .action-btn.danger:hover:not(:disabled) {
+            background: rgba(239,68,68,0.2);
+        }
+        .action-btn .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+        .action-btn.loading .spinner { display: block; }
+        .action-btn.loading .btn-text { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ✅ INFO CARD */
+        .info-card {
+            background: rgba(99,102,241,0.06);
+            border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both;
+            display: flex;
+            gap: 12px;
+        }
+        .info-card i {
+            color: #818cf8;
+            font-size: 16px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .info-card h4 {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .info-card p {
+            color: rgba(165,180,252,0.6);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* ✅ MESSAGE */
+        .message {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: slideUp 0.3s ease;
+        }
+        .message.show { display: flex; }
+        .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
+        .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
+
+        /* ✅ TOAST */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px) scale(0.9);
+            opacity: 0;
+            pointer-events: none;
+            background: rgba(16,185,129,0.95);
+            backdrop-filter: blur(20px);
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 500;
+            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+            box-shadow: 0 10px 40px rgba(16,185,129,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 90%;
+        }
+        .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0) scale(1); }
+        .toast.error { background: rgba(239,68,68,0.95); box-shadow: 0 10px 40px rgba(239,68,68,0.3); }
+
+        /* ✅ BOTTOM NAV */
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,14,39,0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(99,102,241,0.15); display: flex; justify-content: space-around; padding: 12px 20px 20px; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: all 0.3s; text-decoration: none; padding: 8px 16px; border-radius: 12px; }
+        .nav-item:hover { background: rgba(99,102,241,0.1); }
+        .nav-item.active { background: rgba(99,102,241,0.15); }
+        .nav-item i { font-size: 20px; color: rgba(165,180,252,0.4); transition: all 0.3s; }
+        .nav-item.active i { color: #818cf8; transform: translateY(-2px); }
+        .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; }
+        .nav-item.active span { color: #818cf8; }
+        @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Animated Background -->
+        <div class="bg-glow bg-glow-1"></div>
+        <div class="bg-glow bg-glow-2"></div>
+        <div class="bg-glow bg-glow-3"></div>
+        <div class="particles">
+            <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+            <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+        </div>
+
+        <div class="content">
+            <!-- Header -->
+            <div class="header">
+                <a href="more.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+                <div class="header-title">
+                    <h1>Bind Gmail</h1>
+                    <p>Secure your account recovery</p>
+                </div>
+                <div class="header-spacer"></div>
+            </div>
+
+            <!-- Email Illustration -->
+            <div class="email-illustration">
+                <div class="email-icon-wrap">
+                    <div class="email-icon-ring"></div>
+                    <div class="email-icon-ring r2"></div>
+                    <div class="email-icon-circle">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                </div>
+                <h2>Recovery Email</h2>
+                <p>Link your Gmail to recover your account<br>if you forget your password</p>
+            </div>
+
+            <!-- Status Card -->
+            <div class="status-card">
+                <div class="status-header">
+                    <div class="status-label"><i class="fas fa-shield-halved"></i> Binding Status</div>
+                    <div class="status-badge unbound" id="statusBadge">Not Bound</div>
+                </div>
+                <div class="status-email empty" id="statusEmail">No Gmail linked yet</div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="info-card">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <h4>Why bind Gmail?</h4>
+                    <p>If you forget your password, you can use this Gmail to verify your identity and recover your account. Only you and the admin can see this email.</p>
+                </div>
+            </div>
+
+            <!-- Message -->
+            <div class="message" id="messageBox">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="messageText"></span>
+            </div>
+
+            <!-- Form Card -->
+            <div class="form-card">
+                <div class="input-group">
+                    <label><i class="fas fa-envelope"></i> Gmail Address</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-at"></i>
+                        <input type="email" id="gmailInput" placeholder="example@gmail.com" autocomplete="email">
+                    </div>
+                    <div class="input-hint" id="inputHint">
+                        <i class="fas fa-circle-info"></i>
+                        <span>Enter a valid Gmail address for account recovery</span>
+                    </div>
+                </div>
+
+                <button class="action-btn primary" id="bindBtn" onclick="bindGmail()">
+                    <span class="spinner"></span>
+                    <span class="btn-text"><i class="fas fa-link"></i> Bind Gmail</span>
+                </button>
+
+                <button class="action-btn danger" id="unbindBtn" onclick="unbindGmail()" style="display:none;">
+                    <i class="fas fa-unlink"></i> Unbind Gmail
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <div class="bottom-nav">
+            <a href="home.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="nft.html" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
+            <a href="history.html" class="nav-item"><i class="fas fa-clock"></i><span>History</span></a>
+            <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Success!</span></div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
+            authDomain: "noisy-coin.firebaseapp.com",
+            projectId: "noisy-coin",
+            storageBucket: "noisy-coin.firebasestorage.app",
+            messagingSenderId: "299286233481",
+            appId: "1:299286233481:web:5054d09ff128fe29d06158"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let currentGmail = null;
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                const stored = localStorage.getItem('noisyCoinUser');
+                if (!stored) { window.location.href = 'login.html'; return; }
+                const u = JSON.parse(stored);
+                currentUser = { uid: u.uid, email: u.email };
+                watchGmail(u.uid);
+            } else {
+                currentUser = { uid: user.uid, email: user.email };
+                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
+                watchGmail(user.uid);
+            }
+        });
+
+        function watchGmail(uid) {
+            const userRef = doc(db, 'users', uid);
+            onSnapshot(userRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    currentGmail = data.recoveryEmail || data.gmail || null;
+                    updateUI();
+                }
+            });
+        }
+
+        function updateUI() {
+            const badge = document.getElementById('statusBadge');
+            const emailEl = document.getElementById('statusEmail');
+            const bindBtn = document.getElementById('bindBtn');
+            const unbindBtn = document.getElementById('unbindBtn');
+            const gmailInput = document.getElementById('gmailInput');
+
+            if (currentGmail) {
+                badge.textContent = 'Bound';
+                badge.className = 'status-badge bound';
+                emailEl.textContent = currentGmail;
+                emailEl.classList.remove('empty');
+                unbindBtn.style.display = 'flex';
+                gmailInput.value = currentGmail;
+                gmailInput.disabled = true;
+                bindBtn.querySelector('.btn-text').innerHTML = '<i class="fas fa-check"></i> Gmail Bound';
+                bindBtn.disabled = true;
+            } else {
+                badge.textContent = 'Not Bound';
+                badge.className = 'status-badge unbound';
+                emailEl.textContent = 'No Gmail linked yet';
+                emailEl.classList.add('empty');
+                unbindBtn.style.display = 'none';
+                gmailInput.value = '';
+                gmailInput.disabled = false;
+                bindBtn.querySelector('.btn-text').innerHTML = '<i class="fas fa-link"></i> Bind Gmail';
+                bindBtn.disabled = false;
+            }
+        }
+
+        // ✅ EXPOSE FUNCTIONS TO WINDOW
+        window.bindGmail = async function() {
+            const gmailInput = document.getElementById('gmailInput');
+            const hint = document.getElementById('inputHint');
+            const msg = document.getElementById('messageBox');
+            const bindBtn = document.getElementById('bindBtn');
+            const gmail = gmailInput.value.trim().toLowerCase();
+
+            // Hide previous messages
+            msg.className = 'message';
+            hint.className = 'input-hint';
+
+            // Validate
+            if (!gmail) {
+                hint.className = 'input-hint error';
+                hint.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Please enter a Gmail address</span>';
+                gmailInput.classList.add('invalid');
+                return;
+            }
+
+            // Gmail format validation
+            const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+            if (!gmailRegex.test(gmail)) {
+                hint.className = 'input-hint error';
+                hint.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Must be a valid Gmail address (example@gmail.com)</span>';
+                gmailInput.classList.add('invalid');
+                gmailInput.classList.remove('valid');
+                return;
+            }
+
+            // Show loading
+            bindBtn.classList.add('loading');
+            bindBtn.disabled = true;
+
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                await updateDoc(userRef, {
+                    recoveryEmail: gmail,
+                    gmail: gmail,
+                    gmailBoundAt: new Date().toISOString()
+                });
+
+                gmailInput.classList.remove('invalid');
+                gmailInput.classList.add('valid');
+                hint.className = 'input-hint success';
+                hint.innerHTML = '<i class="fas fa-check-circle"></i><span>Gmail bound successfully!</span>';
+
+                showToast('✅ Gmail bound successfully!');
+                updateUI();
+            } catch (err) {
+                console.error('Bind Gmail error:', err);
+                msg.className = 'message show error';
+                msg.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Failed to bind Gmail: ' + err.message + '</span>';
+                bindBtn.classList.remove('loading');
+                bindBtn.disabled = false;
+            }
+        };
+
+        window.unbindGmail = async function() {
+            if (!currentGmail) return;
+
+            const msg = document.getElementById('messageBox');
+            const unbindBtn = document.getElementById('unbindBtn');
+
+            if (!confirm('Are you sure you want to unbind ' + currentGmail + '?\n\nThis will remove your recovery email. You will need to bind a new one for password recovery.')) {
+                return;
+            }
+
+            unbindBtn.disabled = true;
+            unbindBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Unbinding...';
+
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                await updateDoc(userRef, {
+                    recoveryEmail: null,
+                    gmail: null,
+                    gmailUnboundAt: new Date().toISOString()
+                });
+
+                msg.className = 'message show success';
+                msg.innerHTML = '<i class="fas fa-check-circle"></i><span>Gmail unbound successfully</span>';
+                showToast('Gmail unbound');
+                updateUI();
+            } catch (err) {
+                console.error('Unbind Gmail error:', err);
+                msg.className = 'message show error';
+                msg.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Failed to unbind: ' + err.message + '</span>';
+            } finally {
+                unbindBtn.disabled = false;
+                unbindBtn.innerHTML = '<i class="fas fa-unlink"></i> Unbind Gmail';
+            }
+        };
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            toast.querySelector('i').className = isError ? 'fas fa-circle-xmark' : 'fas fa-check-circle';
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+
+    <script>
+        // Real-time input validation
+        document.getElementById('gmailInput').addEventListener('input', function(e) {
+            const val = e.target.value.trim();
+            const hint = document.getElementById('inputHint');
+            const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+
+            if (!val) {
+                hint.className = 'input-hint';
+                hint.innerHTML = '<i class="fas fa-circle-info"></i><span>Enter a valid Gmail address for account recovery</span>';
+                e.target.classList.remove('valid', 'invalid');
+            } else if (gmailRegex.test(val)) {
+                hint.className = 'input-hint success';
+                hint.innerHTML = '<i class="fas fa-check-circle"></i><span>Valid Gmail format</span>';
+                e.target.classList.remove('invalid');
+                e.target.classList.add('valid');
+            } else {
+                hint.className = 'input-hint error';
+                hint.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Must end with @gmail.com</span>';
+                e.target.classList.remove('valid');
+                e.target.classList.add('invalid');
+            }
+        });
+
+        // Enter key to submit
+        document.getElementById('gmailInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!this.disabled) window.bindGmail();
+            }
+        });
+    </script>
+</body>
+</html>
