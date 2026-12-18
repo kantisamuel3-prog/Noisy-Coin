@@ -66,154 +66,36 @@
             background: radial-gradient(ellipse, rgba(99,102,241,0.08), transparent 60%);
             pointer-events: none;
         }
-        .email-icon-wrap {
-            width: 80px; height: 80px;
-            margin: 0 auto 16px;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: emailFloat 3s ease-in-out infinite;
-        }
-        .email-icon-ring {
-            position: absolute;
-            inset: -8px;
-            border-radius: 50%;
-            border: 2px solid rgba(99,102,241,0.2);
-            animation: ringPulse 3s ease-in-out infinite;
-        }
+        .email-icon-wrap { width: 80px; height: 80px; margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center; animation: emailFloat 3s ease-in-out infinite; }
+        .email-icon-ring { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(99,102,241,0.2); animation: ringPulse 3s ease-in-out infinite; }
         .email-icon-ring.r2 { animation-delay: 0.5s; }
         @keyframes ringPulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
-        .email-icon-circle {
-            width: 64px; height: 64px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            z-index: 1;
-            box-shadow: 0 8px 30px rgba(99,102,241,0.5);
-            animation: iconPulse 3s ease-in-out infinite;
-        }
+        .email-icon-circle { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; box-shadow: 0 8px 30px rgba(99,102,241,0.5); animation: iconPulse 3s ease-in-out infinite; }
         .email-icon-circle i { font-size: 28px; color: #fff; }
         .email-illustration h2 { color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.3px; }
         .email-illustration p { color: rgba(165,180,252,0.6); font-size: 12px; line-height: 1.5; }
 
-        .status-card {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(99,102,241,0.15);
-            border-radius: 18px;
-            padding: 18px;
-            margin-bottom: 18px;
-            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both;
-            backdrop-filter: blur(10px);
-        }
+        .status-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 18px; padding: 18px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.15s both; backdrop-filter: blur(10px); }
         .status-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-        .status-label {
-            color: rgba(199,210,254,0.7);
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .status-label { color: rgba(199,210,254,0.7); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
         .status-label i { color: #818cf8; font-size: 10px; }
-        .status-badge {
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .status-badge.bound {
-            background: rgba(16,185,129,0.15);
-            color: #10b981;
-            border: 1px solid rgba(16,185,129,0.3);
-        }
-        .status-badge.bound::before {
-            content: '';
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: #10b981;
-            box-shadow: 0 0 8px rgba(16,185,129,0.6);
-        }
-        .status-badge.unbound {
-            background: rgba(245,158,11,0.15);
-            color: #fbbf24;
-            border: 1px solid rgba(245,158,11,0.3);
-        }
-        .status-badge.unbound::before {
-            content: '';
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: #fbbf24;
-            animation: statusBlink 1.4s ease-in-out infinite;
-        }
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; display: inline-flex; align-items: center; gap: 5px; }
+        .status-badge.bound { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+        .status-badge.bound::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.6); }
+        .status-badge.unbound { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+        .status-badge.unbound::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fbbf24; animation: statusBlink 1.4s ease-in-out infinite; }
         @keyframes statusBlink { 0%,100% { opacity: 1; box-shadow: 0 0 8px rgba(245,158,11,0.6); } 50% { opacity: 0.3; box-shadow: 0 0 2px rgba(245,158,11,0.3); } }
-        .status-email {
-            font-family: 'JetBrains Mono', 'Courier New', monospace;
-            color: #fff;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 10px 12px;
-            background: rgba(0,0,0,0.25);
-            border: 1px solid rgba(99,102,241,0.12);
-            border-radius: 10px;
-            word-break: break-all;
-        }
+        .status-email { font-family: 'JetBrains Mono', 'Courier New', monospace; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 12px; background: rgba(0,0,0,0.25); border: 1px solid rgba(99,102,241,0.12); border-radius: 10px; word-break: break-all; }
         .status-email.empty { color: rgba(165,180,252,0.4); font-style: italic; }
 
-        .form-card {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(99,102,241,0.15);
-            border-radius: 20px;
-            padding: 22px;
-            margin-bottom: 18px;
-            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both;
-            backdrop-filter: blur(10px);
-            position: relative;
-        }
-        .form-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7);
-            border-radius: 20px 20px 0 0;
-            opacity: 0.6;
-        }
+        .form-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(99,102,241,0.15); border-radius: 20px; padding: 22px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.2s both; backdrop-filter: blur(10px); position: relative; }
+        .form-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7); border-radius: 20px 20px 0 0; opacity: 0.6; }
         .input-group { margin-bottom: 16px; }
-        .input-group label {
-            display: block;
-            color: rgba(199,210,254,0.7);
-            font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+        .input-group label { display: block; color: rgba(199,210,254,0.7); font-size: 12px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
         .input-group label i { color: #818cf8; font-size: 11px; }
         .input-wrap { position: relative; display: flex; align-items: center; }
         .input-wrap > i { position: absolute; left: 14px; color: rgba(129,140,248,0.4); font-size: 14px; z-index: 2; }
-        .input-wrap input {
-            width: 100%;
-            padding: 14px 14px 14px 42px;
-            background: rgba(0,0,0,0.3);
-            border: 1.5px solid rgba(99,102,241,0.2);
-            border-radius: 12px;
-            color: #fff;
-            font-size: 14px;
-            font-family: 'Inter', sans-serif;
-            transition: all 0.3s;
-            outline: none;
-        }
+        .input-wrap input { width: 100%; padding: 14px 14px 14px 42px; background: rgba(0,0,0,0.3); border: 1.5px solid rgba(99,102,241,0.2); border-radius: 12px; color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; transition: all 0.3s; outline: none; }
         .input-wrap input:focus { border-color: #8b5cf6; background: rgba(139,92,246,0.08); box-shadow: 0 0 0 3px rgba(139,92,246,0.15); }
         .input-wrap input::placeholder { color: rgba(165,180,252,0.3); }
         .input-wrap input:disabled { opacity: 0.5; cursor: not-allowed; background: rgba(0,0,0,0.4); }
@@ -226,68 +108,20 @@
         .input-hint.success { color: #6ee7b7; }
         .input-hint.success i { color: #10b981; }
 
-        /* ✅ LOCKED OVERLAY — kapag naka-bind na */
-        .locked-overlay {
-            display: none;
-            align-items: center;
-            gap: 8px;
-            background: rgba(16,185,129,0.08);
-            border: 1px solid rgba(16,185,129,0.25);
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-top: 12px;
-            font-size: 11px;
-            color: #6ee7b7;
-            font-weight: 600;
-        }
+        .locked-overlay { display: none; align-items: center; gap: 8px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 11px; color: #6ee7b7; font-weight: 600; }
         .locked-overlay.show { display: flex; }
         .locked-overlay i { color: #10b981; font-size: 13px; }
 
-        .action-btn {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 14px;
-            color: #fff;
-            font-size: 14px;
-            font-weight: 700;
-            font-family: 'Inter', sans-serif;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-        .action-btn.primary {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            box-shadow: 0 8px 25px rgba(99,102,241,0.35);
-        }
+        .action-btn { width: 100%; padding: 15px; border: none; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+        .action-btn.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 8px 25px rgba(99,102,241,0.35); }
         .action-btn.primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(99,102,241,0.5); }
         .action-btn.primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .action-btn .spinner {
-            width: 16px; height: 16px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-            display: none;
-        }
+        .action-btn .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
         .action-btn.loading .spinner { display: block; }
         .action-btn.loading .btn-text { display: none; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .info-card {
-            background: rgba(99,102,241,0.06);
-            border: 1px solid rgba(99,102,241,0.2);
-            border-radius: 14px;
-            padding: 14px 16px;
-            margin-bottom: 18px;
-            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both;
-            display: flex;
-            gap: 12px;
-        }
+        .info-card { background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.2); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.25s both; display: flex; gap: 12px; }
         .info-card i { color: #818cf8; font-size: 16px; margin-top: 2px; flex-shrink: 0; }
         .info-card h4 { color: #fff; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
         .info-card p { color: rgba(165,180,252,0.6); font-size: 11px; line-height: 1.5; }
@@ -297,28 +131,7 @@
         .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
         .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
 
-        .toast {
-            position: fixed;
-            top: 80px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-100px) scale(0.9);
-            opacity: 0;
-            pointer-events: none;
-            background: rgba(16,185,129,0.95);
-            backdrop-filter: blur(20px);
-            color: #fff;
-            padding: 14px 24px;
-            border-radius: 14px;
-            font-size: 14px;
-            font-weight: 600;
-            z-index: 500;
-            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
-            box-shadow: 0 10px 40px rgba(16,185,129,0.3);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            max-width: 90%;
-        }
+        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px) scale(0.9); opacity: 0; pointer-events: none; background: rgba(16,185,129,0.95); backdrop-filter: blur(20px); color: #fff; padding: 14px 24px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 500; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 40px rgba(16,185,129,0.3); display: flex; align-items: center; gap: 10px; max-width: 90%; }
         .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0) scale(1); }
         .toast.error { background: rgba(239,68,68,0.95); box-shadow: 0 10px 40px rgba(239,68,68,0.3); }
 
@@ -330,6 +143,177 @@
         .nav-item.active i { color: #818cf8; transform: translateY(-2px); }
         .nav-item span { font-size: 11px; color: rgba(165,180,252,0.4); font-weight: 500; }
         .nav-item.active span { color: #818cf8; }
+
+        /* ✅ CUSTOM CONFIRMATION MODAL — premium design */
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 25, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .confirm-overlay.show { display: flex; opacity: 1; pointer-events: auto; }
+        .confirm-box {
+            width: 100%;
+            max-width: 340px;
+            background: linear-gradient(160deg, #161b4a 0%, #0f1338 60%, #0c1030 100%);
+            border: 1px solid rgba(245,158,11,0.35);
+            border-radius: 24px;
+            padding: 28px 22px 22px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transform: translateY(40px) scale(0.92);
+            opacity: 0;
+            transition: transform 0.45s cubic-bezier(0.16,1,0.3,1), opacity 0.35s ease;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 40px rgba(245,158,11,0.08);
+        }
+        .confirm-overlay.show .confirm-box { transform: translateY(0) scale(1); opacity: 1; }
+        .confirm-box::before {
+            content: '';
+            position: absolute;
+            top: -60%; left: -60%;
+            width: 220%; height: 120%;
+            background: radial-gradient(ellipse, rgba(245,158,11,0.12), transparent 60%);
+            pointer-events: none;
+        }
+        .confirm-icon-wrap {
+            width: 76px; height: 76px;
+            margin: 0 auto 16px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .confirm-icon-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(245,158,11,0.35);
+            animation: ringPulse2 2s infinite;
+        }
+        .confirm-icon-ring.r2 { animation-delay: 0.6s; }
+        @keyframes ringPulse2 {
+            0% { transform: scale(0.7); opacity: 0.5; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+        .confirm-icon {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: rgba(245,158,11,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #f59e0b;
+            position: relative;
+            z-index: 1;
+            animation: iconShake 0.6s ease 0.3s;
+        }
+        @keyframes iconShake {
+            0%,100% { transform: rotate(0); }
+            20% { transform: rotate(-12deg); }
+            40% { transform: rotate(10deg); }
+            60% { transform: rotate(-6deg); }
+            80% { transform: rotate(4deg); }
+        }
+        .confirm-title {
+            color: #fff;
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+        .confirm-msg {
+            color: rgba(199,210,254,0.75);
+            font-size: 13px;
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+        .confirm-email-box {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(245,158,11,0.25);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #fbbf24;
+            font-weight: 700;
+            word-break: break-all;
+            animation: slideUp 0.4s ease 0.15s both;
+        }
+        .confirm-warnings {
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 12px;
+            padding: 11px 13px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .confirm-warnings .warn-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 11px;
+            color: rgba(248,113,113,0.9);
+            line-height: 1.45;
+            margin-bottom: 4px;
+        }
+        .confirm-warnings .warn-item:last-child { margin-bottom: 0; }
+        .confirm-warnings .warn-item i {
+            color: #ef4444;
+            font-size: 11px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .confirm-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .confirm-btn {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.3px;
+        }
+        .confirm-btn.cancel {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(199,210,254,0.8);
+        }
+        .confirm-btn.cancel:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.2);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .confirm-btn.confirm {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #1a1200;
+            box-shadow: 0 8px 24px rgba(245,158,11,0.35);
+        }
+        .confirm-btn.confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(245,158,11,0.5);
+            filter: brightness(1.1);
+        }
+        .confirm-btn:active { transform: translateY(0) scale(0.98); }
+
         @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
     </style>
 </head>
@@ -397,7 +381,6 @@
                         <i class="fas fa-circle-info"></i>
                         <span>Enter a valid Gmail address for account recovery</span>
                     </div>
-                    <!-- ✅ LOCKED OVERLAY — lumalabas kapag naka-bind na -->
                     <div class="locked-overlay" id="lockedOverlay">
                         <i class="fas fa-lock"></i>
                         <span>This Gmail is permanently bound and cannot be changed or removed.</span>
@@ -416,6 +399,29 @@
             <a href="nft.html" class="nav-item"><i class="fas fa-image"></i><span>NFT</span></a>
             <a href="history.html" class="nav-item"><i class="fas fa-clock"></i><span>History</span></a>
             <a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+        </div>
+    </div>
+
+    <!-- ✅ CUSTOM CONFIRMATION MODAL (palitan ng native alert) -->
+    <div class="confirm-overlay" id="confirmOverlay">
+        <div class="confirm-box">
+            <div class="confirm-icon-wrap">
+                <div class="confirm-icon-ring"></div>
+                <div class="confirm-icon-ring r2"></div>
+                <div class="confirm-icon"><i class="fas fa-triangle-exclamation"></i></div>
+            </div>
+            <div class="confirm-title">Permanent Binding</div>
+            <div class="confirm-msg">You are about to permanently bind this Gmail to your account:</div>
+            <div class="confirm-email-box" id="confirmEmailDisplay">—</div>
+            <div class="confirm-warnings">
+                <div class="warn-item"><i class="fas fa-circle-exclamation"></i><span>This action <strong>CANNOT</strong> be undone.</span></div>
+                <div class="warn-item"><i class="fas fa-circle-exclamation"></i><span>You will <strong>NOT</strong> be able to change or remove it later.</span></div>
+                <div class="warn-item"><i class="fas fa-circle-exclamation"></i><span>Choose carefully — this is a one-time action.</span></div>
+            </div>
+            <div class="confirm-buttons">
+                <button class="confirm-btn cancel" onclick="closeConfirmModal()">Cancel</button>
+                <button class="confirm-btn confirm" onclick="confirmBindGmail()"><i class="fas fa-lock"></i> Confirm Bind</button>
+            </div>
         </div>
     </div>
 
@@ -441,6 +447,7 @@
 
         let currentUser = null;
         let currentGmail = null;
+        let pendingGmail = null;
 
         onAuthStateChanged(auth, (user) => {
             if (!user) {
@@ -476,7 +483,6 @@
             const inputHint = document.getElementById('inputHint');
 
             if (currentGmail) {
-                // ✅ PERMANENTLY BOUND STATE
                 badge.textContent = 'Permanently Bound';
                 badge.className = 'status-badge bound';
                 emailEl.textContent = currentGmail;
@@ -495,7 +501,6 @@
 
                 lockedOverlay.classList.add('show');
             } else {
-                // ✅ NOT BOUND YET
                 badge.textContent = 'Not Bound';
                 badge.className = 'status-badge unbound';
                 emailEl.textContent = 'No Gmail linked yet';
@@ -515,14 +520,12 @@
             }
         }
 
-        window.bindGmail = async function() {
+        // ✅ SHOW CUSTOM MODAL (palitan ang native confirm())
+        window.bindGmail = function() {
             const gmailInput = document.getElementById('gmailInput');
             const hint = document.getElementById('inputHint');
-            const msg = document.getElementById('messageBox');
-            const bindBtn = document.getElementById('bindBtn');
             const gmail = gmailInput.value.trim().toLowerCase();
 
-            msg.className = 'message';
             hint.className = 'input-hint';
 
             if (!gmail) {
@@ -541,10 +544,22 @@
                 return;
             }
 
-            // ✅ FINAL CONFIRMATION — dahil permanent na ito
-            if (!confirm('⚠️ PERMANENT BINDING WARNING\n\nYou are about to permanently bind this Gmail to your account:\n\n' + gmail + '\n\n⚠️ This action CANNOT be undone.\n⚠️ You will NOT be able to change or remove it later.\n\nAre you sure you want to proceed?')) {
-                return;
-            }
+            // ✅ Save pending email at show custom modal
+            pendingGmail = gmail;
+            document.getElementById('confirmEmailDisplay').textContent = gmail;
+            document.getElementById('confirmOverlay').classList.add('show');
+        };
+
+        // ✅ CONFIRM ACTION — after modal shows
+        window.confirmBindGmail = async function() {
+            if (!pendingGmail) return;
+
+            const bindBtn = document.getElementById('bindBtn');
+            const gmailInput = document.getElementById('gmailInput');
+            const hint = document.getElementById('inputHint');
+            const msg = document.getElementById('messageBox');
+
+            closeConfirmModal();
 
             bindBtn.classList.add('loading');
             bindBtn.disabled = true;
@@ -552,8 +567,8 @@
             try {
                 const userRef = doc(db, 'users', currentUser.uid);
                 await updateDoc(userRef, {
-                    recoveryEmail: gmail,
-                    gmail: gmail,
+                    recoveryEmail: pendingGmail,
+                    gmail: pendingGmail,
                     gmailBoundAt: new Date().toISOString(),
                     gmailPermanent: true
                 });
@@ -572,7 +587,20 @@
                 bindBtn.classList.remove('loading');
                 bindBtn.disabled = false;
             }
+
+            pendingGmail = null;
         };
+
+        // ✅ CLOSE MODAL
+        window.closeConfirmModal = function() {
+            document.getElementById('confirmOverlay').classList.remove('show');
+            pendingGmail = null;
+        };
+
+        // Close modal on backdrop click
+        document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+            if (e.target.id === 'confirmOverlay') closeConfirmModal();
+        });
 
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
