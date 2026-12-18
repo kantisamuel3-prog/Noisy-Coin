@@ -182,7 +182,7 @@
         const db = getFirestore(app);
 
         onAuthStateChanged(auth, (user) => {
-            if (user && !window.location.pathname.includes('login.html')) {
+            if (user && !window.location.pathname.includes('login')) {
                 localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
             }
         });
