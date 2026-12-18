@@ -585,22 +585,34 @@
         }
 
         onAuthStateChanged(auth, (user) => {
-            if (!user) {
-                const stored = localStorage.getItem('noisyCoinUser');
-                if (!stored) { window.location.href = 'login.html'; return; }
-                const u = JSON.parse(stored);
-                updateUserInfo(u);
-                currentBalance = 0;
-                updateBalanceDisplay();
-                if (typeof renderAssets === 'function') renderAssets();
-                if (u.uid) watchNotifications(u.uid);
-            } else {
-                localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
-                updateUserInfo({ displayName: user.displayName || user.email.split('@')[0], email: user.email });
-                watchBalance(user.uid);
-                watchNotifications(user.uid);
-            }
+    if (user) {
+        // ✅ May Firebase Auth session — gamitin ang Auth user data
+        localStorage.setItem('noisyCoinUser', JSON.stringify({ 
+            uid: user.uid, 
+            email: user.email, 
+            displayName: user.displayName || user.email.split('@')[0] 
+        }));
+        updateUserInfo({ 
+            displayName: user.displayName || user.email.split('@')[0], 
+            email: user.email 
         });
+        watchBalance(user.uid);
+        watchNotifications(user.uid);
+    } else {
+        // ✅ WALANG Firebase Auth session — gamitin ang localStorage (Firestore-based login)
+        const stored = localStorage.getItem('noisyCoinUser');
+        if (!stored) { 
+            window.location.href = 'login.html'; 
+            return; 
+        }
+        const u = JSON.parse(stored);
+        updateUserInfo(u);
+        
+        // ✅ TAWAGAN ANG watchBalance kahit walang Auth session!
+        watchBalance(u.uid);
+        watchNotifications(u.uid);
+    }
+});
 
         function updateUserInfo(u) {
             const n = document.getElementById('userName'), e = document.getElementById('userEmail');
