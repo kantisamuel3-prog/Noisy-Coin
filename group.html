@@ -129,6 +129,11 @@ body{font-family:'Inter',sans-serif;background:#050820;display:flex;justify-cont
 
   <!-- CHAT AREA -->
   <div class="chat-area" id="chatArea">
+    <div class="sys-msg" style="margin:4px 0 14px">
+      <div class="sys-bubble" style="color:#fbbf24;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08)">
+        <i class="fas fa-flask"></i> DEMO PREVIEW — sample profiles and messages, not real members
+      </div>
+    </div>
     <div class="sys-msg" id="welcomeMsg">
       <div class="sys-bubble"><i class="fas fa-comments"></i> Welcome to Noisy Coin Group Chat</div>
     </div>
@@ -144,7 +149,7 @@ body{font-family:'Inter',sans-serif;background:#050820;display:flex;justify-cont
   <!-- MEMBERS PANEL -->
   <div class="members-panel" id="membersPanel">
     <div class="members-header">
-      <h3><i class="fas fa-users" style="color:var(--primary-light)"></i> Active Members</h3>
+      <h3><i class="fas fa-users" style="color:var(--primary-light)"></i> Members / Demo Preview</h3>
       <button class="close-btn" id="closeMembers"><i class="fas fa-times"></i></button>
     </div>
     <div class="members-list" id="membersList">
@@ -383,13 +388,46 @@ onSnapshot(messagesQuery, (snap) => {
     chatArea.appendChild(msgEl);
   });
 
-  // Update member count
-  memberCount.textContent = `${activeMembers.size} active member${activeMembers.size !== 1 ? 's' : ''}`;
-  
-  // Auto-scroll to bottom
+  // Empty Firebase collection? Show local demo content only.
+  // Demo profiles/messages are not real and are never saved to Firebase.
+  if (snap.empty) {
+    const demoMessages = [
+      ['Maria Santos', 'Good evening everyone! Kumusta ang lahat dito?', '20:41'],
+      ['Daniel Reyes', 'Doing good, thanks! Excited to learn more about the platform.', '20:42'],
+      ['Aira Mendoza', 'Hello po! May update ba tungkol sa latest announcement?', '20:43'],
+      ['James Walker', 'Please check the official updates before making any decisions.', '20:44'],
+      ['Kevin Lim', 'Salamat! I will read the announcement first.', '20:45'],
+      ['Sofia Cruz', 'Good reminder. Ingat tayo lahat and avoid sharing passwords.', '20:46'],
+      ['Noah Garcia', 'Is anyone here from Singapore? Happy to meet everyone!', '20:47'],
+      ['Rica Flores', 'Welcome po sa mga bagong members! Welcome to the community!', '20:48'],
+      ['Ethan Chen', 'Let us keep the discussion respectful and helpful.', '20:49'],
+      ['Mark Dela Cruz', 'Agree! Sama-sama tayong matuto. Have a great night!', '20:50']
+    ];
+    demoMessages.forEach(([name, message, time]) => {
+      const msgEl = document.createElement('div');
+      msgEl.className = 'msg';
+      msgEl.innerHTML = `
+        <div class="msg-avatar" style="background:${getAvatarColor(name)}">${getInitials(name)}</div>
+        <div class="msg-body">
+          <div class="msg-name">${escapeHTML(name)} <span style="font-size:8px;color:#fbbf24">· DEMO</span></div>
+          <div class="msg-bubble">${escapeHTML(message)}</div>
+          <div class="msg-time">${time}</div>
+        </div>`;
+      chatArea.appendChild(msgEl);
+    });
+    for (let i = 1; i <= 839; i++) {
+      const name = `Demo Member ${String(i).padStart(3, '0')}`;
+      activeMembers.set(`demo-${i}`, {
+        name, lastMsg: 'Sample profile · demo only',
+        lastTime: new Date(Date.now() - i * 1000)
+      });
+    }
+    memberCount.textContent = '839 demo profiles · preview only';
+  } else {
+    memberCount.textContent = `${activeMembers.size} active member${activeMembers.size !== 1 ? 's' : ''}`;
+  }
+
   chatArea.scrollTop = chatArea.scrollHeight;
-  
-  // Update members panel
   renderMembers();
 });
 
@@ -420,7 +458,7 @@ function renderMembers() {
           <div class="name">${escapeHTML(m.name)}${isMe ? ' <span style="color:var(--gold);font-size:10px">(You)</span>' : ''}</div>
           <div class="last-msg">${escapeHTML(m.lastMsg || '')}</div>
         </div>
-        <div class="member-badge">Active</div>
+        <div class="member-badge">${uid.startsWith('demo-') ? 'Demo' : 'Active'}</div>
       </div>
     `;
   }).join('');
