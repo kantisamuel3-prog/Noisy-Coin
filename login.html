@@ -85,6 +85,36 @@
         .message.show { display: flex; }
         .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; }
         .message.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
+
+        /* ✅ Remembered user badge */
+        .remembered-badge {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.25);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            animation: slideUp 0.4s ease;
+        }
+        .remembered-badge.show { display: flex; }
+        .remembered-badge i { color: #818cf8; font-size: 14px; }
+        .remembered-badge span { color: rgba(199,210,254,0.8); font-size: 12px; flex: 1; }
+        .remembered-badge .clear-btn {
+            background: none;
+            border: none;
+            color: #f87171;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        .remembered-badge .clear-btn:hover { background: rgba(239,68,68,0.1); }
+
         @media (max-width: 430px) { body { background: #0a0e27; } .app-container { max-width: 100%; } }
     </style>
 </head>
@@ -136,6 +166,14 @@
                 <h2 class="welcome-text">Welcome Back</h2>
                 <p class="welcome-sub">Sign in to access your wallet</p>
                 <div class="message" id="messageBox"><i class="fas fa-exclamation-circle"></i><span id="messageText"></span></div>
+
+                <!-- ✅ Remembered user badge -->
+                <div class="remembered-badge" id="rememberedBadge">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="rememberedEmail">Saved account</span>
+                    <button class="clear-btn" onclick="clearRemembered()" type="button">Clear</button>
+                </div>
+
                 <form id="loginForm">
                     <div class="input-group">
                         <label>Email Address</label>
@@ -166,7 +204,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -181,7 +219,7 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // ✅ Load saved credentials on page load
+        // ✅ AUTO-FILL ONLY — walang auto-submit
         window.addEventListener('DOMContentLoaded', () => {
             const savedCredentials = localStorage.getItem('noisyCoinRemembered');
             if (savedCredentials) {
@@ -190,16 +228,26 @@
                     document.getElementById('emailInput').value = email;
                     document.getElementById('passwordInput').value = password;
                     document.getElementById('rememberMe').checked = true;
-                    
-                    // Auto-login after 500ms delay (para makita ng user)
-                    setTimeout(() => {
-                        document.getElementById('loginForm').dispatchEvent(new Event('submit'));
-                    }, 500);
+
+                    // Show remembered badge
+                    const badge = document.getElementById('rememberedBadge');
+                    const badgeEmail = document.getElementById('rememberedEmail');
+                    badgeEmail.textContent = email;
+                    badge.classList.add('show');
                 } catch (e) {
                     console.warn('Failed to load saved credentials');
                 }
             }
         });
+
+        // ✅ Make clearRemembered available globally
+        window.clearRemembered = function() {
+            localStorage.removeItem('noisyCoinRemembered');
+            document.getElementById('emailInput').value = '';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('rememberMe').checked = false;
+            document.getElementById('rememberedBadge').classList.remove('show');
+        };
 
         onAuthStateChanged(auth, (user) => {
             if (user && !window.location.pathname.includes('login')) {
@@ -238,20 +286,20 @@
                     throw { code: 'auth/wrong-password' };
                 }
 
-                // ✅ STEP 3: I-save credentials kung naka-check ang Remember Me
+                // ✅ STEP 3: I-save credentials KUNG naka-check ang Remember Me
                 if (rememberMe) {
                     localStorage.setItem('noisyCoinRemembered', JSON.stringify({ email, password }));
                 } else {
+                    // Kung hindi naka-check, tanggalin ang saved credentials
                     localStorage.removeItem('noisyCoinRemembered');
                 }
 
-                // ✅ STEP 4: I-sign in sa Firebase Auth (gamit ang Firestore user data)
+                // ✅ STEP 4: I-sign in sa Firebase Auth
                 let user;
                 try {
                     const cred = await signInWithEmailAndPassword(auth, email, password);
                     user = cred.user;
                 } catch (authErr) {
-                    // Kung Firebase Auth password ay hindi tugma, gamitin ang Firestore user data
                     console.warn('Firebase Auth password mismatch, using Firestore data');
                     user = {
                         uid: userDoc.id,
