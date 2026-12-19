@@ -84,7 +84,7 @@ body{font-family:'Inter',sans-serif;background:#050820;display:flex;justify-cont
 .announce-card:hover{border-color:rgba(99,102,241,.35);transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .announce-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--primary),var(--accent));border-radius:3px 0 0 3px}
 .announce-card.has-code::before{background:linear-gradient(180deg,var(--gold),var(--gold-dark))}
-.announce-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;padding-right:36px}
+.announce-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;padding-right:70px}
 .announce-avatar{width:30px;height:30px;min-width:30px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#d97706);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#78350f;box-shadow:0 3px 10px rgba(251,191,36,.35)}
 .announce-meta{flex:1;min-width:0}
 .announce-name{font-size:11.5px;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:5px}
@@ -112,6 +112,27 @@ body{font-family:'Inter',sans-serif;background:#050820;display:flex;justify-cont
 }
 .delete-btn:active{transform:scale(.9)}
 .delete-btn.deleting{pointer-events:none;opacity:.5}
+
+/* ✅ COPY MESSAGE BUTTON (visible to everyone) */
+.copy-msg-btn{
+  position:absolute;top:12px;right:48px;z-index:2;
+  width:30px;height:30px;border-radius:9px;
+  background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.25);
+  color:rgba(165,180,252,.7);font-size:11px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .25s cubic-bezier(.16,1,.3,1);
+  backdrop-filter:blur(6px);
+}
+.copy-msg-btn:hover{
+  background:rgba(99,102,241,.2);border-color:rgba(99,102,241,.5);
+  color:#a5b4fc;transform:scale(1.1);
+  box-shadow:0 4px 14px rgba(99,102,241,.3);
+}
+.copy-msg-btn:active{transform:scale(.9)}
+.copy-msg-btn.copied{
+  background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4);
+  color:#10b981;
+}
 
 /* ===== SIGNAL CODE CHIP ===== */
 .code-line{margin-top:10px}
@@ -176,7 +197,7 @@ body{font-family:'Inter',sans-serif;background:#050820;display:flex;justify-cont
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.error{background:rgba(239,68,68,.95);box-shadow:0 10px 30px rgba(239,68,68,.4)}
 
-/* ===== ✅ DELETE CONFIRMATION MODAL ===== */
+/* ===== DELETE CONFIRMATION MODAL ===== */
 .confirm-overlay{
   position:fixed;inset:0;z-index:2000;
   background:rgba(5,8,25,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -321,7 +342,7 @@ body{font-family:'Inter',sans-serif;background:#050820;display:flex;justify-cont
   <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Posted!</span></div>
 </div>
 
-<!-- ✅ DELETE CONFIRMATION MODAL -->
+<!-- DELETE CONFIRMATION MODAL -->
 <div class="confirm-overlay" id="confirmOverlay">
   <div class="confirm-box">
     <div class="confirm-icon-wrap">
@@ -469,7 +490,7 @@ function renderMessage(text) {
   return { html, hasCode: false };
 }
 
-// ===== COPY CODE =====
+// ===== COPY CODE (for signal chips) =====
 window.copyCode = function(btn, code) {
   navigator.clipboard.writeText(code).then(() => {
     btn.classList.add('copied');
@@ -482,6 +503,29 @@ window.copyCode = function(btn, code) {
   }).catch(() => {
     const ta = document.createElement('textarea');
     ta.value = code; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('Copied!'); } catch(e) {}
+    document.body.removeChild(ta);
+  });
+};
+
+// ✅ COPY FULL MESSAGE (for card copy button)
+window.copyMessage = function(btn) {
+  const card = btn.closest('.announce-card');
+  const rawText = card?.dataset.rawMessage || '';
+  if (!rawText) { showToast('Nothing to copy', true); return; }
+  
+  navigator.clipboard.writeText(rawText).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = '<i class="fas fa-check"></i>';
+    showToast('Message copied!');
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<i class="far fa-copy"></i>';
+    }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = rawText; ta.style.position = 'fixed'; ta.style.left = '-9999px';
     document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); showToast('Copied!'); } catch(e) {}
     document.body.removeChild(ta);
@@ -572,7 +616,7 @@ window.resumeUpdates = async function() {
   }
 };
 
-// ===== ✅ DELETE CONFIRMATION LOGIC =====
+// ===== DELETE CONFIRMATION LOGIC =====
 let pendingDeleteId = null;
 let pendingDeleteBtn = null;
 
@@ -598,7 +642,6 @@ window.confirmDelete = async function() {
   try {
     await deleteDoc(doc(db, 'groupChat', pendingDeleteId));
     
-    // Animate card out before modal closes
     if (pendingDeleteBtn) {
       const card = pendingDeleteBtn.closest('.announce');
       if (card) card.classList.add('removing');
@@ -615,7 +658,6 @@ window.confirmDelete = async function() {
   }
 };
 
-// Close modal when clicking outside
 confirmOverlay.addEventListener('click', (e) => {
   if (e.target.id === 'confirmOverlay') closeConfirm();
 });
@@ -638,6 +680,7 @@ onSnapshot(updatesQuery, (snap) => {
     const data = docSnap.data();
     const ts = data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt || Date.now());
     const dateStr = ts.toDateString();
+    const rawMessage = data.message || '';
     
     if (dateStr !== lastDate) {
       const divider = document.createElement('div');
@@ -647,11 +690,14 @@ onSnapshot(updatesQuery, (snap) => {
       lastDate = dateStr;
     }
 
-    const rendered = renderMessage(data.message || '');
+    const rendered = renderMessage(rawMessage);
     const ann = document.createElement('div');
     ann.className = 'announce';
     ann.innerHTML = `
-      <div class="announce-card ${rendered.hasCode ? 'has-code' : ''}">
+      <div class="announce-card ${rendered.hasCode ? 'has-code' : ''}" data-raw-message="${escapeHTML(rawMessage)}">
+        <button class="copy-msg-btn" onclick="copyMessage(this)" title="Copy message">
+          <i class="far fa-copy"></i>
+        </button>
         <button class="delete-btn" onclick="deleteMessage('${docSnap.id}', this)" title="Delete signal">
           <i class="fas fa-trash-can"></i>
         </button>
@@ -717,7 +763,6 @@ msgInput.addEventListener('input', () => {
   
   if (isAdminUser) {
     adminToggle.style.display = 'flex';
-    // ✅ Enable delete buttons via class on app-frame
     document.querySelector('.app-frame').classList.add('admin-mode');
   } else {
     readOnlyBanner.style.display = 'flex';
