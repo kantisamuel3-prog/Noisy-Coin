@@ -181,6 +181,26 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // ✅ Load saved credentials on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedCredentials = localStorage.getItem('noisyCoinRemembered');
+            if (savedCredentials) {
+                try {
+                    const { email, password } = JSON.parse(savedCredentials);
+                    document.getElementById('emailInput').value = email;
+                    document.getElementById('passwordInput').value = password;
+                    document.getElementById('rememberMe').checked = true;
+                    
+                    // Auto-login after 500ms delay (para makita ng user)
+                    setTimeout(() => {
+                        document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+                    }, 500);
+                } catch (e) {
+                    console.warn('Failed to load saved credentials');
+                }
+            }
+        });
+
         onAuthStateChanged(auth, (user) => {
             if (user && !window.location.pathname.includes('login')) {
                 localStorage.setItem('noisyCoinUser', JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName || user.email.split('@')[0] }));
@@ -218,7 +238,14 @@
                     throw { code: 'auth/wrong-password' };
                 }
 
-                // ✅ STEP 3: I-sign in sa Firebase Auth (gamit ang Firestore user data)
+                // ✅ STEP 3: I-save credentials kung naka-check ang Remember Me
+                if (rememberMe) {
+                    localStorage.setItem('noisyCoinRemembered', JSON.stringify({ email, password }));
+                } else {
+                    localStorage.removeItem('noisyCoinRemembered');
+                }
+
+                // ✅ STEP 4: I-sign in sa Firebase Auth (gamit ang Firestore user data)
                 let user;
                 try {
                     const cred = await signInWithEmailAndPassword(auth, email, password);
@@ -233,14 +260,14 @@
                     };
                 }
 
-                // ✅ STEP 4: I-save sa localStorage
+                // ✅ STEP 5: I-save sa localStorage
                 localStorage.setItem('noisyCoinUser', JSON.stringify({
                     uid: user.uid,
                     email: user.email,
                     displayName: user.displayName || email.split('@')[0]
                 }));
 
-                // ✅ STEP 5: I-update ang lastLogin
+                // ✅ STEP 6: I-update ang lastLogin
                 try {
                     await setDoc(doc(db, 'users', user.uid), { lastLogin: new Date().toISOString() }, { merge: true });
                 } catch (dbErr) {
