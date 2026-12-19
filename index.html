@@ -2,8 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Noisy Coin — Smart Crypto Trading</title>
+
+<!-- ✅ iOS APP MODE — full screen, walang Safari bar -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NoisyCoin">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0e27">
+<meta name="format-detection" content="telephone=no">
+
+<!-- ✅ APP ICONS -->
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon-precomposed" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/apple-touch-icon.png">
+
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
@@ -17,7 +31,7 @@
   --muted:rgba(165,180,252,0.55);
 }
 html{scroll-behavior:smooth}
-body{font-family:'Inter',sans-serif;background:#050820;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;color:#fff}
+body{font-family:'Inter',sans-serif;background:#050820;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;color:#fff;-webkit-touch-callout:none}
 
 .app-frame{position:relative;width:100%;max-width:430px;min-height:100dvh;background:linear-gradient(180deg,#0a0e27 0%,#0d1137 30%,#0f0f3d 65%,#0a0e27 100%);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(99,102,241,0.1),0 30px 90px rgba(0,0,0,0.7),0 0 120px rgba(99,102,241,0.06)}
 @media(min-width:480px){.app-frame{min-height:100dvh;border-radius:36px;margin:12px 0;max-height:calc(100dvh - 24px)}}
@@ -56,23 +70,21 @@ body{font-family:'Inter',sans-serif;background:#050820;min-height:100vh;display:
 .aurora{position:absolute;top:0;left:0;right:0;height:400px;background:linear-gradient(180deg,rgba(99,102,241,.08) 0%,rgba(168,85,247,.04) 50%,transparent 100%);filter:blur(40px);animation:auroraShift 8s ease-in-out infinite}
 @keyframes auroraShift{0%,100%{opacity:.6;transform:translateX(0)}50%{opacity:1;transform:translateX(20px)}}
 
-/* ===== ✅ TOPBAR — ANIMATED NOISYCOIN BRAND ===== */
-.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(10,14,39,.7);backdrop-filter:blur(24px);border-bottom:1px solid rgba(99,102,241,.08);transition:all .3s}
-.topbar.shrunk{padding:11px 20px;background:rgba(10,14,39,.9)}
+/* ===== ✅ TOPBAR — ANIMATED NOISYCOIN BRAND + SAFE AREA ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;padding-top:calc(16px + env(safe-area-inset-top,0px));background:rgba(10,14,39,.7);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(99,102,241,.08);transition:all .3s}
+.topbar.shrunk{padding-top:calc(11px + env(safe-area-inset-top,0px));padding-bottom:11px;background:rgba(10,14,39,.9)}
 .brand{display:flex;align-items:center;text-decoration:none;animation:brandGlow 3s ease-in-out infinite}
 @keyframes brandGlow{
   0%,100%{filter:drop-shadow(0 0 3px rgba(129,140,248,.25))}
   50%{filter:drop-shadow(0 0 11px rgba(168,85,247,.55))}
 }
 .brand b{font-size:19px;font-weight:900;letter-spacing:-.5px;position:relative;display:inline-block}
-/* "Noisy" — animated white/indigo shine */
 .brand b .w1{
   background:linear-gradient(120deg,#ffffff 0%,#c7d2fe 25%,#a5b4fc 50%,#ffffff 75%,#c7d2fe 100%);
   background-size:250% auto;
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   animation:brandShine 4s linear infinite;
 }
-/* "Coin" — animated indigo→purple→gold shine */
 .brand b .w2{
   background:linear-gradient(120deg,var(--primary-light) 0%,var(--accent-light) 30%,#fbbf24 55%,var(--primary-light) 85%,var(--accent-light) 100%);
   background-size:300% auto;
@@ -80,7 +92,6 @@ body{font-family:'Inter',sans-serif;background:#050820;min-height:100vh;display:
   animation:brandShine 5s linear infinite;
 }
 @keyframes brandShine{to{background-position:300% center}}
-/* moving underline shine */
 .brand b::after{
   content:'';position:absolute;left:0;bottom:-4px;height:2px;width:100%;border-radius:2px;
   background:linear-gradient(90deg,transparent,rgba(129,140,248,.9),rgba(192,132,252,.9),transparent);
@@ -92,7 +103,6 @@ body{font-family:'Inter',sans-serif;background:#050820;min-height:100vh;display:
   50%{background-position:100% 0}
   100%{background-position:-100% 0}
 }
-/* gold sparkle dot */
 .brand b::before{
   content:'';position:absolute;top:-3px;right:-9px;width:5px;height:5px;border-radius:50%;
   background:#fbbf24;box-shadow:0 0 8px #fbbf24,0 0 16px rgba(251,191,36,.6);
@@ -192,6 +202,17 @@ h1.title .grad{background:linear-gradient(120deg,var(--primary-light),#fff,var(-
 .app-trust{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:9px;color:rgba(110,231,183,.7);font-weight:600;letter-spacing:.2px}
 .app-trust i{color:#34d399;font-size:10px}
 
+/* ✅ iOS users — i-hide ang Android APK button */
+.ios-user .app-download-wrap{display:none}
+.ios-user .ios-install-hint{display:flex}
+.ios-install-hint{
+  display:none;align-items:center;gap:8px;justify-content:center;
+  max-width:260px;margin:-12px auto 26px;padding:10px 14px;
+  background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.22);
+  border-radius:14px;font:600 11px 'Inter';color:var(--primary-light);
+}
+.ios-install-hint i{font-size:13px}
+
 .stats{display:flex;justify-content:center;gap:10px}
 .stat{flex:1;max-width:120px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px 8px;opacity:0;transform:translateY(18px);transition:.65s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(10px)}
 .stat.in{opacity:1;transform:none}
@@ -234,7 +255,7 @@ h1.title .grad{background:linear-gradient(120deg,var(--primary-light),#fff,var(-
 .trust{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 20px;margin:0 20px 10px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,.06),rgba(168,85,247,.06));border:1px solid rgba(99,102,241,.18);font-size:12px;color:var(--primary-light);font-weight:600}
 .trust i{font-size:16px;color:var(--primary-light)}
 
-footer{position:relative;z-index:1;text-align:center;padding:28px 20px 36px;border-top:1px solid rgba(255,255,255,.04);font-size:11.5px;color:var(--muted)}
+footer{position:relative;z-index:1;text-align:center;padding:28px 20px 36px;padding-bottom:calc(36px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.04);font-size:11.5px;color:var(--muted)}
 footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
 </style>
 </head>
@@ -254,7 +275,6 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
 
   <div class="scroll-area" id="scrollArea">
 
-    <!-- ✅ TOPBAR: animated NoisyCoin brand -->
     <div class="topbar" id="topbar">
       <a class="brand" href="#">
         <b><span class="w1">Noisy</span><span class="w2">Coin</span></b>
@@ -313,7 +333,7 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
         <a href="login" class="btn btn-ghost"><i class="fas fa-sign-in-alt"></i> I have an account</a>
       </div>
 
-      <!-- ✅ COMPACT DOWNLOAD BUTTON -->
+      <!-- Android APK download -->
       <div class="app-download-wrap">
         <a href="/noisycoin.apk" class="btn-download" download="noisycoin.apk">
           <span class="dl-icon"><i class="fab fa-android"></i></span>
@@ -324,6 +344,12 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
           <span class="dl-arrow"><i class="fas fa-download"></i></span>
         </a>
         <div class="app-trust"><i class="fas fa-circle-check"></i> Verified APK · Android 5.0+</div>
+      </div>
+
+      <!-- ✅ iOS users: Add to Home Screen hint -->
+      <div class="ios-install-hint">
+        <i class="fas fa-arrow-up-square"></i>
+        <span>Tap <b>Share</b> <i class="fas fa-share-from-square" style="font-size:10px"></i> then <b>Add to Home Screen</b></span>
       </div>
 
       <div class="stats" id="stats">
@@ -369,6 +395,19 @@ footer a{color:var(--primary-light);text-decoration:none;font-weight:600}
 </div>
 
 <script>
+/* ✅ iOS detection — i-hide ang Android button, ipakita ang Add to Home Screen hint */
+(function(){
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isStandalone = window.navigator.standalone === true; // ✅ launched from Home Screen
+  if (isIOS) {
+    document.body.classList.add('ios-user');
+    if (isStandalone) {
+      document.body.classList.add('app-mode'); // tunay na app na!
+    }
+  }
+})();
+
 /* Stars */
 (function(){const c=document.getElementById('stars');for(let i=0;i<50;i++){const s=document.createElement('div');s.className='star'+(Math.random()>.88?' gold':'');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDuration=(2+Math.random()*4)+'s';s.style.animationDelay=(Math.random()*5)+'s';const sz=1+Math.random()*2;s.style.width=s.style.height=sz+'px';c.appendChild(s);}})();
 
