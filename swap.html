@@ -2,8 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Noisy Coin - Swap</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NoisyCoin">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0e27">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -42,7 +48,6 @@
         .balance-card .bc-amount { color: #fff; font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-top: 4px; position: relative; z-index: 1; }
         .balance-card .bc-note { color: rgba(165,180,252,0.5); font-size: 11px; margin-top: 6px; position: relative; z-index: 1; }
 
-        /* ✅ COMPACT LOCK-UP WARNING */
         .lockup-warning {
             background: rgba(245,158,11,0.08);
             border: 1px solid rgba(245,158,11,0.25);
@@ -181,7 +186,6 @@
         .swap-box-balance span { color: #ffffff; font-weight: 700; cursor: pointer; }
         .swap-box-balance span:hover { color: #a5b4fc; }
         .swap-input-row { display: flex; align-items: center; gap: 8px; }
-        /* ✅ USD dollar sign sa input */
         .usd-prefix { color: #818cf8; font-size: 20px; font-weight: 800; flex-shrink: 0; }
         .swap-input {
             flex: 1;
@@ -195,7 +199,6 @@
             min-width: 0;
         }
         .swap-input::placeholder { color: rgba(165,180,252,0.3); }
-        /* ✅ COIN HINT sa baba ng box */
         .coin-hint { color: rgba(165,180,252,0.5); font-size: 11px; margin-top: 8px; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 5px; }
         .coin-hint b { color: #a5b4fc; font-weight: 700; }
         .asset-selector-btn {
@@ -327,7 +330,6 @@
                 <div class="bc-note">Swap fee: 1% per transaction</div>
             </div>
 
-            <!-- ✅ COMPACT WARNING -->
             <div class="lockup-warning" id="lockupWarning">
                 <i class="fas fa-lock"></i>
                 <div class="lw-text">
@@ -353,7 +355,6 @@
                             <i class="fas fa-chevron-down"></i>
                         </div>
                     </div>
-                    <!-- ✅ COIN hint sa baba -->
                     <div class="coin-hint" id="fromCoinHint"></div>
                 </div>
 
@@ -375,7 +376,6 @@
                             <i class="fas fa-chevron-down"></i>
                         </div>
                     </div>
-                    <!-- ✅ COIN hint sa baba -->
                     <div class="coin-hint" id="toCoinHint"></div>
                 </div>
             </div>
@@ -455,6 +455,10 @@
         window.accountAgeDays = 999;
         window.accountCreatedAt = null;
 
+        // ✅ NEGATIVE GUARD: i-clamp ang lahat ng holdings sa >= 0
+        function clamp(v) { return Math.max(0, parseFloat(v) || 0); }
+        window.clamp = clamp;
+
         const urlParams = new URLSearchParams(window.location.search);
         const preFrom = urlParams.get('from');
         if (preFrom && SWAP_ASSETS.find(a => a.key === preFrom)) {
@@ -468,7 +472,7 @@
         let tooltipTimer = null;
 
         function fmtUSD(v) {
-            return '$' + (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return '$' + clamp(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
         function getLockupFeePercent() {
@@ -481,7 +485,7 @@
             const selector = document.getElementById('assetSelector');
             selector.innerHTML = '';
             SWAP_ASSETS.forEach(asset => {
-                const holding = window.currentHoldings[asset.key] || 0;
+                const holding = clamp(window.currentHoldings[asset.key]);
                 const holdingUSD = holding * asset.price;
                 const item = document.createElement('div');
                 item.className = 'asset-option' + (asset.key === window.selectedFrom ? ' active' : '');
@@ -562,8 +566,8 @@
         function updateBalanceDisplays() {
             const fromAsset = SWAP_ASSETS.find(a => a.key === window.selectedFrom);
             const toAsset = SWAP_ASSETS.find(a => a.key === window.selectedTo);
-            const fromHolding = window.currentHoldings[window.selectedFrom] || 0;
-            const toHolding = window.currentHoldings[window.selectedTo] || 0;
+            const fromHolding = clamp(window.currentHoldings[window.selectedFrom]);
+            const toHolding = clamp(window.currentHoldings[window.selectedTo]);
             document.getElementById('fromBalanceDisplay').textContent = fmtUSD(fromHolding * fromAsset.price);
             document.getElementById('toBalanceDisplay').textContent = fmtUSD(toHolding * toAsset.price);
         }
@@ -588,9 +592,10 @@
             }
         }
 
-        // ✅ USD-BASED: input = dollar, coin hint sa baba
+        // ✅ USD-BASED + NEGATIVE GUARD sa calculations
         function calculateSwap() {
-            const amountUSD = parseFloat(document.getElementById('fromAmount').value);
+            const rawAmount = parseFloat(document.getElementById('fromAmount').value);
+            const amountUSD = clamp(rawAmount);
             const breakdown = document.getElementById('feeBreakdown');
             const toInput = document.getElementById('toAmount');
             const fromCoinHint = document.getElementById('fromCoinHint');
@@ -609,15 +614,13 @@
             const lockupFeePercent = getLockupFeePercent();
             const lockupFee = amountUSD * (lockupFeePercent / 100);
 
-            const receiveUSD = amountUSD - swapFee - lockupFee;
+            const receiveUSD = clamp(amountUSD - swapFee - lockupFee);
             const fromCoin = amountUSD / fromPrice;
             const receiveCoin = receiveUSD / toPrice;
 
-            // ✅ Coin hints sa baba ng boxes
             fromCoinHint.innerHTML = '<i class="fas fa-coins" style="font-size:9px;color:#818cf8"></i> = <b>' + fromCoin.toFixed(6) + ' ' + window.selectedFrom.toUpperCase() + '</b>';
             toCoinHint.innerHTML = '<i class="fas fa-coins" style="font-size:9px;color:#818cf8"></i> = <b>' + receiveCoin.toFixed(6) + ' ' + window.selectedTo.toUpperCase() + '</b>';
 
-            // ✅ USD sa summary
             document.getElementById('fbSend').textContent = fmtUSD(amountUSD);
             document.getElementById('fbFee').textContent = '-$' + swapFee.toFixed(2);
 
@@ -636,10 +639,10 @@
             breakdown.style.display = 'block';
         }
 
-        // ✅ Max = buong balance in USD
+        // ✅ Max = clamped balance
         window.setMax = function() {
             const fromAsset = SWAP_ASSETS.find(a => a.key === window.selectedFrom);
-            const holding = window.currentHoldings[window.selectedFrom] || 0;
+            const holding = clamp(window.currentHoldings[window.selectedFrom]);
             document.getElementById('fromAmount').value = (holding * fromAsset.price).toFixed(2);
             calculateSwap();
         };
@@ -659,7 +662,7 @@
             const list = document.getElementById('modalAssetList');
             list.innerHTML = '';
             SWAP_ASSETS.forEach(asset => {
-                const holding = window.currentHoldings[asset.key] || 0;
+                const holding = clamp(window.currentHoldings[asset.key]);
                 const isSelected = (target === 'from' && asset.key === window.selectedFrom) || (target === 'to' && asset.key === window.selectedTo);
                 const item = document.createElement('div');
                 item.className = 'modal-asset-item' + (isSelected ? ' selected' : '');
@@ -738,8 +741,11 @@
 
         const PRICES = { usdt: 1.0001, trx: 0.3002, eth: 3245.62, sol: 142.58, bnb: 562.87 };
 
+        // ✅ NEGATIVE GUARD
+        function clamp(v) { return Math.max(0, parseFloat(v) || 0); }
+
         function computeBalance(h) {
-            return (h.usdt * PRICES.usdt) + (h.trx * PRICES.trx) + (h.eth * PRICES.eth) + (h.sol * PRICES.sol) + (h.bnb * PRICES.bnb);
+            return (clamp(h.usdt) * PRICES.usdt) + (clamp(h.trx) * PRICES.trx) + (clamp(h.eth) * PRICES.eth) + (clamp(h.sol) * PRICES.sol) + (clamp(h.bnb) * PRICES.bnb);
         }
 
         onAuthStateChanged(auth, (user) => {
@@ -763,12 +769,13 @@
                     const data = snap.data();
                     const h = data.holdings || {};
 
+                    // ✅ I-CLAMP ang holdings pag-load — bawal ang negative
                     window.currentHoldings = {
-                        usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
-                        trx: parseFloat(h.trx ?? h.TRX ?? 0),
-                        eth: parseFloat(h.eth ?? h.ETH ?? 0),
-                        sol: parseFloat(h.sol ?? h.SOL ?? 0),
-                        bnb: parseFloat(h.bnb ?? h.BNB ?? 0)
+                        usdt: clamp(h.usdt ?? h.USDT ?? 0),
+                        trx: clamp(h.trx ?? h.TRX ?? 0),
+                        eth: clamp(h.eth ?? h.ETH ?? 0),
+                        sol: clamp(h.sol ?? h.SOL ?? 0),
+                        bnb: clamp(h.bnb ?? h.BNB ?? 0)
                     };
 
                     window.currentBalance = computeBalance(window.currentHoldings);
@@ -789,27 +796,28 @@
 
             const fromAsset = window.selectedFrom;
             const toAsset = window.selectedTo;
-            // ✅ USD ang na-type sa input
-            const amountUSD = parseFloat(document.getElementById('fromAmount').value);
+            const amountUSD = clamp(parseFloat(document.getElementById('fromAmount').value));
 
             if (!amountUSD || amountUSD <= 0) { return window.showMessage('Please enter an amount in USD.', 'error'); }
             if (fromAsset === toAsset) { return window.showMessage('Cannot swap same asset.', 'error'); }
 
             const fromPrice = PRICES[fromAsset];
             const toPrice = PRICES[toAsset];
-            const fromHolding = window.currentHoldings[fromAsset] || 0;
+            const fromHolding = clamp(window.currentHoldings[fromAsset]);
             const fromHoldingUSD = fromHolding * fromPrice;
 
-            // ✅ I-convert USD → coin amount
             const amountCoin = amountUSD / fromPrice;
 
-            if (amountCoin > fromHolding + 0.000001) { return window.showMessage('Insufficient ' + fromAsset.toUpperCase() + ' balance. Max: ' + fmtUSDLocal(fromHoldingUSD), 'error'); }
+            // ✅ STRICT balance check — bawal ang over-swap
+            if (amountCoin > fromHolding + 0.000001) {
+                return window.showMessage('Insufficient ' + fromAsset.toUpperCase() + ' balance. Max: ' + fmtUSDLocal(fromHoldingUSD), 'error');
+            }
 
             const swapFee = amountUSD * 0.01;
             const lockupFeePercent = (fromAsset === 'bnb' && window.accountAgeDays < 31) ? 25 : 0;
             const lockupFee = amountUSD * (lockupFeePercent / 100);
 
-            const receiveUSD = amountUSD - swapFee - lockupFee;
+            const receiveUSD = Math.max(0, amountUSD - swapFee - lockupFee);
             const receiveAmount = receiveUSD / toPrice;
 
             const btn = document.getElementById('submitBtn');
@@ -819,8 +827,9 @@
             try {
                 const userRef = doc(db, 'users', currentUser.uid);
                 const newHoldings = { ...window.currentHoldings };
-                newHoldings[fromAsset] = (newHoldings[fromAsset] || 0) - amountCoin;
-                newHoldings[toAsset] = (newHoldings[toAsset] || 0) + receiveAmount;
+                // ✅ I-CLAMP ang results — bawal ang negative sa database
+                newHoldings[fromAsset] = Math.max(0, (newHoldings[fromAsset] || 0) - amountCoin);
+                newHoldings[toAsset] = Math.max(0, (newHoldings[toAsset] || 0) + receiveAmount);
 
                 await addDoc(collection(db, 'swaps'), {
                     userId: currentUser.uid,
