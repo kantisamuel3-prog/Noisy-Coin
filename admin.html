@@ -387,7 +387,7 @@
             }).join('');
         }
 
-        // ✅ FIXED: Manual calculation instead of increment() — works even when holdings.usdt is undefined
+        // ✅ COMPLETELY FIXED: Manual calculation + proper error handling
         window.reviewItem = async function(itemId, userId, amount, type, action) {
             const label = type === 'deposits' ? 'DEPOSIT' : 'WITHDRAWAL';
             const actionLabel = action === 'approved' ? 'APPROVE' : action === 'processing' ? 'MARK PROCESSING' : 'REJECT';
@@ -395,7 +395,7 @@
 
             try {
                 const coll = type === 'deposits' ? 'deposits' : 'withdrawals';
-
+                
                 // ✅ STEP 1: Update status
                 await updateDoc(doc(db, coll, itemId), {
                     status: action,
@@ -409,36 +409,39 @@
                 }
 
                 if (action === 'approved') {
-                    // ✅ STEP 2: Get user data
+                    // ✅ STEP 2: Get user document
                     const userRef = doc(db, 'users', userId);
                     const userSnap = await getDoc(userRef);
-
+                    
                     if (!userSnap.exists()) {
                         console.error('❌ User not found:', userId);
-                        showToast('Error: User document not found', true);
+                        showToast('Error: User not found', true);
                         return;
                     }
 
                     const userData = userSnap.data();
                     const holdings = userData.holdings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
+                    const currentUsdt = parseFloat(holdings.usdt || 0);
+
+                    console.log('📊 Current holdings:', holdings);
+                    console.log('💰 Current USDT:', currentUsdt);
 
                     if (type === 'deposits') {
-                        // ✅ STEP 3: MANUAL ADDITION (hindi increment)
+                        // ✅ STEP 3: MANUAL ADDITION
                         const depositAmount = Number(amount);
-                        const currentUsdt = parseFloat(holdings.usdt || 0);
                         const newUsdt = currentUsdt + depositAmount;
-
-                        console.log(`💰 Adding $${depositAmount} to $${currentUsdt} = $${newUsdt}`);
-
+                        
+                        console.log(`➕ Adding $${depositAmount} → $${currentUsdt} + $${depositAmount} = $${newUsdt}`);
+                        
                         await updateDoc(userRef, {
                             'holdings.usdt': newUsdt
                         });
-
-                        console.log('✅ Balance updated successfully');
+                        
+                        console.log('✅ Balance updated to $' + newUsdt);
 
                         // ✅ STEP 4: Referral commission
                         let referrerUid = userData.referredByUid || null;
-
+                        
                         if (!referrerUid && userData.referredBy && typeof userData.referredBy === 'string') {
                             const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', userData.referredBy)));
                             if (!refSnap.empty) referrerUid = refSnap.docs[0].id;
@@ -447,34 +450,32 @@
                         if (referrerUid && referrerUid !== userId) {
                             const commission = depositAmount * 0.10;
                             const refSnap = await getDoc(doc(db, 'users', referrerUid));
-
+                            
                             if (refSnap.exists()) {
                                 const refData = refSnap.data();
                                 const refHoldings = refData.holdings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
                                 const currentRefUsdt = parseFloat(refHoldings.usdt || 0);
                                 const currentCommission = parseFloat(refData.totalCommissionEarned || 0);
-
-                                // Manual addition for referrer
+                                
                                 await updateDoc(doc(db, 'users', referrerUid), {
                                     'holdings.usdt': currentRefUsdt + commission,
                                     totalCommissionEarned: currentCommission + commission
                                 });
-
-                                // Update team members
+                                
                                 const teamMembers = refData.teamMembers || [];
                                 let found = false;
                                 const updatedTeam = teamMembers.map(m => {
                                     if (m.uid === userId) {
                                         found = true;
-                                        return {
-                                            ...m,
-                                            deposited: (m.deposited || 0) + depositAmount,
-                                            commission: (m.commission || 0) + commission
+                                        return { 
+                                            ...m, 
+                                            deposited: (m.deposited || 0) + depositAmount, 
+                                            commission: (m.commission || 0) + commission 
                                         };
                                     }
                                     return m;
                                 });
-
+                                
                                 if (!found) {
                                     updatedTeam.push({
                                         uid: userId,
@@ -484,27 +485,26 @@
                                         commission: commission
                                     });
                                 }
-
+                                
                                 await updateDoc(doc(db, 'users', referrerUid), { teamMembers: updatedTeam });
                                 console.log(`✅ Commission $${commission} → referrer ${referrerUid}`);
                                 showToast(`✅ Approved! +$${depositAmount} to user, +$${commission.toFixed(2)} commission`);
                             }
                         } else {
-                            showToast(`✅ Deposit approved! +$${depositAmount} credited to balance`);
+                            showToast(`✅ Deposit approved! +$${depositAmount} added to balance`);
                         }
                     } else {
                         // ✅ WITHDRAWAL: Manual deduction
                         const withdrawAmount = Number(amount);
-                        const currentUsdt = parseFloat(holdings.usdt || 0);
                         const newUsdt = Math.max(0, currentUsdt - withdrawAmount);
-
-                        console.log(`💸 Deducting $${withdrawAmount} from $${currentUsdt} = $${newUsdt}`);
-
+                        
+                        console.log(`➖ Deducting $${withdrawAmount} → $${currentUsdt} - $${withdrawAmount} = $${newUsdt}`);
+                        
                         await updateDoc(userRef, {
                             'holdings.usdt': newUsdt
                         });
-
-                        console.log('✅ Withdrawal processed');
+                        
+                        console.log('✅ Balance updated to $' + newUsdt);
                         showToast(`✅ Withdrawal approved! -$${withdrawAmount} deducted`);
                     }
                 } else if (action === 'rejected') {
