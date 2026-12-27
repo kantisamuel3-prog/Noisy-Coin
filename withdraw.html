@@ -216,7 +216,6 @@
         }
         .success-overlay .back-home:hover { background: rgba(99,102,241,0.3); transform: translateY(-2px); }
 
-        /* ✅ PREMIUM PIN MODAL — visible, typable, with keypad */
         .pin-overlay {
             position: fixed;
             inset: 0;
@@ -304,7 +303,6 @@
             position: relative;
         }
 
-        /* ✅ Dots display — clickable to focus */
         .pin-dots {
             display: flex;
             gap: 14px;
@@ -352,7 +350,6 @@
         .pin-status.error { color: #f87171; }
         .pin-status.success { color: #10b981; }
 
-        /* ✅ Hidden but focusable input — keyboard support */
         .pin-real-input {
             position: absolute;
             left: 50%;
@@ -365,7 +362,6 @@
             outline: none;
         }
 
-        /* ✅ On-screen keypad */
         .pin-keypad {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -539,7 +535,6 @@
         </div>
     </div>
 
-    <!-- ✅ PREMIUM PIN MODAL with keypad -->
     <div class="pin-overlay" id="pinOverlay">
         <div class="pin-modal">
             <div class="pin-handle"></div>
@@ -563,7 +558,6 @@
             </div>
             <div class="pin-status" id="pinStatus">Tap a number to begin</div>
 
-            <!-- Hidden but focusable input for physical keyboard -->
             <input type="password" id="pinRealInput" class="pin-real-input" maxlength="6" inputmode="numeric" autocomplete="off">
 
             <div class="pin-keypad">
@@ -595,7 +589,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, doc, onSnapshot, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, doc, onSnapshot, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -638,13 +632,14 @@
                 if (snap.exists()) {
                     const data = snap.data();
                     const h = data.holdings || {};
+                    // ✅ CLAMP: Iwas negative balance
                     currentHoldings = {
-                        usdt: parseFloat(h.usdt ?? h.USDT ?? 0),
-                        trx: parseFloat(h.trx ?? h.TRX ?? 0),
-                        eth: parseFloat(h.eth ?? h.ETH ?? 0),
-                        sol: parseFloat(h.sol ?? h.SOL ?? 0),
-                        bnb: parseFloat(h.bnb ?? h.BNB ?? 0),
-                        btc: parseFloat(h.btc ?? h.BTC ?? 0)
+                        usdt: Math.max(0, parseFloat(h.usdt ?? h.USDT ?? 0)),
+                        trx: Math.max(0, parseFloat(h.trx ?? h.TRX ?? 0)),
+                        eth: Math.max(0, parseFloat(h.eth ?? h.ETH ?? 0)),
+                        sol: Math.max(0, parseFloat(h.sol ?? h.SOL ?? 0)),
+                        bnb: Math.max(0, parseFloat(h.bnb ?? h.BNB ?? 0)),
+                        btc: Math.max(0, parseFloat(h.btc ?? h.BTC ?? 0))
                     };
                     userWithdrawalPin = data.withdrawalPin || null;
 
@@ -690,7 +685,6 @@
             showPinModal();
         };
 
-        /* ============ PIN MODAL LOGIC ============ */
         function showPinModal() {
             pinValue = '';
             const status = document.getElementById('pinStatus');
@@ -698,7 +692,6 @@
             status.className = 'pin-status';
             renderDots();
             document.getElementById('pinOverlay').classList.add('show');
-            // Focus hidden input so physical keyboard works
             setTimeout(() => document.getElementById('pinRealInput').focus(), 400);
         }
 
@@ -782,6 +775,7 @@
             const receive = amount - fee;
 
             try {
+                // ✅ STEP 1: Create withdrawal record
                 await addDoc(collection(db, 'withdrawals'), {
                     userId: currentUser.uid,
                     userEmail: currentUser.email,
@@ -796,9 +790,28 @@
                     createdAt: serverTimestamp()
                 });
 
+                // ✅ STEP 2: MANUAL DEDUCTION (hindi increment) + CLAMP sa 0
                 const userRef = doc(db, 'users', currentUser.uid);
-                const deductionAmount = amount / PRICES[asset];
-                await updateDoc(userRef, { [`holdings.${asset}`]: increment(-deductionAmount) });
+                const userSnap = await getDoc(userRef);
+                
+                if (userSnap.exists()) {
+                    const userData = userSnap.data();
+                    const holdings = userData.holdings || {};
+                    const currentAssetBalance = parseFloat(holdings[asset] || 0);
+                    const deductionAmount = amount / PRICES[asset];
+                    
+                    // ✅ CLAMP: Siguraduhing hindi mag-negative
+                    const newBalance = Math.max(0, currentAssetBalance - deductionAmount);
+                    
+                    console.log(`💸 Withdrawing ${deductionAmount} ${asset.toUpperCase()}`);
+                    console.log(`📊 Current: ${currentAssetBalance} → New: ${newBalance}`);
+                    
+                    await updateDoc(userRef, {
+                        [`holdings.${asset}`]: newBalance
+                    });
+                    
+                    console.log('✅ Balance updated successfully');
+                }
 
                 closePinModal();
                 document.getElementById('successOverlay').classList.add('active');
@@ -810,7 +823,6 @@
             }
         }
 
-        // Keypad button clicks
         document.querySelectorAll('.key').forEach(btn => {
             btn.addEventListener('click', () => {
                 const k = btn.dataset.key;
@@ -820,12 +832,10 @@
             });
         });
 
-        // Click on dots → focus hidden input (for keyboard users)
         document.getElementById('pinDots').addEventListener('click', () => {
             document.getElementById('pinRealInput').focus();
         });
 
-        // Physical keyboard support
         document.getElementById('pinRealInput').addEventListener('input', (e) => {
             const v = e.target.value.replace(/\D/g, '').slice(0, 6);
             pinValue = v;
@@ -842,7 +852,6 @@
             if (e.key === 'Backspace') { backspace(); e.target.value = pinValue; }
         });
 
-        // Close on backdrop tap
         document.getElementById('pinOverlay').addEventListener('click', (e) => {
             if (e.target.id === 'pinOverlay') closePinModal();
         });
