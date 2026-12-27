@@ -38,7 +38,6 @@
         .main-tab .badge { background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; }
         .main-tab.active .badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
 
-        /* ✅ 4 STATS */
         .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
         .mini-stat { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 12px 6px; text-align: center; transition: all 0.3s; }
         .mini-stat:hover { transform: translateY(-2px); border-color: rgba(99,102,241,0.3); }
@@ -49,7 +48,6 @@
         .mini-stat.approved .num { color: #10b981; }
         .mini-stat.rejected .num { color: #ef4444; }
 
-        /* ✅ 4 FILTER TABS */
         .filter-tabs { display: flex; gap: 6px; margin-bottom: 16px; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
         .filter-tab { flex: 1; padding: 9px 4px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; color: rgba(165, 180, 252, 0.5); font-size: 11px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.3s; }
         .filter-tab.active { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #ffffff; }
@@ -81,7 +79,6 @@
         .ic-row .v { color: rgba(199, 210, 254, 0.85); font-weight: 500; max-width: 65%; text-align: right; word-break: break-all; }
         .ic-row .v.net { color: #10b981; font-weight: 700; }
 
-        /* ✅ FULL ADDRESS / HASH BOX */
         .ic-addr { margin-top: 10px; background: rgba(0,0,0,0.25); border: 1px solid rgba(99,102,241,0.12); border-radius: 10px; padding: 10px 12px; }
         .ic-addr-label { color: rgba(165,180,252,0.5); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
         .ic-addr-label i { color: #818cf8; font-size: 9px; }
@@ -280,7 +277,6 @@
             render();
         };
 
-        // ✅ Copy helper
         window.copyVal = function(btn, text) {
             navigator.clipboard.writeText(text).then(() => {
                 btn.classList.add('copied');
@@ -322,7 +318,6 @@
                 const asset = d.asset || 'USDT';
                 const network = d.network || '—';
 
-                // ✅ FULL ADDRESS (withdrawal) / FULL TX HASH (deposit)
                 const addrValue = isDeposit
                     ? (d.txHash || d.txId || d.hash || '')
                     : (d.address || d.walletAddress || '');
@@ -338,7 +333,6 @@
                         </div>
                     </div>` : '';
 
-                // ✅ ACTIONS — pending: [Process][Reject], processing: [Approve][Reject]
                 let actions = '';
                 if (d.status === 'pending') {
                     actions = `
@@ -358,7 +352,6 @@
                     actions = `<div class="ic-done-note rejected"><i class="fas fa-circle-xmark"></i> Rejected${d.reviewedAt?.toDate ? ' · ' + d.reviewedAt.toDate().toLocaleString() : ''}</div>`;
                 }
 
-                // ✅ Withdrawal net amount
                 let netHtml = '';
                 if (!isDeposit && d.amount) {
                     const fee = Number(d.amount) * 0.05;
@@ -394,7 +387,7 @@
             }).join('');
         }
 
-        // ⭐ REVIEW ITEM — supports processing / approved / rejected
+        // ✅ IMPROVED: May better validation at error handling
         window.reviewItem = async function(itemId, userId, amount, type, action) {
             const label = type === 'deposits' ? 'DEPOSIT' : 'WITHDRAWAL';
             const actionLabel = action === 'approved' ? 'APPROVE' : action === 'processing' ? 'MARK PROCESSING' : 'REJECT';
@@ -402,78 +395,114 @@
 
             try {
                 const coll = type === 'deposits' ? 'deposits' : 'withdrawals';
+                
+                // ✅ STEP 1: Update deposit/withdrawal status
                 await updateDoc(doc(db, coll, itemId), {
                     status: action,
                     reviewedAt: serverTimestamp()
                 });
+                console.log(`✅ ${label} ${itemId} status updated to: ${action}`);
 
                 if (action === 'processing') {
-                    showToast('🔄 Marked as Processing — user timeline updated');
+                    showToast('🔄 Marked as Processing');
                     return;
                 }
 
                 if (action === 'approved') {
-                    if (type === 'deposits') {
-                        await updateDoc(doc(db, 'users', userId), {
-                            'holdings.usdt': increment(Number(amount))
-                        });
+                    // ✅ STEP 2: Check if user document exists
+                    const userRef = doc(db, 'users', userId);
+                    const userSnap = await getDoc(userRef);
+                    
+                    if (!userSnap.exists()) {
+                        console.error('❌ User document not found:', userId);
+                        showToast('Error: User document not found', true);
+                        return;
+                    }
 
-                        const userSnap = await getDoc(doc(db, 'users', userId));
-                        let referrerUid = null;
-                        let userData = null;
-                        if (userSnap.exists()) {
-                            userData = userSnap.data();
-                            referrerUid = userData.referredByUid || null;
-                            if (!referrerUid && userData.referredBy && typeof userData.referredBy === 'string') {
-                                const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', userData.referredBy)));
-                                if (!refSnap.empty) referrerUid = refSnap.docs[0].id;
-                            }
+                    const userData = userSnap.data();
+                    console.log('📊 Current user holdings:', userData.holdings);
+
+                    if (type === 'deposits') {
+                        // ✅ STEP 3: Credit the deposit amount to user's USDT balance
+                        const depositAmount = Number(amount);
+                        console.log(`💰 Crediting $${depositAmount} to user ${userId}`);
+                        
+                        await updateDoc(userRef, {
+                            'holdings.usdt': increment(depositAmount)
+                        });
+                        
+                        console.log('✅ Balance credited successfully');
+
+                        // ✅ STEP 4: Handle referral commission
+                        let referrerUid = userData.referredByUid || null;
+                        
+                        if (!referrerUid && userData.referredBy && typeof userData.referredBy === 'string') {
+                            const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', userData.referredBy)));
+                            if (!refSnap.empty) referrerUid = refSnap.docs[0].id;
                         }
 
                         if (referrerUid && referrerUid !== userId) {
-                            const commission = Number(amount) * 0.10;
+                            const commission = depositAmount * 0.10;
                             const refSnap = await getDoc(doc(db, 'users', referrerUid));
+                            
                             if (refSnap.exists()) {
                                 const refData = refSnap.data();
+                                
+                                // Credit commission to referrer
                                 await updateDoc(doc(db, 'users', referrerUid), {
                                     'holdings.usdt': increment(commission),
                                     totalCommissionEarned: increment(commission)
                                 });
+                                
+                                // Update team members list
                                 const teamMembers = refData.teamMembers || [];
                                 let found = false;
                                 const updatedTeam = teamMembers.map(m => {
                                     if (m.uid === userId) {
                                         found = true;
-                                        return { ...m, deposited: (m.deposited || 0) + Number(amount), commission: (m.commission || 0) + commission };
+                                        return { 
+                                            ...m, 
+                                            deposited: (m.deposited || 0) + depositAmount, 
+                                            commission: (m.commission || 0) + commission 
+                                        };
                                     }
                                     return m;
                                 });
+                                
                                 if (!found) {
                                     updatedTeam.push({
                                         uid: userId,
                                         name: userData.displayName || userData.name || 'User',
                                         joinedAt: userData.createdAt || new Date().toISOString(),
-                                        deposited: Number(amount),
+                                        deposited: depositAmount,
                                         commission: commission
                                     });
                                 }
+                                
                                 await updateDoc(doc(db, 'users', referrerUid), { teamMembers: updatedTeam });
-                                showToast(`✅ Approved! +$${Number(amount)} to user, +$${commission.toFixed(2)} commission to referrer`);
+                                console.log(`✅ Commission $${commission} credited to referrer ${referrerUid}`);
+                                showToast(`✅ Approved! +$${depositAmount} to user, +$${commission.toFixed(2)} commission`);
                             }
                         } else {
-                            showToast('✅ Deposit approved! Added to USDT balance');
+                            showToast(`✅ Deposit approved! +$${depositAmount} credited to balance`);
                         }
                     } else {
-                        await updateDoc(doc(db, 'users', userId), {
-                            'holdings.usdt': increment(-Number(amount))
+                        // ✅ WITHDRAWAL: Deduct from balance
+                        const withdrawAmount = Number(amount);
+                        console.log(`💸 Deducting $${withdrawAmount} from user ${userId}`);
+                        
+                        await updateDoc(userRef, {
+                            'holdings.usdt': increment(-withdrawAmount)
                         });
-                        showToast('✅ Withdrawal approved!');
+                        
+                        console.log('✅ Balance deducted successfully');
+                        showToast(`✅ Withdrawal approved! -$${withdrawAmount} deducted`);
                     }
-                } else {
-                    showToast('❌ Request rejected', true);
+                } else if (action === 'rejected') {
+                    showToast('❌ Request rejected');
                 }
             } catch (e) {
-                console.error('Review error:', e);
+                console.error('❌ Review error:', e);
                 showToast('Error: ' + e.message, true);
             }
         };
