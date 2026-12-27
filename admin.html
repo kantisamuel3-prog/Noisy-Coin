@@ -170,7 +170,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, doc, updateDoc, increment, serverTimestamp, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, serverTimestamp, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -387,7 +387,7 @@
             }).join('');
         }
 
-        // ✅ IMPROVED: May better validation at error handling
+        // ✅ FIXED: Manual calculation instead of increment() — works even when holdings.usdt is undefined
         window.reviewItem = async function(itemId, userId, amount, type, action) {
             const label = type === 'deposits' ? 'DEPOSIT' : 'WITHDRAWAL';
             const actionLabel = action === 'approved' ? 'APPROVE' : action === 'processing' ? 'MARK PROCESSING' : 'REJECT';
@@ -395,13 +395,13 @@
 
             try {
                 const coll = type === 'deposits' ? 'deposits' : 'withdrawals';
-                
-                // ✅ STEP 1: Update deposit/withdrawal status
+
+                // ✅ STEP 1: Update status
                 await updateDoc(doc(db, coll, itemId), {
                     status: action,
                     reviewedAt: serverTimestamp()
                 });
-                console.log(`✅ ${label} ${itemId} status updated to: ${action}`);
+                console.log(`✅ ${label} ${itemId} → ${action}`);
 
                 if (action === 'processing') {
                     showToast('🔄 Marked as Processing');
@@ -409,33 +409,36 @@
                 }
 
                 if (action === 'approved') {
-                    // ✅ STEP 2: Check if user document exists
+                    // ✅ STEP 2: Get user data
                     const userRef = doc(db, 'users', userId);
                     const userSnap = await getDoc(userRef);
-                    
+
                     if (!userSnap.exists()) {
-                        console.error('❌ User document not found:', userId);
+                        console.error('❌ User not found:', userId);
                         showToast('Error: User document not found', true);
                         return;
                     }
 
                     const userData = userSnap.data();
-                    console.log('📊 Current user holdings:', userData.holdings);
+                    const holdings = userData.holdings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
 
                     if (type === 'deposits') {
-                        // ✅ STEP 3: Credit the deposit amount to user's USDT balance
+                        // ✅ STEP 3: MANUAL ADDITION (hindi increment)
                         const depositAmount = Number(amount);
-                        console.log(`💰 Crediting $${depositAmount} to user ${userId}`);
-                        
-                        await updateDoc(userRef, {
-                            'holdings.usdt': increment(depositAmount)
-                        });
-                        
-                        console.log('✅ Balance credited successfully');
+                        const currentUsdt = parseFloat(holdings.usdt || 0);
+                        const newUsdt = currentUsdt + depositAmount;
 
-                        // ✅ STEP 4: Handle referral commission
+                        console.log(`💰 Adding $${depositAmount} to $${currentUsdt} = $${newUsdt}`);
+
+                        await updateDoc(userRef, {
+                            'holdings.usdt': newUsdt
+                        });
+
+                        console.log('✅ Balance updated successfully');
+
+                        // ✅ STEP 4: Referral commission
                         let referrerUid = userData.referredByUid || null;
-                        
+
                         if (!referrerUid && userData.referredBy && typeof userData.referredBy === 'string') {
                             const refSnap = await getDocs(query(collection(db, 'users'), where('referralCode', '==', userData.referredBy)));
                             if (!refSnap.empty) referrerUid = refSnap.docs[0].id;
@@ -444,31 +447,34 @@
                         if (referrerUid && referrerUid !== userId) {
                             const commission = depositAmount * 0.10;
                             const refSnap = await getDoc(doc(db, 'users', referrerUid));
-                            
+
                             if (refSnap.exists()) {
                                 const refData = refSnap.data();
-                                
-                                // Credit commission to referrer
+                                const refHoldings = refData.holdings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0 };
+                                const currentRefUsdt = parseFloat(refHoldings.usdt || 0);
+                                const currentCommission = parseFloat(refData.totalCommissionEarned || 0);
+
+                                // Manual addition for referrer
                                 await updateDoc(doc(db, 'users', referrerUid), {
-                                    'holdings.usdt': increment(commission),
-                                    totalCommissionEarned: increment(commission)
+                                    'holdings.usdt': currentRefUsdt + commission,
+                                    totalCommissionEarned: currentCommission + commission
                                 });
-                                
-                                // Update team members list
+
+                                // Update team members
                                 const teamMembers = refData.teamMembers || [];
                                 let found = false;
                                 const updatedTeam = teamMembers.map(m => {
                                     if (m.uid === userId) {
                                         found = true;
-                                        return { 
-                                            ...m, 
-                                            deposited: (m.deposited || 0) + depositAmount, 
-                                            commission: (m.commission || 0) + commission 
+                                        return {
+                                            ...m,
+                                            deposited: (m.deposited || 0) + depositAmount,
+                                            commission: (m.commission || 0) + commission
                                         };
                                     }
                                     return m;
                                 });
-                                
+
                                 if (!found) {
                                     updatedTeam.push({
                                         uid: userId,
@@ -478,24 +484,27 @@
                                         commission: commission
                                     });
                                 }
-                                
+
                                 await updateDoc(doc(db, 'users', referrerUid), { teamMembers: updatedTeam });
-                                console.log(`✅ Commission $${commission} credited to referrer ${referrerUid}`);
+                                console.log(`✅ Commission $${commission} → referrer ${referrerUid}`);
                                 showToast(`✅ Approved! +$${depositAmount} to user, +$${commission.toFixed(2)} commission`);
                             }
                         } else {
                             showToast(`✅ Deposit approved! +$${depositAmount} credited to balance`);
                         }
                     } else {
-                        // ✅ WITHDRAWAL: Deduct from balance
+                        // ✅ WITHDRAWAL: Manual deduction
                         const withdrawAmount = Number(amount);
-                        console.log(`💸 Deducting $${withdrawAmount} from user ${userId}`);
-                        
+                        const currentUsdt = parseFloat(holdings.usdt || 0);
+                        const newUsdt = Math.max(0, currentUsdt - withdrawAmount);
+
+                        console.log(`💸 Deducting $${withdrawAmount} from $${currentUsdt} = $${newUsdt}`);
+
                         await updateDoc(userRef, {
-                            'holdings.usdt': increment(-withdrawAmount)
+                            'holdings.usdt': newUsdt
                         });
-                        
-                        console.log('✅ Balance deducted successfully');
+
+                        console.log('✅ Withdrawal processed');
                         showToast(`✅ Withdrawal approved! -$${withdrawAmount} deducted`);
                     }
                 } else if (action === 'rejected') {
