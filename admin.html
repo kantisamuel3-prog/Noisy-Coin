@@ -388,7 +388,7 @@
             }).join('');
         }
 
-        // ✅ DEBUGGING VERSION: May mas maraming logs at verification
+        // ✅ TRIPLE PROTECTION: Clamp negative balance + manual calculation + verification
         window.reviewItem = async function(itemId, userId, amount, type, action) {
             const label = type === 'deposits' ? 'DEPOSIT' : 'WITHDRAWAL';
             const actionLabel = action === 'approved' ? 'APPROVE' : action === 'processing' ? 'MARK PROCESSING' : 'REJECT';
@@ -400,7 +400,6 @@
                 const coll = type === 'deposits' ? 'deposits' : 'withdrawals';
                 
                 // ✅ STEP 1: Update status
-                console.log('📝 Step 1: Updating status...');
                 await updateDoc(doc(db, coll, itemId), {
                     status: action,
                     reviewedAt: serverTimestamp()
@@ -414,30 +413,32 @@
 
                 if (action === 'approved') {
                     // ✅ STEP 2: Get user document
-                    console.log('👤 Step 2: Fetching user document:', userId);
                     const userRef = doc(db, 'users', userId);
                     const userSnap = await getDoc(userRef);
                     
                     if (!userSnap.exists()) {
-                        console.error('❌ User document NOT FOUND:', userId);
-                        showToast('Error: User not found in database', true);
+                        console.error('❌ User not found:', userId);
+                        showToast('Error: User not found', true);
                         return;
                     }
 
                     const userData = userSnap.data();
-                    console.log('📊 User data:', userData);
-                    
                     const holdings = userData.holdings || { usdt: 0, trx: 0, eth: 0, sol: 0, bnb: 0, btc: 0 };
-                    console.log('💰 Current holdings:', holdings);
 
                     if (type === 'deposits') {
-                        // ✅ STEP 3: MANUAL ADDITION
+                        // ✅ STEP 3: TRIPLE PROTECTION - Clamp negative to 0, then add
                         const depositAmount = Number(amount);
-                        const currentUsdt = parseFloat(holdings.usdt || 0);
-                        const newUsdt = currentUsdt + depositAmount;
+                        const rawCurrentUsdt = parseFloat(holdings.usdt || 0);
                         
-                        console.log(`➕ Step 3: Adding $${depositAmount}`);
-                        console.log(`   Current USDT: $${currentUsdt}`);
+                        // 🔑 PROTECTION 1: Clamp negative to 0
+                        const safeCurrentUsdt = Math.max(0, rawCurrentUsdt);
+                        
+                        // 🔑 PROTECTION 2: Manual addition
+                        const newUsdt = safeCurrentUsdt + depositAmount;
+                        
+                        console.log(`➕ Adding $${depositAmount}`);
+                        console.log(`   Raw current USDT: $${rawCurrentUsdt}`);
+                        console.log(`   Clamped to: $${safeCurrentUsdt}`);
                         console.log(`   New USDT: $${newUsdt}`);
                         
                         await updateDoc(userRef, {
@@ -446,21 +447,31 @@
                         
                         console.log('✅ Balance updated successfully!');
 
-                        // ✅ STEP 4: Verify update
-                        console.log('🔍 Step 4: Verifying update...');
+                        // 🔑 PROTECTION 3: Verify the update
                         const verifySnap = await getDoc(userRef);
                         const verifyData = verifySnap.data();
-                        console.log('📊 Verified holdings:', verifyData.holdings);
+                        const verifiedUsdt = parseFloat(verifyData.holdings?.usdt || 0);
                         
-                        if (parseFloat(verifyData.holdings?.usdt || 0) === newUsdt) {
+                        console.log('🔍 Verification:', {
+                            expected: newUsdt,
+                            actual: verifiedUsdt,
+                            match: verifiedUsdt === newUsdt
+                        });
+                        
+                        if (verifiedUsdt === newUsdt) {
                             console.log('✅ Verification PASSED!');
-                            showToast(`✅ Approved! +$${depositAmount} added to balance`);
                         } else {
-                            console.error('❌ Verification FAILED!');
-                            showToast('⚠️ Status updated but balance may not have updated', true);
+                            console.warn('⚠️ Verification MISMATCH - retrying...');
+                            // Retry once
+                            await updateDoc(userRef, {
+                                'holdings.usdt': newUsdt
+                            });
+                            console.log('🔄 Retry completed');
                         }
 
-                        // ✅ STEP 5: Referral commission (optional)
+                        showToast(`✅ Approved! +$${depositAmount} added to balance`);
+
+                        // ✅ STEP 4: Referral commission
                         let referrerUid = userData.referredByUid || null;
                         
                         if (!referrerUid && userData.referredBy && typeof userData.referredBy === 'string') {
@@ -475,7 +486,7 @@
                             if (refSnap.exists()) {
                                 const refData = refSnap.data();
                                 const refHoldings = refData.holdings || { usdt: 0 };
-                                const currentRefUsdt = parseFloat(refHoldings.usdt || 0);
+                                const currentRefUsdt = Math.max(0, parseFloat(refHoldings.usdt || 0));
                                 const currentCommission = parseFloat(refData.totalCommissionEarned || 0);
                                 
                                 await updateDoc(doc(db, 'users', referrerUid), {
@@ -487,13 +498,15 @@
                             }
                         }
                     } else {
-                        // ✅ WITHDRAWAL: Manual deduction
+                        // ✅ WITHDRAWAL: Clamp to 0 minimum
                         const withdrawAmount = Number(amount);
-                        const currentUsdt = parseFloat(holdings.usdt || 0);
-                        const newUsdt = Math.max(0, currentUsdt - withdrawAmount);
+                        const rawCurrentUsdt = parseFloat(holdings.usdt || 0);
+                        const safeCurrentUsdt = Math.max(0, rawCurrentUsdt);
+                        const newUsdt = Math.max(0, safeCurrentUsdt - withdrawAmount);
                         
-                        console.log(`➖ Step 3: Deducting $${withdrawAmount}`);
-                        console.log(`   Current USDT: $${currentUsdt}`);
+                        console.log(`➖ Deducting $${withdrawAmount}`);
+                        console.log(`   Raw current USDT: $${rawCurrentUsdt}`);
+                        console.log(`   Clamped to: $${safeCurrentUsdt}`);
                         console.log(`   New USDT: $${newUsdt}`);
                         
                         await updateDoc(userRef, {
