@@ -589,7 +589,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, doc, onSnapshot, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, doc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAJCxzDKrX-W43WRs_GNevoCLV8TfkbKnI",
@@ -632,7 +632,7 @@
                 if (snap.exists()) {
                     const data = snap.data();
                     const h = data.holdings || {};
-                    // ✅ CLAMP: Iwas negative balance
+                    // ✅ CLAMP: Iwas negative balance display
                     currentHoldings = {
                         usdt: Math.max(0, parseFloat(h.usdt ?? h.USDT ?? 0)),
                         trx: Math.max(0, parseFloat(h.trx ?? h.TRX ?? 0)),
@@ -754,6 +754,7 @@
             }, 600);
         }
 
+        // ✅ FIXED: NO BALANCE DEDUCTION HERE — Admin will handle it on approval
         async function verifyPin() {
             if (isProcessing) return;
             isProcessing = true;
@@ -775,7 +776,7 @@
             const receive = amount - fee;
 
             try {
-                // ✅ STEP 1: Create withdrawal record
+                // ✅ STEP 1: Create withdrawal record (PENDING) — NO BALANCE DEDUCTION
                 await addDoc(collection(db, 'withdrawals'), {
                     userId: currentUser.uid,
                     userEmail: currentUser.email,
@@ -790,33 +791,16 @@
                     createdAt: serverTimestamp()
                 });
 
-                // ✅ STEP 2: MANUAL DEDUCTION (hindi increment) + CLAMP sa 0
-                const userRef = doc(db, 'users', currentUser.uid);
-                const userSnap = await getDoc(userRef);
-                
-                if (userSnap.exists()) {
-                    const userData = userSnap.data();
-                    const holdings = userData.holdings || {};
-                    const currentAssetBalance = parseFloat(holdings[asset] || 0);
-                    const deductionAmount = amount / PRICES[asset];
-                    
-                    // ✅ CLAMP: Siguraduhing hindi mag-negative
-                    const newBalance = Math.max(0, currentAssetBalance - deductionAmount);
-                    
-                    console.log(`💸 Withdrawing ${deductionAmount} ${asset.toUpperCase()}`);
-                    console.log(`📊 Current: ${currentAssetBalance} → New: ${newBalance}`);
-                    
-                    await updateDoc(userRef, {
-                        [`holdings.${asset}`]: newBalance
-                    });
-                    
-                    console.log('✅ Balance updated successfully');
-                }
+                console.log('✅ Withdrawal request created (pending admin approval)');
+                console.log('⚠️ Balance NOT deducted yet — admin will handle it on approval');
+
+                // ✅ STEP 2: DO NOT DEDUCT BALANCE HERE — Admin will do it on approval
+                // The balance deduction is handled in admin.html when admin clicks "Approve"
 
                 closePinModal();
                 document.getElementById('successOverlay').classList.add('active');
             } catch (err) {
-                console.error(err);
+                console.error('❌ Withdrawal error:', err);
                 showMessage('Failed to submit. Please try again.', 'error');
             } finally {
                 isProcessing = false;
